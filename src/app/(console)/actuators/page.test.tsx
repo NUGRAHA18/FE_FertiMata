@@ -7,14 +7,6 @@ import ActuatorsPage from "./page";
 
 vi.mock("next/link", () => ({ default: ({ href, ...p }: ComponentProps<"a"> & { href: string }) => <a href={href} {...p} /> }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ back: vi.fn(), push: vi.fn(), replace: vi.fn() }), usePathname: () => "/actuators" }));
-// jsdom tidak punya WebGL: kartu kereta memakai denah 2D, sama seperti ponsel tanpa WebGL.
-vi.mock("@/components/trolley/trolley-scene", () => ({
-  default: ({ onUnavailable }: { onUnavailable: () => void }) => {
-    queueMicrotask(onUnavailable);
-    return null;
-  },
-}));
-
 let id = 0;
 function act(code: string, name: string, type: string, deviceCode: string, supportedCommands: string[], currentState = "OFF"): Actuator {
   id += 1;
@@ -91,7 +83,7 @@ describe("Halaman Kontrol: kereta kamera", () => {
   it("memilih stasiun lalu Pindah ke stasiun langsung mengirim GOTO_STATION, tanpa dialog", async () => {
     signIn();
     const { user } = renderWithProviders(<ActuatorsPage />);
-    await user.click(await screen.findByRole("button", { name: "Tampilkan foto stasiun ST-05" }));
+    await user.click(await screen.findByRole("button", { name: "Stasiun 5" }));
     await user.click(screen.getByRole("button", { name: "Pindah ke stasiun 5" }));
     await waitFor(() => expect(posts()).toHaveLength(1));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -146,7 +138,7 @@ describe("Halaman Kontrol: kereta kamera", () => {
   it("stasiun tempat kereta berada tidak bisa dijadikan tujuan", async () => {
     signIn();
     const { user } = renderWithProviders(<ActuatorsPage />);
-    await user.click(await screen.findByRole("button", { name: "Tampilkan foto stasiun ST-03" }));
+    await user.click(await screen.findByRole("button", { name: "Stasiun 3" }));
     expect(screen.getByRole("button", { name: "Pindah ke stasiun 3" })).toBeDisabled();
     expect(screen.getByText(/kereta sudah di sini/)).toBeInTheDocument();
   });
