@@ -36,13 +36,13 @@ const berandaItems: Record<string, VisualItem> = {
     text: "Suhu, kelembapan udara, dan cahaya di dalam greenhouse. \"Posisi kamera\" menunjukkan di stasiun mana kereta kamera berhenti.",
   },
   siram: {
-    title: "Siram otomatis",
-    text: "Pompa siram menyala sendiri pada jam yang Anda isi. Geser saklarnya untuk menghidupkan atau mematikan.",
+    title: "Siram terjadwal",
+    text: "Pompa siram menyala sendiri pada jam yang Anda isi. Geser saklarnya untuk menghidupkan atau mematikan semua jam siram.",
     link: { href: "/jadwal-siram", label: "Atur jam siram" },
   },
   pupuk: {
-    title: "Pupuk otomatis",
-    text: "Pada hari pupuk, pupuk N, P, K dituang ke drum sebelum jam siram pertama. Takarannya dari AI atau Anda atur sendiri.",
+    title: "Pupuk terjadwal",
+    text: "Pada hari pupuk, pupuk N, P, K dituang ke drum sebelum jam siram pertama. Takarannya Anda atur sendiri atau dihitung AI.",
   },
   manual: {
     title: "Aksi manual",
@@ -93,12 +93,16 @@ const sensorItems: Record<string, VisualItem> = {
 
 const siramItems: Record<string, VisualItem> = {
   ai: { title: "Layanan AI", text: "Menunjukkan apakah layanan AI hidup. Siram tetap jalan sesuai jam walau AI mati; pupuk dengan takaran AI baru jalan bila AI hidup." },
-  jam: { title: "Jam siram", text: "Jam siram setiap hari. Pompa menyala selama waktu yang tertulis. Geser saklar untuk menghidupkan atau mematikan satu jam; pensil untuk mengubah, tempat sampah untuk menghapus." },
+  "lama-siram": {
+    title: "Lama siram",
+    text: "Pilih siapa yang menentukan lama siram: \"Saya atur\" (sesuai jadwal yang Anda isi) atau \"Dihitung AI\" (jam tetap, lama dihitung AI). \"Dihitung AI\" baru bisa dipilih bila AI siap; kalau AI tidak bisa menjawab, dipakai lama yang Anda isi.",
+  },
+  jam: { title: "Jam siram", text: "Jam siram setiap hari. Pompa menyala selama waktu yang tertulis (atau lama cadangan bila memakai \"Dihitung AI\"). Geser saklar untuk menghidupkan atau mematikan satu jam; pensil untuk mengubah, tempat sampah untuk menghapus." },
   tambah: { title: "Tambah jam", text: "Tambahkan jam siram baru dan isi berapa lama pompa menyala." },
-  pupuk: { title: "Pupuk otomatis", text: "Pada hari pupuk, sebelum jam siram pertama, pupuk N, P, K dituang ke drum lalu diaduk. Atur setiap berapa hari lewat \"Ubah jarak hari\". \"Hentikan pupuk otomatis\" menghentikan pemupukan; siram tetap jalan." },
-  takaran: { title: "Takaran", text: "\"Otomatis (AI)\": takaran dihitung AI. Atau atur sendiri dalam mililiter lewat \"Ubah takaran\"." },
-  "riwayat-siram": { title: "Riwayat siram", text: "Satu catatan tiap jam siram: disiram, atau dibatalkan demi keamanan (misalnya air drum rendah), gagal, atau terlewat." },
-  "riwayat-pupuk": { title: "Riwayat pupuk", text: "Hasil tiap pemupukan dan takaran tiap pompa: lama menyala untuk N, P, dan K." },
+  pupuk: { title: "Pupuk terjadwal", text: "Pada hari pupuk, sebelum jam siram pertama, pupuk N, P, K dituang ke drum lalu diaduk. Atur setiap berapa hari lewat \"Ubah jarak hari\". Kalau hari itu tidak disiram, pupuk ikut ditunda. \"Hentikan pupuk terjadwal\" menghentikan pemupukan; siram tetap jalan." },
+  takaran: { title: "Takaran", text: "\"Dihitung AI\": takaran dihitung AI. Atau \"Saya atur\": isi sendiri dalam mililiter lewat \"Ubah takaran\"." },
+  "riwayat-siram": { title: "Riwayat siram", text: "Satu catatan tiap jam siram: disiram (dengan lama dari Anda atau dari AI), dilewati (misalnya air drum rendah atau AI menilai tanah belum perlu disiram), gagal, atau terlewat." },
+  "riwayat-pupuk": { title: "Riwayat pupuk", text: "Hasil tiap pemupukan dan takaran tiap pompa: lama menyala untuk N, P, dan K. Bila hari itu tidak disiram, tertulis \"Ditunda\"." },
 };
 
 const kontrolItems: Record<string, VisualItem> = {

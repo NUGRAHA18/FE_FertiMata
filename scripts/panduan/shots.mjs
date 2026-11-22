@@ -126,6 +126,7 @@ async function main() {
     "/ai/history/irrigation": [],
     "/irrigation/schedules": demo.irrigation,
     "/irrigation/runs": demo.irrigationRuns,
+    "/irrigation/mode": demo.irrigationMode,
     "/fertilization/schedule": demo.fertilization,
     "/fertilization/runs": demo.fertilizationRuns,
     "/fertilization/dose": demo.dose,
