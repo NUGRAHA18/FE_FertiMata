@@ -13,7 +13,7 @@ import { Tabs } from "@/components/ui/tabs";
 import { TechInfo } from "@/components/ui/tech-info";
 import { errorMessage } from "@/lib/api/client";
 import type { AiDetectKind, AiHistoryKind } from "@/lib/api/endpoints";
-import { useAiHistory, useAiStatus, useFertilizationDose, useIrrigationMode, useRunAiDetection } from "@/lib/api/queries";
+import { useAiHistory, useAiStatus, useIrrigationMode, useRunAiDetection } from "@/lib/api/queries";
 import type { AiDetectionRun, AiHistoryRow } from "@/lib/api/types";
 import { useCanWrite } from "@/lib/auth/use-session";
 import {
@@ -85,52 +85,16 @@ export function AiServiceStatusCard({ className }: { className?: string }) {
   );
 }
 
-/** Status AI di halaman Siram & pupuk. Penuh bila AI dipakai di sini (lama siram = Dihitung AI, atau takaran pupuk =
- *  Dihitung AI). Bila keduanya "Saya atur", siram tidak bergantung AI: tampil hanya baris ringkas saat AI bermasalah
- *  (jadwal pupuk tetap disimpan di layanan AI), lengkap dengan Detail sistem. */
+/** Status AI di halaman Siram & pupuk. Tampil HANYA bila AI sedang dipakai menentukan lama siram ("Dihitung AI") dan
+ *  bermasalah. Bila AI belum diatur / belum siap, alasannya cukup satu kali, di kartu "Lama siram"; jadwal pupuk punya
+ *  keterangannya sendiri. Jadi halaman tidak mengulang "Layanan AI belum diatur" di tiga tempat. */
 export function AiRelevantStatus({ className }: { className?: string }) {
   const mode = useIrrigationMode();
-  const dose = useFertilizationDose();
   const status = useAiStatus();
-  const relevant = mode.data?.mode === "AI" || dose.data?.mode !== "MANUAL";
-  // Takaran belum terbaca atau gagal dibaca: jangan sembunyikan (hindari kartu yang muncul-hilang).
-  if (relevant) return <AiServiceStatusCard className={className} />;
+  if (mode.data?.mode !== "AI") return null;
   if (!status.data && !status.isError) return null;
-  const v = aiStatusView(status.data, status.isError);
-  if (v.tone === "ok") return null;
-  const d = status.data;
-  return (
-    <section className={cn("rounded-card bg-card px-4 py-3 ring-1 ring-line sm:px-5", className)} aria-live="polite">
-      <p className="flex items-center gap-2 text-sm font-medium text-ink">
-        <StatusDot tone={v.tone} pulse={v.tone === "danger"} />
-        {v.text}
-      </p>
-      <p className="mt-0.5 text-sm text-ink-2">
-        Siram tidak terpengaruh karena lama siram dan takaran pupuk Anda atur sendiri. Jadwal pupuk disimpan di layanan AI, jadi tidak bisa dibaca atau diubah sampai AI kembali.
-      </p>
-      {(d || status.error) && (
-        <TechInfo className="mt-2">
-          <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
-            {d ? (
-              <>
-                <dt className="text-muted">configured / reachable</dt>
-                <dd className="font-mono break-all">
-                  {String(d.configured)} / {String(d.reachable)}
-                </dd>
-                <dt className="text-muted">message</dt>
-                <dd className="font-mono break-all">{d.message ?? "—"}</dd>
-              </>
-            ) : (
-              <>
-                <dt className="text-muted">error</dt>
-                <dd className="break-all">{errorMessage(status.error)}</dd>
-              </>
-            )}
-          </dl>
-        </TechInfo>
-      )}
-    </section>
-  );
+  if (aiStatusView(status.data, status.isError).tone === "ok") return null;
+  return <AiServiceStatusCard className={className} />;
 }
 
 // ── Periksa daun sekarang (OPERATOR) ─────────────────────────────────────────

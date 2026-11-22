@@ -141,8 +141,8 @@ function ScheduleRow({ s, onEdit, onDelete }: { s: IrrigationSchedule; onEdit: (
         <div className="flex shrink-0 flex-col items-end gap-2">
           <Switch checked={s.enabled} onChange={(v) => patch.mutate({ id: s.id, body: { enabled: v } })} label={`Jadwal ${s.time} aktif`} disabled={patch.isPending} />
           <div className="flex gap-1.5">
-            <IconButton icon={Pencil} label={`Ubah jadwal ${s.time}`} size="sm" onClick={onEdit} />
-            <IconButton icon={Trash2} label={`Hapus jadwal ${s.time}`} size="sm" onClick={onDelete} />
+            <IconButton icon={Pencil} label={`Ubah jadwal ${s.time}`} size="lg" onClick={onEdit} />
+            <IconButton icon={Trash2} label={`Hapus jadwal ${s.time}`} size="lg" onClick={onDelete} />
           </div>
         </div>
       )}

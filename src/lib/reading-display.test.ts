@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeReading, isUnreadEc } from "./reading-display";
+import { describeReading, isTechnicalMetric, isUnreadEc } from "./reading-display";
 
 const num = (value: number) => ({ value, textValue: null });
 
@@ -22,6 +22,27 @@ describe("describeReading", () => {
   it("metrik lain tidak diubah, termasuk nilai 0 (mis. cahaya 0 lux di malam hari)", () => {
     expect(describeReading("light.illuminance", num(0))).toEqual({ kind: "value", text: "0" });
     expect(describeReading("soil_a.ec", num(0))).toEqual({ kind: "value", text: "0" });
+  });
+});
+
+describe("rel kereta kamera", () => {
+  it("sakelar ujung rel 0/1 → Tidak aktif/Aktif", () => {
+    expect(describeReading("trolley.home_limit", num(1))).toEqual({ kind: "text", text: "Aktif", tone: "neutral" });
+    expect(describeReading("trolley.end_limit", num(0))).toEqual({ kind: "text", text: "Tidak aktif", tone: "neutral" });
+  });
+  it("posisi kereta: 0 → Di posisi awal, N → Stasiun N", () => {
+    expect(describeReading("trolley.station", num(0))).toMatchObject({ text: "Di posisi awal" });
+    expect(describeReading("trolley.station", num(4))).toMatchObject({ text: "Stasiun 4" });
+    expect(describeReading("trolley.station", null)).toEqual({ kind: "value", text: null });
+  });
+});
+
+describe("isTechnicalMetric", () => {
+  it("listrik PLN dan suhu komputer teknis; sensor kebun tidak", () => {
+    expect(isTechnicalMetric("mains.frequency")).toBe(true);
+    expect(isTechnicalMetric("jetson.soc_temperature")).toBe(true);
+    expect(isTechnicalMetric("air.temperature")).toBe(false);
+    expect(isTechnicalMetric("tank.ec")).toBe(false);
   });
 });
 

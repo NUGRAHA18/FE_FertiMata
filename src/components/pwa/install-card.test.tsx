@@ -43,6 +43,7 @@ function installEvent(outcome: "accepted" | "dismissed") {
 let stop: () => void;
 
 beforeEach(() => {
+  localStorage.clear();
   resetInstallStateForTests();
   stop = startInstallCapture();
   vi.stubGlobal("isSecureContext", true);
@@ -62,11 +63,22 @@ describe("Kartu simpan ke layar utama", () => {
     expect(screen.getByText(/Pasang aplikasi/)).toBeInTheDocument();
   });
 
-  it("dibuka lewat http://IP → penjelasan butuh https, tanpa tombol", () => {
+  it("dibuka lewat http://IP → penjelasan butuh https, tanpa tombol pasang", () => {
     vi.stubGlobal("isSecureContext", false);
     render(<InstallCard />);
     expect(screen.getByText(/butuh alamat https/)).toBeInTheDocument();
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Tutup"]);
+  });
+
+  it("tombol Tutup menyembunyikan kartu dan mengingat pilihan", async () => {
+    vi.stubGlobal("isSecureContext", false);
+    const user = userEvent.setup();
+    const { unmount } = render(<InstallCard />);
+    await user.click(screen.getByRole("button", { name: "Tutup" }));
+    expect(screen.queryByText(/butuh alamat https/)).not.toBeInTheDocument();
+    unmount();
+    render(<InstallCard />);
+    expect(screen.queryByText(/butuh alamat https/)).not.toBeInTheDocument();
   });
 
   it("peristiwa pasang datang setelah kartu tampil → tombol pasang muncul dan memicu dialog browser", async () => {

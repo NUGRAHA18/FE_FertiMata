@@ -1,9 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, ChevronUp, CircleMinus, Info, ListChecks, Loader2, OctagonAlert, XCircle, type LucideIcon } from "lucide-react";
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { AlertTriangle, CheckCircle2, ChevronRight, CircleMinus, Info, ListChecks, Loader2, OctagonAlert, XCircle, type LucideIcon } from "lucide-react";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/skeleton";
 import { softTone, type Tone } from "@/components/ui/status";
@@ -14,6 +12,7 @@ import { useLiveActivity, useOverview } from "@/lib/api/queries";
 import type { ActivityEntry } from "@/lib/api/types";
 import { alertBody, alertFailureCode, alertHeadline, commandStatusLabel, severityLabel, sourceLabel } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { friendlyText } from "@/lib/friendly";
 
 export function isOnState(state: string | null | undefined) {
   return !!state && state.toUpperCase() === "ON";
@@ -33,8 +32,8 @@ const feedIcon: Record<FeedItem["icon"], { icon: LucideIcon; tone: Tone; spin?: 
   INFO: { icon: Info, tone: "info" },
 };
 
-/** Jumlah kejadian yang langsung tampil; sisanya di balik tombol "Tampilkan N lagi". */
-const FEED_PREVIEW = 5;
+/** Beranda hanya menampilkan 3 kejadian terbaru; riwayat lengkap ada di halaman Kontrol dan Peringatan. */
+const FEED_PREVIEW = 3;
 
 /** Judul berupa kode mentah (mis. SMOKE_WARN_1793032988) — belum ada terjemahannya, tampil apa adanya. */
 const isCode = (t: string) => /^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$/.test(t.trim());
@@ -80,6 +79,11 @@ function severityIcon(sev: string | null | undefined): FeedItem["icon"] {
 /** Field terstruktur (status, commandType, actuatorCode, actor) diutamakan; `summary`/`detail` hanya
  *  cadangan untuk backend lama. */
 export function fromOverviewEntry(e: ActivityEntry, i: number): FeedItem {
+  const f = rawFromOverviewEntry(e, i);
+  return { ...f, title: friendlyText(f.title), detail: friendlyText(f.detail) };
+}
+
+function rawFromOverviewEntry(e: ActivityEntry, i: number): FeedItem {
   const key = e.refId != null ? `o-${e.kind}-${e.refId}` : `o${i}`;
   if (e.kind === "ACTUATOR_COMMAND") {
     const s = /^(\S+) (\S+) on (\S+)$/.exec(e.summary);
@@ -123,7 +127,6 @@ export function ActivityCard({ className }: { className?: string }) {
     entries: o.recentActivity,
   }));
   const live = useLiveActivity();
-  const [showAll, setShowAll] = useState(false);
   const d = overview.data;
 
   const feed: FeedItem[] = [
@@ -155,13 +158,15 @@ export function ActivityCard({ className }: { className?: string }) {
         },
     ),
     ...(d?.entries ?? []).map(fromOverviewEntry),
-  ].slice(0, 15);
+  ]
+    .map((f) => ({ ...f, title: friendlyText(f.title), detail: friendlyText(f.detail) }))
+    .slice(0, FEED_PREVIEW);
 
   const pct = d && d.total ? Math.round((d.on / d.total) * 100) : 0;
 
   return (
     <Card mobileBare className={cn("flex min-w-0 flex-col", className)}>
-      <CardHeader mobileSection title="Baru saja terjadi" icon={ListChecks} href="/actuators" hrefLabel="Buka halaman kontrol" />
+      <CardHeader mobileSection title="Kejadian terbaru" icon={ListChecks} href="/actuators" hrefLabel="Buka halaman kontrol" />
       {overview.error ? (
         <ErrorState message={errorMessage(overview.error)} onRetry={() => overview.refetch()} />
       ) : !d ? (
@@ -201,7 +206,7 @@ export function ActivityCard({ className }: { className?: string }) {
           ) : (
             // Sengaja tanpa area gulir di kartu (hindari scrollbar ganda); sisanya lewat tombol.
             <ol className="mt-3 flex flex-col gap-2 md:mt-4">
-              {(showAll ? feed : feed.slice(0, FEED_PREVIEW)).map((f) => {
+              {feed.map((f) => {
                 const { icon: Icon, tone, spin } = feedIcon[f.icon];
                 return (
                   <li key={f.key}>
@@ -225,13 +230,6 @@ export function ActivityCard({ className }: { className?: string }) {
                   </li>
                 );
               })}
-              {feed.length > FEED_PREVIEW && (
-                <li>
-                  <Button variant="ghost" size="sm" className="w-full" icon={showAll ? ChevronUp : ChevronDown} onClick={() => setShowAll((v) => !v)}>
-                    {showAll ? "Tampilkan lebih sedikit" : `Tampilkan ${feed.length - FEED_PREVIEW} lagi`}
-                  </Button>
-                </li>
-              )}
             </ol>
           )}
         </>

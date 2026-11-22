@@ -23,6 +23,7 @@ const pageOf = (content: unknown[]) => ({ content, page: 0, size: 10, totalEleme
 let fetchMock: ReturnType<typeof vi.fn>;
 let response: () => Promise<Response>;
 beforeEach(() => {
+  localStorage.setItem("fertimata.simple-mode", "off"); // panel "Detail sistem" ikut diuji (bawaan aplikasi: mode sederhana nyala)
   response = () => json(200, pageOf(runs));
   fetchMock = vi.fn(() => response());
   vi.stubGlobal("fetch", fetchMock);
@@ -40,7 +41,7 @@ describe("Kartu Riwayat siram", () => {
 
     const yesterdayGroup = screen.getByRole("heading", { name: /^Kemarin, / }).parentElement!;
     expect(within(yesterdayGroup).getByText("Dibatalkan demi keamanan: air drum rendah")).toBeInTheDocument();
-    expect(within(yesterdayGroup).getByText("Terlewat (sistem mati)")).toBeInTheDocument();
+    expect(within(yesterdayGroup).getByText("Tidak menyala (sistem sedang mati saat jamnya)")).toBeInTheDocument();
 
     expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/api\/irrigation\/runs\?page=0&size=10/);
     // Teks teknis berbahasa Inggris hanya ada di panel Detail sistem yang terlipat.

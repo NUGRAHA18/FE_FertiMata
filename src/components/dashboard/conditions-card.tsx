@@ -9,6 +9,7 @@ import { siteConfig } from "@/config/site";
 import { conditionKeys, trolleyLayout } from "@/config/dashboard-layout";
 import { useReadingByMetric } from "@/lib/api/queries";
 import { formatLongDate, formatReading, formatTime, formatUnit, stationCode } from "@/lib/format";
+import { stationLabel } from "@/lib/friendly";
 import { useLocalChoice } from "@/lib/local-state";
 import { useConnectionState } from "@/lib/realtime/stomp";
 import { useNow } from "@/lib/use-now";
@@ -122,7 +123,7 @@ export function ConditionsCard() {
         >
           <TileTop icon={PicCamera} label="Posisi kamera" />
           <span className="tabular mt-1.5 flex items-center gap-0.5 leading-tight font-semibold text-ink">
-            <span className="text-[clamp(15px,19cqi,22px)]">{station == null ? "—" : stationCode(Math.round(station))}</span>
+            <span className="text-[clamp(15px,19cqi,22px)]">{station == null ? "—" : stationLabel(stationCode(Math.round(station)))}</span>
             {mapOpen ? (
               <ChevronDown aria-hidden className="size-4 shrink-0 text-accent-ink" strokeWidth={2.2} />
             ) : (

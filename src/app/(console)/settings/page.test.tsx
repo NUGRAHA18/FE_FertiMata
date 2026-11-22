@@ -31,6 +31,14 @@ describe("Halaman Pengaturan", () => {
     expect(screen.queryByText("Detail sistem")).not.toBeInTheDocument();
   });
 
+  it("mode sederhana menyala sejak awal (bawaan untuk petani)", () => {
+    localStorage.clear();
+    signIn();
+    renderWithProviders(<SettingsPage />);
+    expect(screen.getByRole("switch", { name: "Mode sederhana" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.queryByText("Detail sistem")).not.toBeInTheDocument();
+  });
+
   it("tombol Buka petunjuk membuka petunjuk dari langkah pertama", async () => {
     signIn();
     const { user } = renderWithProviders(<SettingsPage />);

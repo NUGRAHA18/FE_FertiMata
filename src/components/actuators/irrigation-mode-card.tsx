@@ -80,7 +80,7 @@ export function IrrigationModeCard() {
   return (
     <Card>
       <CardHeader title="Lama siram" icon={Hourglass} />
-      <p className="mb-3 text-sm text-ink-2">Jam siram selalu sesuai jadwal di bawah. Pilih siapa yang menentukan berapa lama pompa menyala.</p>
+      <p className="mb-3 text-sm text-ink-2">Pilih siapa yang menentukan lama siram. Jam siram tetap sesuai jadwal.</p>
       <div role="radiogroup" aria-label="Pilihan lama siram" className="flex flex-col gap-2 sm:flex-row">
         <Option value="MANUAL" selected={current === "MANUAL"} disabled={!canWrite} onPick={() => setTarget("MANUAL")} />
         <Option value="AI" selected={current === "AI"} disabled={!canWrite || aiBlocked} onPick={() => setTarget("AI")} note={aiNote} />

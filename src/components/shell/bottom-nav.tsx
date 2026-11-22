@@ -14,13 +14,17 @@ import { ThemeSwitcher } from "./theme-toggle";
 const slotCls =
   "group relative flex h-[60px] w-full flex-col items-center justify-center gap-1 rounded-[14px] transition focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent";
 
-/** Ikon dalam "kapsul": menu aktif diberi latar hijau muda, Siram (aksi utama) selalu hijau solid. */
+/** Ikon dalam "kapsul": hanya menu yang sedang dibuka yang hijau solid. Siram (aksi utama) saat tidak aktif tampil seperti menu lain, dengan cincin tipis aksen agar tetap menonjol. */
 function SlotIcon({ icon: Icon, active, primary }: { icon: NavItem["icon"]; active: boolean; primary?: boolean }) {
   return (
     <span
       className={cn(
         "grid h-7 w-12 place-items-center rounded-full transition",
-        primary ? "bg-accent text-accent-fg group-hover:bg-accent-hover" : active ? "bg-accent-soft text-accent-ink" : "text-muted group-hover:text-ink",
+        active
+          ? "bg-accent text-accent-fg group-hover:bg-accent-hover"
+          : primary
+            ? "text-accent-ink ring-2 ring-accent/45 group-hover:bg-accent-soft"
+            : "text-muted group-hover:text-ink",
       )}
     >
       <Icon aria-hidden className="size-[20px]" strokeWidth={active || primary ? 2.1 : 1.8} />

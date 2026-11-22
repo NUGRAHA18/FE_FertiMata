@@ -41,6 +41,10 @@ function LoginForm() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (pending) return;
+    if (!username.trim() || !password) {
+      setError(!username.trim() ? "Isi nama pengguna dulu." : "Isi kata sandi dulu.");
+      return;
+    }
     setPending(true);
     setError(null);
     setFieldErrors({});
@@ -60,6 +64,7 @@ function LoginForm() {
       <Field
         label="Nama pengguna"
         name="username"
+        placeholder="Masukkan nama pengguna"
         autoComplete="username"
         autoCapitalize="none"
         spellCheck={false}
@@ -71,6 +76,7 @@ function LoginForm() {
       <PasswordField
         label="Kata sandi"
         name="password"
+        placeholder="Masukkan kata sandi"
         autoComplete="current-password"
         required
         value={password}
@@ -82,10 +88,11 @@ function LoginForm() {
           {error}
         </p>
       )}
-      <Button type="submit" variant="accent" size="lg" icon={LogIn} loading={pending} disabled={!username.trim() || !password} className="mt-1 w-full">
+      <Button type="submit" variant="accent" size="lg" icon={LogIn} loading={pending} className="mt-1 w-full">
         Masuk
       </Button>
       <p className="text-center text-xs text-muted">Anda tetap masuk selama 7 hari di HP/komputer ini.</p>
+      <p className="text-center text-xs text-muted">Lupa akun atau kata sandi? Hubungi operator atau teknisi.</p>
     </form>
   );
 }

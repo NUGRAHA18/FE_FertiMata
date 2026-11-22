@@ -12,6 +12,7 @@ import type { Alert } from "@/lib/api/types";
 import { useCanWrite } from "@/lib/auth/use-session";
 import { alertBody, alertFailureCode, alertHeadline, formatDateTime, severityLabel, sourceLabel } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { friendlyCode, friendlyText } from "@/lib/friendly";
 
 export const severityTone: Record<string, Tone> = { INFO: "info", WARNING: "warn", CRITICAL: "danger" };
 
@@ -24,14 +25,15 @@ const severityBubble: Record<string, string> = {
 
 function RelatedLinks({ a }: { a: Alert }) {
   const links: { href: string; label: string }[] = [];
-  if (a.relatedDeviceId != null) links.push({ href: `/devices/${a.relatedDeviceId}`, label: `Perangkat ${a.relatedDeviceCode ?? `#${a.relatedDeviceId}`}` });
-  if (a.relatedSensorId != null) links.push({ href: `/sensors/${a.relatedSensorId}`, label: `Sensor ${a.relatedSensorCode ?? `#${a.relatedSensorId}`}` });
-  if (a.relatedActuatorId != null) links.push({ href: `/actuators/${a.relatedActuatorId}`, label: `Kontrol ${a.relatedActuatorCode ?? `#${a.relatedActuatorId}`}` });
+  // Kode mesin (JETSON-01, TROLLEY-PATROL, ...) tidak ditampilkan ke petani; tautan memakai kata sehari-hari.
+  if (a.relatedDeviceId != null) links.push({ href: `/devices/${a.relatedDeviceId}`, label: "Buka perangkat" });
+  if (a.relatedSensorId != null) links.push({ href: `/sensors/${a.relatedSensorId}`, label: "Buka sensor" });
+  if (a.relatedActuatorId != null) links.push({ href: `/actuators/${a.relatedActuatorId}`, label: /^(TROLLEY|CAMERA)/.test(a.relatedActuatorCode ?? "") ? "Buka Kontrol Kamera" : "Buka Kontrol" });
   if (!links.length) return null;
   return (
     <div className="mt-2 flex flex-wrap gap-1.5">
       {links.map((l) => (
-        <Link key={l.href} href={l.href} className="rounded-md bg-card px-2 py-1 text-xs font-medium text-ink-2 hover:bg-active hover:text-active-fg">
+        <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center rounded-md bg-card px-3 text-sm font-medium text-ink-2 ring-1 ring-line hover:bg-active hover:text-active-fg focus-visible:outline-2 focus-visible:outline-accent">
           {l.label} →
         </Link>
       ))}
@@ -55,7 +57,7 @@ export function AlertItem({ alert: a, compact }: { alert: Alert; compact?: boole
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <p className="font-semibold text-ink">{alertHeadline(a.type, a.title, alertFailureCode(a.metadata))}</p>
+            <p className="font-semibold text-ink">{friendlyText(alertHeadline(a.type, a.title, alertFailureCode(a.metadata)))}</p>
             <Chip tone={tone} icon={false} className="py-0.5 text-[11px]">
               {severityLabel[a.severity] ?? a.severity}
             </Chip>
@@ -63,7 +65,7 @@ export function AlertItem({ alert: a, compact }: { alert: Alert; compact?: boole
           <p className="mt-0.5 text-xs text-muted">
             {sourceLabel[a.source] ?? a.source} • <RelativeTime iso={a.createdAt} />
           </p>
-          {a.message && <p className={cn("mt-1.5 text-ink-2", compact ? "line-clamp-2 text-sm" : "text-sm")}>{alertBody(a.message, { failureCode: alertFailureCode(a.metadata), deviceCode: a.relatedDeviceCode, actuatorCode: a.relatedActuatorCode, type: a.type, metadata: a.metadata })}</p>}
+          {a.message && <p className={cn("mt-1.5 text-ink-2", compact ? "line-clamp-2 text-sm" : "text-sm")}>{friendlyText(alertBody(a.message, { failureCode: alertFailureCode(a.metadata), deviceCode: friendlyCode(a.relatedDeviceCode) || undefined, actuatorCode: friendlyCode(a.relatedActuatorCode) || undefined, type: a.type, metadata: a.metadata }))}</p>}
           <RelatedLinks a={a} />
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {a.acknowledged ? (

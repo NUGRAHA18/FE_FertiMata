@@ -63,19 +63,14 @@ const berandaItems: Record<string, VisualItem> = {
     title: "Drum pupuk",
     text: "Kepekatan (EC) dibanding target fase tanam, keasaman (pH), dan suhu larutan. \"Air drum cukup\" berarti pompa boleh menyala; kalau \"rendah\", isi air dulu.",
   },
-  perangkat: {
-    title: "Perangkat",
-    text: "Alat-alat yang terhubung ke sistem. \"Terhubung\" berarti normal; kalau tidak, periksa daya dan kabelnya.",
-    link: { href: "/devices", label: "Buka Perangkat" },
-  },
   kamera: {
     title: "Foto tanaman terbaru",
     text: "Foto terakhir dari kamera dan hasil pemeriksaan daun oleh AI. \"Patroli sekarang\" menyuruh kamera berkeliling memotret.",
     link: { href: "/ai", label: "Buka Kamera" },
   },
   aktivitas: {
-    title: "Baru saja terjadi",
-    text: "Catatan singkat: pompa dinyalakan atau dimatikan, dan peringatan terbaru. Ketuk satu baris untuk rinciannya.",
+    title: "Kejadian terbaru",
+    text: "Tiga kejadian terakhir dalam bahasa sehari-hari: pompa dinyalakan atau dimatikan, kamera berkeliling, dan peringatan baru. Ketuk satu baris untuk rinciannya.",
   },
   menu: {
     title: "Menu bawah",
@@ -91,8 +86,7 @@ const sensorItems: Record<string, VisualItem> = {
   pelampung: { title: "Pelampung air drum", text: "\"Air cukup\" berarti drum masih terisi. Kalau \"Air rendah\", pompa air utama, pompa pupuk, dan pengaduk tidak bisa dinyalakan sampai drum diisi." },
 };
 
-const siramItems: Record<string, VisualItem> = {
-  ai: { title: "Layanan AI", text: "Menunjukkan apakah layanan AI hidup. Siram tetap jalan sesuai jam walau AI mati; pupuk dengan takaran AI baru jalan bila AI hidup." },
+const siramItems: Record<string, VisualItem> = {
   "lama-siram": {
     title: "Lama siram",
     text: "Pilih siapa yang menentukan lama siram: \"Saya atur\" (sesuai jadwal yang Anda isi) atau \"Dihitung AI\" (jam tetap, lama dihitung AI). \"Dihitung AI\" baru bisa dipilih bila AI siap; kalau AI tidak bisa menjawab, dipakai lama yang Anda isi.",
