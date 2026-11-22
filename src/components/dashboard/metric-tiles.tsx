@@ -4,10 +4,11 @@ import { PicBattery, PicDevices, PicTank, pictoTile, type Picto } from "@/compon
 import { MetricCard, type MetricStatus } from "@/components/ui/metric-card";
 import { Badge } from "@/components/ui/status";
 import { RelativeTime } from "@/components/ui/time";
-import { tankKeys } from "@/config/dashboard-layout";
+import { soilMetricKey, tankKeys } from "@/config/dashboard-layout";
 import { useOverview, useReadingByMetric } from "@/lib/api/queries";
 import { formatNumber, formatReading, formatUnit, powerSourceLabel } from "@/lib/format";
 import { describeReading } from "@/lib/reading-display";
+import { phRangeText, phStatus } from "@/lib/ph-status";
 import { useConnectionState } from "@/lib/realtime/stomp";
 import { cn } from "@/lib/cn";
 
@@ -24,6 +25,7 @@ export function ReadingMetricCard({ metricKey, label, icon, compact }: { metricK
       href={r ? `/sensors/${r.sensorId}` : "/sensors"}
       stale={stale && !!r}
       compact={compact}
+      status={metricKey === soilMetricKey("ph") ? phStatus(r?.value, "soil") : null}
       hint={r ? <RelativeTime iso={r.recordedAt} prefix="diperbarui " /> : "belum ada data"}
     />
   );
@@ -106,6 +108,7 @@ export function TankCard({ compact, className }: { compact?: boolean; className?
     return p ? { min: p.ecTargetMin, max: p.ecTargetMax } : null;
   }).data;
   const ecStatus = ecTargetStatus(ec, target);
+  const phState = phStatus(ph?.value, "solution");
   const latest = [ec, ph, temp].filter(Boolean).sort((a, b) => (a!.recordedAt < b!.recordedAt ? 1 : -1))[0];
   const ecUnit = formatUnit(ec?.unit);
   // EC 0 ditampilkan apa adanya sebagai "Belum terbaca" (pengingat memeriksa probe), bukan angka 0.
@@ -141,6 +144,7 @@ export function TankCard({ compact, className }: { compact?: boolean; className?
           <dd className="mt-1">
             <span className={valueCls}>{formatReading(ph) ?? "—"}</span>
           </dd>
+          {phState && <p className="mt-0.5 text-[11px] text-muted">{phRangeText("solution")}</p>}
         </div>
         <div className="min-w-0">
           <dt className="text-xs text-ink-2">Suhu larutan</dt>
@@ -150,11 +154,16 @@ export function TankCard({ compact, className }: { compact?: boolean; className?
           </dd>
         </div>
       </dl>
-      {(ecStatus || level) && (
+      {(ecStatus || phState || level) && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {ecStatus && (
             <Badge tone={ecStatus.tone} className="text-xs">
               {ecStatus.label}
+            </Badge>
+          )}
+          {phState && (
+            <Badge tone={phState.tone} className="text-xs">
+              {phState.label}
             </Badge>
           )}
           {level && (
