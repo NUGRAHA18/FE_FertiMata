@@ -1,0 +1,67 @@
+{
+  "slug": "pengaturan",
+  "parts": [
+    {
+      "image": "/panduan/pengaturan-1.jpg",
+      "width": 780,
+      "height": 1408,
+      "spots": [
+        {
+          "id": "tanaman",
+          "n": 1,
+          "x": 4.1,
+          "y": 17.9,
+          "w": 91.79,
+          "h": 23.3
+        },
+        {
+          "id": "dimatikan",
+          "n": 2,
+          "x": 4.1,
+          "y": 43.47,
+          "w": 91.79,
+          "h": 28.98
+        },
+        {
+          "id": "pengguna",
+          "n": 3,
+          "x": 4.1,
+          "y": 74.72,
+          "w": 91.79,
+          "h": 23.3
+        }
+      ]
+    },
+    {
+      "image": "/panduan/pengaturan-2.jpg",
+      "width": 780,
+      "height": 2008,
+      "spots": [
+        {
+          "id": "tampilan",
+          "n": 4,
+          "x": 4.1,
+          "y": 1.39,
+          "w": 91.79,
+          "h": 27.39
+        },
+        {
+          "id": "petunjuk",
+          "n": 5,
+          "x": 4.1,
+          "y": 30.38,
+          "w": 91.79,
+          "h": 26.59
+        },
+        {
+          "id": "tentang",
+          "n": 6,
+          "x": 4.1,
+          "y": 58.57,
+          "w": 91.79,
+          "h": 31.87
+        }
+      ]
+    }
+  ]
+}
