@@ -15,7 +15,10 @@ const pump = {
 };
 
 let fetchMock: ReturnType<typeof vi.fn>;
+let modeResponse: () => Promise<Response>;
 beforeEach(() => {
+  // Bawaan: backend lama tanpa rute mode (404) → perilaku lama.
+  modeResponse = () => json(404, { status: 404, error: "NOT_FOUND", message: "Endpoint not found", path: "/api/irrigation/mode" });
   fetchMock = vi.fn((url: string, init?: RequestInit) => {
     if (init?.method === "POST") {
       const body = JSON.parse(String(init.body));
@@ -25,6 +28,7 @@ beforeEach(() => {
     }
     if (init?.method === "PATCH") return json(200, { ...schedule, ...JSON.parse(String(init.body)) });
     if (url.includes("/api/actuators")) return json(200, [pump]);
+    if (url.includes("/api/irrigation/mode")) return modeResponse();
     return json(200, [schedule]);
   });
   vi.stubGlobal("fetch", fetchMock);
@@ -92,6 +96,28 @@ describe("Kartu Jadwal siram", () => {
       expect(String(patch?.[0])).toContain("/api/irrigation/schedules/1");
       expect(JSON.parse(String(patch?.[1]?.body))).toEqual({ enabled: false });
     });
+  });
+
+  it("mode Dihitung AI: lama jadi Lama cadangan dengan teks bantu; jam tetap", async () => {
+    modeResponse = () => json(200, { mode: "AI", aiReady: true, aiNotReadyCodes: [], updatedAt: null, updatedBy: null, fertilizationPostponedDays: 0 });
+    signIn();
+    const { user } = renderWithProviders(<IrrigationScheduleCard />);
+    expect(await screen.findByText("lama dari AI (cadangan 5 mnt)")).toBeInTheDocument();
+    expect(screen.getByText(/Lamanya dihitung AI; lama yang Anda isi hanya dipakai bila AI tidak bisa menjawab/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Tambah jam" }));
+    expect(screen.getByRole("textbox", { name: "Lama cadangan" })).toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "Lama siram" })).not.toBeInTheDocument();
+    expect(screen.getByText(/Dipakai bila AI tidak bisa menjawab\./)).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: /Jam siram/ })).toBeInTheDocument();
+  });
+
+  it("backend lama tanpa mode: label tetap Lama siram, tanpa galat", async () => {
+    signIn();
+    const { user } = renderWithProviders(<IrrigationScheduleCard />);
+    expect(await screen.findByText("siram 5 mnt")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Tambah jam" }));
+    expect(screen.getByRole("textbox", { name: "Lama siram" })).toBeInTheDocument();
+    expect(screen.queryByText(/Lama cadangan/)).not.toBeInTheDocument();
   });
 
   it("Pemantau hanya melihat: tanpa tambah, ubah, hapus, dan saklar", async () => {

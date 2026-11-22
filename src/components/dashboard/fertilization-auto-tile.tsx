@@ -16,7 +16,7 @@ import { cn } from "@/lib/cn";
 import { dueLabel, fertilizationErrorMessage, scheduleState } from "@/lib/fertilization";
 import { useNow } from "@/lib/use-now";
 
-/** Saklar "Pupuk otomatis" di Beranda: nyala = atur jarak hari (PUT), mati = hentikan (DELETE). Sama seperti kartu di /jadwal-siram. */
+/** Saklar "Pupuk terjadwal" di Beranda: nyala = atur jarak hari (PUT), mati = hentikan (DELETE). Sama seperti kartu di /jadwal-siram. */
 export function FertilizationAutoTile({ className }: { className?: string }) {
   const q = useFertilizationSchedule();
   const stop = useStopFertilization();
@@ -58,7 +58,7 @@ export function FertilizationAutoTile({ className }: { className?: string }) {
           <PicDosing className="size-7" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm leading-5 font-semibold text-ink">Pupuk otomatis</p>
+          <p className="text-sm leading-5 font-semibold text-ink">Pupuk terjadwal</p>
           <p className="text-xs text-ink-2">Pada hari pupuk, pupuk N, P, K dituang ke drum sebelum jam siram pertama; takarannya dari AI atau Anda atur sendiri.</p>
           {status ? (
             <p className={cn("mt-0.5 flex items-start gap-1.5 text-xs", on || s?.activeRun ? "font-medium text-accent-ink" : "text-muted")}>
@@ -70,7 +70,7 @@ export function FertilizationAutoTile({ className }: { className?: string }) {
           )}
         </div>
         {canWrite && switchable && (
-          <Switch checked={on} label={on ? "Matikan pupuk otomatis" : "Nyalakan pupuk otomatis"} onChange={() => setDialog(on ? "off" : "on")} />
+          <Switch checked={on} label={on ? "Matikan pupuk terjadwal" : "Nyalakan pupuk terjadwal"} onChange={() => setDialog(on ? "off" : "on")} />
         )}
       </div>
       <div className="mt-2.5 flex flex-wrap items-center justify-end gap-x-3 gap-y-1 border-t border-dashed border-line pt-2.5 text-xs text-muted">
@@ -79,7 +79,7 @@ export function FertilizationAutoTile({ className }: { className?: string }) {
         </Link>
       </div>
 
-      <Dialog open={dialog === "on"} onClose={() => setDialog(null)} title="Nyalakan pupuk otomatis">
+      <Dialog open={dialog === "on"} onClose={() => setDialog(null)} title="Nyalakan pupuk terjadwal">
         <p className="mb-3 text-sm text-ink-2">Pilih setiap berapa hari tanaman dipupuk. Pupuk hanya dituang bila ada jam siram yang menyala.</p>
         {dialog === "on" && <IntervalForm initial={s?.intervalDays ?? null} onDone={() => setDialog(null)} />}
       </Dialog>
@@ -90,10 +90,10 @@ export function FertilizationAutoTile({ className }: { className?: string }) {
         onConfirm={() => stop.mutate(undefined, { onSuccess: () => setDialog(null) })}
         pending={stop.isPending}
         error={stop.error ? fertilizationErrorMessage(stop.error) : null}
-        title="Matikan pupuk otomatis?"
+        title="Matikan pupuk terjadwal?"
         confirmLabel="Matikan"
       >
-        <p>Siram otomatis tetap berjalan, tetapi tidak didahului pupuk lagi sampai pupuk otomatis dinyalakan kembali.</p>
+        <p>Siram terjadwal tetap berjalan, tetapi tidak didahului pupuk lagi sampai pupuk terjadwal dinyalakan kembali.</p>
       </ConfirmDialog>
     </div>
   );

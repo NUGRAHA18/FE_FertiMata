@@ -26,8 +26,8 @@ function nextRun(list: IrrigationSchedule[]): string | null {
   return next ? formatTime(next) : null;
 }
 
-/** Saklar "Siram otomatis" = semua jadwal siram backend (IRRIGATION_SCHEDULE_ENABLED hanya variabel server, tak ada
- *  saklar global). Pupuk otomatis punya ubin sendiri (FertilizationAutoTile). */
+/** Saklar "Siram terjadwal" = semua jadwal siram backend (IRRIGATION_SCHEDULE_ENABLED hanya variabel server, tak ada
+ *  saklar global). Pupuk terjadwal punya ubin sendiri (FertilizationAutoTile). */
 export function AutoModeTile({ className }: { className?: string }) {
   const q = useIrrigationSchedules();
   const patch = usePatchIrrigation();
@@ -74,7 +74,7 @@ export function AutoModeTile({ className }: { className?: string }) {
           <PicSchedule className="size-7" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm leading-5 font-semibold text-ink">Siram otomatis</p>
+          <p className="text-sm leading-5 font-semibold text-ink">Siram terjadwal</p>
           <p className="text-xs text-ink-2">Pompa siram menyala sendiri pada jam siram, selama waktu yang diisi di jadwal.</p>
           {status ? (
             <p className={cn("mt-0.5 flex items-start gap-1.5 text-xs", on ? "font-medium text-accent-ink" : "text-muted")}>
@@ -87,7 +87,7 @@ export function AutoModeTile({ className }: { className?: string }) {
         </div>
         {canWrite &&
           (list.length ? (
-            <Switch checked={on} label={on ? "Matikan siram otomatis" : "Nyalakan siram otomatis"} onChange={() => setConfirm(on ? "off" : "on")} />
+            <Switch checked={on} label={on ? "Matikan siram terjadwal" : "Nyalakan siram terjadwal"} onChange={() => setConfirm(on ? "off" : "on")} />
           ) : (
             !q.isPending &&
             !q.error && (
@@ -109,12 +109,12 @@ export function AutoModeTile({ className }: { className?: string }) {
         onConfirm={apply}
         pending={pending}
         error={error}
-        title={confirm === "off" ? "Matikan siram otomatis?" : "Nyalakan siram otomatis?"}
+        title={confirm === "off" ? "Matikan siram terjadwal?" : "Nyalakan siram terjadwal?"}
         confirmLabel={confirm === "off" ? "Matikan" : "Nyalakan"}
       >
         {confirm === "off" ? (
           <p>
-            {active.length} jam siram ({timesOf(active)}) akan dimatikan. Pompa siram tidak menyala sendiri sampai siram otomatis dinyalakan lagi. Pupuk otomatis juga
+            {active.length} jam siram ({timesOf(active)}) akan dimatikan. Pompa siram tidak menyala sendiri sampai siram terjadwal dinyalakan lagi. Pupuk terjadwal juga
             berhenti, karena pupuk hanya dituang sebelum jam siram.
           </p>
         ) : (

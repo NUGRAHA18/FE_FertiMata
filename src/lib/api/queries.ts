@@ -327,6 +327,32 @@ export const useDeleteIrrigation = () => useIrrigationMutation((id: number) => a
 
 /** Riwayat siram. Baris yang belum final (menunggu pemupukan / menunggu jawaban pompa) diperbarui di tempat oleh
  *  backend, jadi diambil ulang tiap 10 detik selama ada; selain itu tiap menit. */
+/** Mode lama siram. Backend lama belum punya rute ini: galat apa pun (404 dan lainnya) berarti "tidak ada" → `data` kosong,
+ *  kartu mode tidak tampil dan perilaku lama tetap berjalan. Tanpa coba ulang supaya 404 tidak menunda halaman. */
+export function useIrrigationMode() {
+  return useQuery({
+    queryKey: qk.irrigationMode,
+    queryFn: ({ signal }) => api.getIrrigationMode(signal),
+    retry: false,
+    refetchInterval: 60_000,
+    staleTime: 15_000,
+  });
+}
+
+export function useSetIrrigationMode() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (mode: api.IrrigationModeValue) => api.putIrrigationMode(mode),
+    onSuccess: (m) => {
+      qc.setQueryData(qk.irrigationMode, m);
+      void qc.invalidateQueries({ queryKey: qk.irrigationRunsRoot });
+      void qc.invalidateQueries({ queryKey: qk.irrigationSchedules });
+    },
+    // Setelah penolakan (mis. AI_NOT_READY) status kesiapan mungkin sudah berubah.
+    onError: () => void qc.invalidateQueries({ queryKey: qk.irrigationMode }),
+  });
+}
+
 export function useIrrigationRuns(page: number, size = 10) {
   return useQuery({
     queryKey: qk.irrigationRuns(page, size),

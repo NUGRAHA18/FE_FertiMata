@@ -32,10 +32,10 @@ describe("Takaran pupuk", () => {
   it("bawaan AI; operator mengisi ml sendiri, pompa yang belum ditakar hanya boleh 0", async () => {
     signIn();
     const { user } = renderWithProviders(<DoseSection />);
-    expect(await screen.findByText("Otomatis (AI)")).toBeInTheDocument();
+    expect(await screen.findByText("Dihitung AI")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Ubah takaran" }));
-    await user.click(screen.getByRole("radio", { name: "Atur sendiri" }));
+    await user.click(screen.getByRole("radio", { name: "Saya atur" }));
     await user.type(screen.getByRole("textbox", { name: "Nitrogen (N)" }), "50");
     await user.type(screen.getByRole("textbox", { name: "Fosfor (P)" }), "10");
     await user.type(screen.getByRole("textbox", { name: "Kalium (K)" }), "12,5");
@@ -45,7 +45,7 @@ describe("Takaran pupuk", () => {
     await user.clear(screen.getByRole("textbox", { name: "Fosfor (P)" }));
     await user.click(screen.getByRole("button", { name: "Simpan takaran" }));
     await waitFor(() => expect(lastPut()).toEqual({ mode: "MANUAL", nitrogenMl: 50, phosphorusMl: 0, potassiumMl: 12.5 }));
-    expect(await screen.findByText("Atur sendiri")).toBeInTheDocument();
+    expect(await screen.findByText("Saya atur")).toBeInTheDocument();
     expect(screen.getByText("N 50 ml · P 0 ml · K 12,5 ml")).toBeInTheDocument();
   });
 
@@ -53,7 +53,7 @@ describe("Takaran pupuk", () => {
     signIn();
     const { user } = renderWithProviders(<DoseSection />);
     await user.click(await screen.findByRole("button", { name: "Ubah takaran" }));
-    await user.click(screen.getByRole("radio", { name: "Atur sendiri" }));
+    await user.click(screen.getByRole("radio", { name: "Saya atur" }));
     await user.type(screen.getByRole("textbox", { name: "Nitrogen (N)" }), "301");
     await user.click(screen.getByRole("button", { name: "Simpan takaran" }));
     await waitFor(() => expect(screen.getByRole("textbox", { name: "Nitrogen (N)" })).toHaveAttribute("aria-invalid", "true"));

@@ -12,6 +12,7 @@ import {
   fertilizationErrorMessage,
   formatFarmDate,
   parseInterval,
+  runStatusText,
   runView,
   scheduleState,
 } from "./fertilization";
@@ -85,6 +86,15 @@ describe("runView", () => {
     expect(runView(run())).toEqual({ tone: "ok", text: "Sudah dipupuk", detail: null });
     expect(runView(run({ reasonCode: "AI_NO_DOSE_NEEDED" }))).toMatchObject({ tone: "ok", text: "Tidak perlu pupuk" });
     expect(runView(run({ reasonCode: "AI_CAPPED" })).detail).toMatch(/dipotong/);
+  });
+
+  it("pupuk ditunda karena hari itu tidak disiram: netral, bukan masalah", () => {
+    const v = runView(run({ status: "SKIPPED", reasonCode: "POSTPONED_NO_WATER" }));
+    expect(v).toEqual({ tone: "neutral", text: "Ditunda: hari ini tidak disiram", detail: "Pupuk selalu ikut siram. Kalau hari ini tidak disiram, pupuk ikut ditunda." });
+    expect(runStatusText(run({ status: "SKIPPED", reasonCode: "POSTPONED_NO_WATER" }))).toBe("Ditunda");
+    expect(runStatusText(run({ status: "SKIPPED", reasonCode: "AI_NO_PHOTO" }))).toBe("Belum dipupuk");
+    expect(runStatusText(run({ status: "STATUS_BARU" }))).toBe("STATUS_BARU");
+    expect(runView(run({ status: "SKIPPED", reasonCode: "KODE_BARU" })).text).toBe("Belum dipupuk: alasan lain (lihat Detail sistem)");
   });
 
   it("dilewati dan gagal: alasan dari kode, dicoba lagi pada jam siram berikutnya", () => {

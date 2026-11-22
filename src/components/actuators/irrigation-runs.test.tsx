@@ -48,6 +48,38 @@ describe("Kartu Riwayat siram", () => {
     expect(screen.getByText("OUTPUT_FAULT: relay stuck")).not.toBeVisible();
   });
 
+  it("sumber lama siram: dihitung AI, memakai isian (cadangan), dan AI menilai tak perlu siram", async () => {
+    response = () =>
+      json(
+        200,
+        pageOf([
+          { ...base, id: 13, runDate: today, time: "17:30", result: "SKIPPED", reasonCode: "AI_NO_WATER_NEEDED", durationSeconds: 0, durationSource: "AI", aiDurationSeconds: 0 },
+          { ...base, id: 12, runDate: today, time: "12:00", result: "STARTED", durationSeconds: 300, commandStatus: "EXECUTED", durationSource: "FALLBACK", aiDurationSeconds: null, reasonCode: "AI_UNAVAILABLE" },
+          { ...base, id: 11, runDate: today, time: "06:00", result: "STARTED", durationSeconds: 120, commandStatus: "EXECUTED", durationSource: "AI", aiDurationSeconds: 120 },
+          { ...base, id: 10, runDate: yesterday, time: "06:00", result: "STARTED", durationSeconds: 300, commandStatus: "EXECUTED", durationSource: "MANUAL" },
+        ]),
+      );
+    signIn();
+    renderWithProviders(<IrrigationRunsCard />);
+    expect(await screen.findByText("Dilewati: AI menilai tanah belum perlu disiram")).toBeInTheDocument();
+    expect(screen.getByText("Lama dihitung AI: 2 mnt")).toBeInTheDocument();
+    expect(screen.getByText("Memakai lama yang Anda isi karena AI tidak bisa menjawab")).toBeInTheDocument();
+    // Isian sendiri tidak diberi catatan tambahan.
+    expect(screen.queryByText(/Lama dihitung AI: 5 mnt/)).not.toBeInTheDocument();
+    // Kode mentah hanya di Detail sistem.
+    expect(screen.getByText("AI_NO_WATER_NEEDED")).not.toBeVisible();
+  });
+
+  it("kode alasan AI yang tak dikenal tidak membuat riwayat rusak (teks netral)", async () => {
+    response = () =>
+      json(200, pageOf([{ ...base, id: 20, runDate: today, time: "06:00", result: "SKIPPED", reasonCode: "AI_KODE_BARU" }, { ...base, id: 21, runDate: today, time: "07:00", result: "STARTED", durationSource: "SESUATU_BARU", commandStatus: "EXECUTED", durationSeconds: 60 }]),
+    );
+    signIn();
+    renderWithProviders(<IrrigationRunsCard />);
+    expect(await screen.findByText("Dilewati: alasan lain (lihat Detail sistem)")).toBeInTheDocument();
+    expect(screen.getByText("Disiram 1 mnt")).toBeInTheDocument();
+  });
+
   it("belum ada catatan → keadaan kosong", async () => {
     response = () => json(200, pageOf([]));
     signIn("VIEWER", "pemantau");
