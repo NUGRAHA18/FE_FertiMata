@@ -1,6 +1,13 @@
 import beranda from "./guide-visual/beranda.generated.json";
 import jadwalSiram from "./guide-visual/jadwal-siram.generated.json";
 import sensor from "./guide-visual/sensor.generated.json";
+import pengaturan from "./guide-visual/pengaturan.generated.json";
+import akun from "./guide-visual/akun.generated.json";
+import perangkat from "./guide-visual/perangkat.generated.json";
+import tanaman from "./guide-visual/tanaman.generated.json";
+import peringatan from "./guide-visual/peringatan.generated.json";
+import kontrol from "./guide-visual/kontrol.generated.json";
+import kamera from "./guide-visual/kamera.generated.json";
 
 /* Panduan bergambar: tangkapan layar tampilan HP dengan nomor di tiap bagian, lalu satu-dua kalimat penjelasan.
  * Gambar dan posisi nomor DIHASILKAN skrip (scripts/panduan, `npm run panduan:shots`) dari aplikasi yang
@@ -94,10 +101,73 @@ const siramItems: Record<string, VisualItem> = {
   "riwayat-pupuk": { title: "Riwayat pupuk", text: "Hasil tiap pemupukan dan takaran tiap pompa: lama menyala untuk N, P, dan K." },
 };
 
+const kontrolItems: Record<string, VisualItem> = {
+  kereta: { title: "Posisi kereta kamera", text: "Di stasiun mana kereta kamera berhenti, dan ke arah mana kamera menghadap (timur atau barat)." },
+  denah: { title: "Denah rel", text: "Ketuk nomor stasiun untuk memilihnya, lalu tekan \"Pindah ke stasiun\" untuk memindahkan kereta ke sana." },
+  tombol: { title: "Tombol kereta", text: "\"Kembali ke awal\", \"Patroli sekarang\" (kereta berkeliling memotret), dan \"Hentikan\" untuk berhenti seketika." },
+  panel: { title: "Panel saklar pompa & kamera", text: "Saklar untuk pompa siram dan arah kamera. Geser untuk menyalakan. Pompa punya batas \"paling lama\" supaya tidak menyala terus." },
+  saklar: { title: "Satu saklar", text: "Ketuk namanya untuk rincian dan riwayat perintah. Di bawahnya tertulis Mati atau Menyala dan sejak kapan." },
+  drum: { title: "Kotak kendali drum pupuk", text: "Pompa pupuk N, P, K, daya papan EC, dan pengaduk. Tidak bisa dinyalakan saat air drum rendah." },
+  servis: { title: "Servis kereta kamera", text: "Untuk teknisi. Petani tidak perlu membukanya." },
+};
+
+const kameraItems: Record<string, VisualItem> = {
+  ai: { title: "Status AI", text: "\"AI berjalan\" berarti pemeriksaan daun bisa dilakukan." },
+  stasiun: { title: "Pilih stasiun", text: "Denah rel dari atas. Ketuk titik stasiun untuk melihat foto dari tempat itu saja. Ada juga pilihan stasiun dan hasil pemeriksaan." },
+  foto: { title: "Foto dan hasil AI", text: "Tiap foto menunjukkan stasiun, kapan diambil, dan hasil pemeriksaan daun dalam persen: sehat atau kekurangan N, P, atau K." },
+  periksa: { title: "Periksa daun sekarang", text: "Minta AI memeriksa sekarang: pilih Kekurangan nutrisi atau Penyakit, lalu foto patroli terbaru atau foto Anda sendiri." },
+  keputusan: { title: "Keputusan AI terakhir", text: "Catatan dari layanan AI. Keputusan bisa tercatat walau pompa tidak jadi menyala, misalnya ditolak demi keamanan." },
+};
+
+const peringatanItems: Record<string, VisualItem> = {
+  status: { title: "Penyaring status", text: "Belum ditangani, Sudah ditangani, atau Semua. Mulai dari \"Belum ditangani\"." },
+  tingkat: { title: "Penyaring tingkat", text: "Darurat (perlu tindakan segera), Perlu perhatian, dan Info (sekadar kabar)." },
+  kartu: { title: "Satu peringatan", text: "Judul, tingkat, kapan terjadi, dan penjelasannya. Tombol \"Perangkat …\" membuka alat yang bersangkutan." },
+  tandai: { title: "Tandai sudah ditangani", text: "Tekan setelah masalahnya Anda atasi atau Anda sudah membacanya, supaya hilang dari \"Belum ditangani\"." },
+};
+
+const tanamanItems: Record<string, VisualItem> = {
+  umur: { title: "Umur tanaman", text: "Hari ke berapa sejak semai dan fase tumbuh sekarang. Fase menentukan target kepekatan pupuk." },
+  "ubah-semai": { title: "Ubah tanggal semai", text: "Betulkan tanggal bila salah isi; umur dan fase ikut berubah. Hanya untuk Operator." },
+  daftar: { title: "Daftar tanaman", text: "Tanaman yang tercatat di kebun." },
+  tambah: { title: "Tambah tanaman", text: "Catat tanaman baru beserta tanggal semainya. Hanya untuk Operator." },
+};
+
+const perangkatItems: Record<string, VisualItem> = {
+  ringkasan: { title: "Ringkasan perangkat", text: "Berapa perangkat yang ada, yang terhubung, yang terputus, dan yang belum pernah terhubung." },
+  terputus: { title: "Terputus", text: "Angka lebih dari 0 berarti ada perangkat yang berhenti mengirim kabar. Periksa daya dan kabelnya." },
+  baris: { title: "Satu perangkat", text: "Nama, jenis, dan statusnya. Ketuk untuk melihat sensor, saklar, dan riwayatnya." },
+  kabar: { title: "Kabar terakhir", text: "Kapan perangkat terakhir mengirim kabar. Kalau sudah lama, kemungkinan perangkat mati atau kabelnya lepas." },
+};
+
+const akunItems: Record<string, VisualItem> = {
+  pengguna: { title: "Akun Anda", text: "Nama, nama pengguna, peran (Operator atau Pemantau), dan status akun." },
+  sesi: { title: "Sesi", text: "Sampai kapan Anda tetap masuk di HP atau komputer ini. Diperpanjang otomatis selama aplikasi dipakai." },
+  keluar: { title: "Keluar", text: "Mengakhiri sesi di HP ini. Di sebelahnya ada pintasan ke Pengaturan, dan \"Kelola pengguna\" (khusus Operator)." },
+  notifikasi: { title: "Notifikasi di HP ini", text: "Nyalakan supaya peringatan darurat sampai ke HP walau aplikasi ditutup. Butuh alamat https dan izin dari browser." },
+  sandi: { title: "Ganti kata sandi", text: "Isi kata sandi sekarang, lalu kata sandi baru (minimal 8 karakter) dua kali." },
+};
+
+const pengaturanItems: Record<string, VisualItem> = {
+  tanaman: { title: "Tanaman", text: "Pintasan ke halaman Tanaman: umur, fase, dan tanggal semai." },
+  dimatikan: { title: "Sensor & perangkat yang dimatikan", text: "Daftar yang sengaja dimatikan; tidak tampil di halaman lain. Nyalakan lagi lewat halaman masing-masing. Hanya untuk Operator." },
+  pengguna: { title: "Pengguna", text: "Tambah akun untuk petani atau operator lain, atur perannya, dan atur ulang kata sandi. Hanya untuk Operator." },
+  tampilan: { title: "Tampilan", text: "Pilih Terang, Gelap, atau Ikuti sistem. Pilihan ini disimpan di HP atau komputer ini saja." },
+  petunjuk: { title: "Petunjuk & tampilan sederhana", text: "Buka lagi petunjuk singkat. \"Mode sederhana\" menyembunyikan panel \"Detail sistem\" yang berisi data teknis untuk teknisi." },
+  tentang: { title: "Tentang", text: "Nama aplikasi, lokasi, status data langsung, dan zona waktu. Rincian teknis ada di Detail sistem." },
+};
+
 const visualGuides: Record<string, VisualGuide> = {
   beranda: { slug: "beranda", screen: "Beranda", parts: beranda.parts, items: berandaItems },
   sensor: { slug: "sensor", screen: "Sensor", parts: sensor.parts, items: sensorItems },
   "jadwal-siram": { slug: "jadwal-siram", screen: "Siram & pupuk", parts: jadwalSiram.parts, items: siramItems },
+  kontrol: { slug: "kontrol", screen: "Kontrol", parts: kontrol.parts, items: kontrolItems },
+  kamera: { slug: "kamera", screen: "Kamera", parts: kamera.parts, items: kameraItems },
+  peringatan: { slug: "peringatan", screen: "Peringatan", parts: peringatan.parts, items: peringatanItems },
+  tanaman: { slug: "tanaman", screen: "Tanaman", parts: tanaman.parts, items: tanamanItems },
+  perangkat: { slug: "perangkat", screen: "Perangkat", parts: perangkat.parts, items: perangkatItems },
+  akun: { slug: "akun", screen: "Akun", parts: akun.parts, items: akunItems },
+  pengaturan: { slug: "pengaturan", screen: "Pengaturan", parts: pengaturan.parts, items: pengaturanItems },
 };
 
 /** Panduan bergambar untuk bagian Panduan dengan id ini, atau undefined bila belum dibuat. */
