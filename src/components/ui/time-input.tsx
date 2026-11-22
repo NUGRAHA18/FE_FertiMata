@@ -143,6 +143,27 @@ export function TimeInput({ value, onChange, error }: { value: string; onChange:
 }
 
 /** Lama siram dalam menit (koma boleh). `value` teks ketikan; ubah ke detik dengan parseMinutes. */
+/** Menit baru (teks) setelah ditambah/dikurangi, dibatasi 1 menit s/d batas pompa. */
+export function stepMinutes(seconds: number | null, delta: number, max: number | null): string {
+  const cur = seconds == null ? 0 : Math.round(seconds / 60);
+  const maxMin = max == null ? Infinity : Math.floor(max / 60);
+  return String(Math.min(maxMin, Math.max(1, cur + delta)));
+}
+
+function StepButton({ label, disabled, onClick, children }: { label: string; disabled: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+      className="grid size-12 place-items-center rounded-full bg-card-2 text-2xl font-semibold text-ink ring-1 ring-line transition hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-40"
+    >
+      {children}
+    </button>
+  );
+}
+
 export function DurationInput({
   value,
   onChange,
@@ -173,6 +194,15 @@ export function DurationInput({
       error={error}
       hint={`${note ? `${note} ` : ""}${max != null ? `Paling lama ${durationWords(max)}. ` : ""}Boleh pakai koma: 1,5 = 1 menit 30 detik.`}
     >
+      <div className="mb-2 flex items-center gap-2" role="group" aria-label="Ubah lama per menit">
+        <StepButton label="Kurangi 1 menit" disabled={seconds == null || seconds <= 60} onClick={() => onChange(stepMinutes(seconds, -1, max))}>
+          −
+        </StepButton>
+        <StepButton label="Tambah 1 menit" disabled={max != null && seconds != null && seconds + 60 > max} onClick={() => onChange(stepMinutes(seconds, 1, max))}>
+          +
+        </StepButton>
+        <span className="text-xs text-muted">Ketuk − atau + untuk mengubah 1 menit.</span>
+      </div>
       <QuickChoices
         label="Lama yang sering dipakai"
         options={quick.map((m) => ({ value: String(m), text: `${m} menit` }))}
