@@ -9,6 +9,7 @@ const reasonText: Record<string, string> = {
   // AI butuh foto daun ≤ 72 jam; tanpa itu BE tidak memanggil AI.
   AI_NO_PHOTO: "belum ada foto daun dari kamera 3 hari terakhir",
   PUMP_UNAVAILABLE: "pompa pupuk atau pengaduk tidak ditemukan atau dimatikan",
+  POSTPONED_NO_WATER: "hari ini tidak disiram",
   AI_NO_DOSE_NEEDED: "AI menilai tanah tidak perlu pupuk",
   AI_CAPPED: "takaran dari AI dipotong ke batas pompa",
   // Takaran isian petani (BE ≥ 4 Nov 2026).

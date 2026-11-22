@@ -423,6 +423,21 @@ export const irrigationScheduleSchema = z.object({
 });
 export type IrrigationSchedule = z.infer<typeof irrigationScheduleSchema>;
 
+/** GET/PUT /irrigation/mode: siapa yang menentukan LAMA siram. Jam siram selalu dari jadwal. Semua field toleran
+ *  supaya backend yang berbeda versi tidak merusak parsing. */
+export const irrigationModeSchema = z.object({
+  /** MANUAL (isian petani) · AI. String agar nilai baru tidak ditolak. */
+  mode: z.string(),
+  aiReady: z.boolean().nullish().transform((v) => v ?? false),
+  /** AI_NOT_CONFIGURED · AI_UNREACHABLE · INPUTS_NOT_READY; kosong bila siap. */
+  aiNotReadyCodes: z.array(z.string()).nullish().transform((v) => v ?? []),
+  updatedAt: instant.nullish(),
+  updatedBy: z.string().nullish(),
+  /** Hari pupuk yang ditunda karena hari itu tidak disiram. */
+  fertilizationPostponedDays: z.number().nullish().transform((v) => v ?? 0),
+});
+export type IrrigationMode = z.infer<typeof irrigationModeSchema>;
+
 /** GET /irrigation/runs (BE ≥ 9 Nov 2026): satu baris per jam siram per hari, termasuk yang dibatalkan, gagal, dan terlewat. */
 export const irrigationRunSchema = z.object({
   id: z.number(),
@@ -447,6 +462,10 @@ export const irrigationRunSchema = z.object({
   commandFailureCode: z.string().nullable(),
   commandError: z.string().nullable(),
   recordedAt: instant,
+  /** Asal lama siram: MANUAL (isian petani) · AI · FALLBACK (AI tak menjawab, dipakai isian petani). Opsional untuk backend lama. */
+  durationSource: z.string().nullable().optional(),
+  /** Lama yang dijawab AI (detik); bisa berbeda dari `durationSeconds` bila dipotong batas pompa. */
+  aiDurationSeconds: z.number().nullable().optional(),
 });
 export type IrrigationRun = z.infer<typeof irrigationRunSchema>;
 

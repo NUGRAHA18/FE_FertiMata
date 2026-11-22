@@ -25,7 +25,7 @@ export function nextRunLabel(nextRunAt: string | null, now = Date.now()): string
 
 export type LastRunView = { tone: Tone; text: string; detail: string | null };
 
-/** Lama siram = isian jadwal (backend, 4 Nov 2026). `lastSeconds` = detik yang benar-benar dikirim ke pompa.
+/** Lama siram = isian jadwal, atau dihitung AI bila mode "Dihitung AI" dipilih. `lastSeconds` = detik yang benar-benar dikirim ke pompa.
  *  SKIPPED karena AI_NO_WATER_NEEDED hanya ada di data lama; tetap ditampilkan normal (bukan merah/kuning). */
 export function lastRunView(result: string | null, reasonCode: string | null | undefined, lastSeconds?: number | null): LastRunView | null {
   const reason = irrigationReasonText(reasonCode);
@@ -43,8 +43,10 @@ export function lastRunView(result: string | null, reasonCode: string | null | u
         return { tone: "neutral", text: "Dilewati: pemupukan sedang berjalan", detail: "Jam siram ini tiba saat pupuk masih dituang. Penyiraman sesudah pupuk tetap dijalankan." };
       }
       if (reasonCode === AI_NO_WATER_NEEDED) {
-        return { tone: "ok", text: "Tidak perlu siram", detail: "AI menilai tanah masih cukup basah atau fase tanaman sedang tidak perlu disiram." };
+        return { tone: "ok", text: "Dilewati: AI menilai tanah belum perlu disiram", detail: "Ini normal. Pupuk selalu ikut siram, jadi hari ini pupuk juga ditunda." };
       }
+      // Mode "Dihitung AI" yang tidak jadi jalan (AI belum diatur, tidak menjawab, data sensor belum ada): bukan aturan keselamatan.
+      if (reasonCode?.startsWith("AI_")) return { tone: "neutral", text: `Dilewati: ${reason}`, detail: null };
       return { tone: "warn", text: `Dibatalkan demi keamanan${reason ? `: ${reason}` : ""}`, detail };
     case "MISSED":
       return { tone: "neutral", text: "Terlewat (sistem mati)", detail: null };

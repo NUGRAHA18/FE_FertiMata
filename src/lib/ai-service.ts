@@ -17,14 +17,14 @@ export function aiStatusView(s: AiServiceStatus | undefined, failed = false): Ai
   }
   // Belum diatur = pilihan pemasangan (alamat AI kosong di server), bukan kerusakan → netral.
   if (!s.configured) {
-    return { tone: "neutral", text: "Layanan AI belum diatur", short: "AI belum diatur", detail: "Siram tetap berjalan sesuai jadwal; pupuk otomatis tidak berjalan." };
+    return { tone: "neutral", text: "Layanan AI belum diatur", short: "AI belum diatur", detail: "Siram tetap berjalan sesuai jadwal; pupuk terjadwal tidak berjalan." };
   }
   if (!s.reachable) {
     return {
       tone: "danger",
       text: "Layanan AI mati",
       short: "AI mati",
-      detail: "Siram tetap berjalan sesuai jadwal, pemupukan otomatis ditunda sampai AI menyala lagi.",
+      detail: "Siram tetap berjalan sesuai jadwal, pemupukan terjadwal ditunda sampai AI menyala lagi.",
     };
   }
   return { tone: "ok", text: "Layanan AI berjalan", short: "AI berjalan", detail: "Takaran pupuk dihitung AI (kecuali Anda atur sendiri)." };

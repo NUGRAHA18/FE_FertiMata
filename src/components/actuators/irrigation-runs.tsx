@@ -11,6 +11,7 @@ import { errorMessage } from "@/lib/api/client";
 import { useIrrigationRuns } from "@/lib/api/queries";
 import type { IrrigationRun } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
+import { durationSourceNote } from "@/lib/irrigation-mode";
 import { formatDateTime } from "@/lib/format";
 import { groupRunsByDay, irrigationRunView, isIrrigationRunPending, runDayLabel } from "@/lib/irrigation";
 import { useNow } from "@/lib/use-now";
@@ -25,6 +26,8 @@ function RunTech({ run }: { run: IrrigationRun }) {
           #{run.id} · {run.result}
           {run.commandStatus ? ` · command ${run.commandStatus}` : ""}
           {run.durationSeconds != null ? ` · ${run.durationSeconds} s` : ""}
+          {run.durationSource ? ` · durationSource ${run.durationSource}` : ""}
+          {run.aiDurationSeconds != null ? ` · aiDurationSeconds ${run.aiDurationSeconds}` : ""}
           {run.irrigationScheduleId != null ? ` · irrigationScheduleId ${run.irrigationScheduleId}` : " · jadwal sudah dihapus"}
         </span>
         {run.reasonCode && <span className="block">{run.reasonCode}</span>}
@@ -40,6 +43,7 @@ function RunTech({ run }: { run: IrrigationRun }) {
 
 function RunItem({ run }: { run: IrrigationRun }) {
   const v = irrigationRunView(run);
+  const source = durationSourceNote(run);
   return (
     <li className="flex min-w-0 items-start gap-3 rounded-inner bg-card p-3 ring-1 ring-line">
       <span className="tabular w-12 shrink-0 text-lg leading-6 font-semibold text-ink">{run.time}</span>
@@ -49,6 +53,7 @@ function RunItem({ run }: { run: IrrigationRun }) {
           <span className={cn("font-medium", toneText[v.tone])}>{v.text}</span>
         </p>
         {v.detail && <p className="mt-0.5 text-xs text-ink-2">{v.detail}</p>}
+        {source && <p className="mt-0.5 text-xs text-ink-2">{source}</p>}
         <RunTech run={run} />
       </div>
     </li>

@@ -10,7 +10,7 @@ import { Badge, StatusDot, type Tone } from "@/components/ui/status";
 import { TechInfo } from "@/components/ui/tech-info";
 import { BigInput, QuickChoices } from "@/components/ui/time-input";
 import { errorMessage } from "@/lib/api/client";
-import { useFertilizationRuns, useFertilizationSchedule, useIrrigationSchedules, useSetFertilizationInterval, useStopFertilization } from "@/lib/api/queries";
+import { useFertilizationRuns, useFertilizationSchedule, useIrrigationMode, useIrrigationSchedules, useSetFertilizationInterval, useStopFertilization } from "@/lib/api/queries";
 import type { FertilizationRun, FertilizationSchedule } from "@/lib/api/types";
 import { useCanWrite } from "@/lib/auth/use-session";
 import { cn } from "@/lib/cn";
@@ -139,6 +139,7 @@ function ScheduleBody({ s, lastRun }: { s: FertilizationSchedule; lastRun: Ferti
   const canWrite = useCanWrite();
   const now = useNow();
   const irrigation = useIrrigationSchedules();
+  const postponedDays = useIrrigationMode().data?.fertilizationPostponedDays ?? 0;
   const stop = useStopFertilization();
   const [editing, setEditing] = useState(false);
   const [stopping, setStopping] = useState(false);
@@ -150,7 +151,7 @@ function ScheduleBody({ s, lastRun }: { s: FertilizationSchedule; lastRun: Ferti
 
   return (
     <>
-      {state.kind === "disabled" && <Notice tone="neutral">Pupuk otomatis dimatikan di pengaturan sistem. Jam siram tetap berjalan tanpa pupuk.</Notice>}
+      {state.kind === "disabled" && <Notice tone="neutral">Pupuk terjadwal dimatikan di pengaturan sistem. Jam siram tetap berjalan tanpa pupuk.</Notice>}
       {state.kind === "ai-not-configured" && <Notice tone="warn">Layanan AI belum disambungkan ke sistem, jadi jadwal dan takaran pupuk belum bisa dipakai. Hubungi pengelola sistem.</Notice>}
       {state.kind === "ai-unreachable" && (
         <Notice tone="warn">Layanan AI tidak menjawab, jadi jadwal pupuk tidak bisa dibaca sekarang. Bila sampai hari pupuk AI tetap tidak menjawab, pupuk tidak dituang dan dicoba lagi pada jam siram berikutnya.</Notice>
@@ -158,6 +159,8 @@ function ScheduleBody({ s, lastRun }: { s: FertilizationSchedule; lastRun: Ferti
       {state.kind === "active" && noWateringTime && (
         <Notice tone="warn">Belum ada jam siram yang aktif. Pupuk hanya dituang sebelum jam siram, jadi tambahkan atau nyalakan jam siram di atas.</Notice>
       )}
+
+      {postponedDays > 0 && <Notice tone="neutral">Pupuk tertunda {postponedDays} hari karena hari-hari itu tidak disiram.</Notice>}
 
       {editing ? (
         <IntervalForm initial={s.intervalDays} onDone={() => setEditing(false)} />
@@ -196,7 +199,7 @@ function ScheduleBody({ s, lastRun }: { s: FertilizationSchedule; lastRun: Ferti
         <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
           {state.kind === "active" && (
             <Button variant="soft" icon={CircleOff} onClick={() => setStopping(true)} className="w-full sm:w-auto">
-              Hentikan pupuk otomatis
+              Hentikan pupuk terjadwal
             </Button>
           )}
           <Button variant={state.kind === "active" ? "soft" : "accent"} icon={Pencil} onClick={() => setEditing(true)} className="w-full sm:w-auto">
@@ -227,7 +230,7 @@ function ScheduleBody({ s, lastRun }: { s: FertilizationSchedule; lastRun: Ferti
         pending={stop.isPending}
         error={stop.error ? fertilizationErrorMessage(stop.error) : null}
         tone="danger"
-        title="Hentikan pupuk otomatis?"
+        title="Hentikan pupuk terjadwal?"
         confirmLabel="Hentikan"
       >
         Jam siram tetap berjalan, tetapi tidak didahului pupuk lagi sampai jadwal pupuk diatur ulang.
@@ -236,7 +239,7 @@ function ScheduleBody({ s, lastRun }: { s: FertilizationSchedule; lastRun: Ferti
   );
 }
 
-/** Kartu pupuk otomatis: jadwal (setiap N hari), kapan berikutnya, hasil terakhir, dan langkah saat berjalan. */
+/** Kartu pupuk terjadwal: jadwal (setiap N hari), kapan berikutnya, hasil terakhir, dan langkah saat berjalan. */
 export function FertilizationCard() {
   const q = useFertilizationSchedule();
   const runs = useFertilizationRuns(0);
@@ -246,7 +249,7 @@ export function FertilizationCard() {
   return (
     <Card>
       <CardHeader
-        title="Pupuk otomatis"
+        title="Pupuk terjadwal"
         icon={FlaskConical}
         action={
           state?.kind === "active" ? (
