@@ -62,6 +62,23 @@ export function SystemBanners() {
   );
 }
 
+/** Sensor tidak mengirim data lebih dari ini = angka di layar mungkin sudah lama (bukan masalah internet HP). */
+export const STALE_AFTER_MS = 10 * 60 * 1000;
+
+/** Internet HP baik tetapi greenhouse diam: angka di layar adalah data terakhir. Tidak tampil bila belum pernah ada data. */
+export function StaleDataBanner() {
+  const online = useIsOnline();
+  const lastReceived = useLatestReceivedAt();
+  const now = useNow();
+  if (!online || lastReceived <= 0 || now <= 0 || now - lastReceived <= STALE_AFTER_MS) return null;
+  return (
+    <Banner tone="warn" icon={<WifiOff aria-hidden className={iconCls} strokeWidth={1.8} />}>
+      <strong className="font-semibold">Greenhouse belum mengirim data baru.</strong> Angka di bawah adalah data terakhir, diterima{" "}
+      <RelativeTime iso={new Date(lastReceived).toISOString()} />. Jangan mengambil keputusan dari angka ini sebelum data kembali.
+    </Banner>
+  );
+}
+
 /** Offline/server diam: angka = data terakhir di HP ini; sebutkan kapan agar tidak dikira terkini. */
 export function OfflineBanner() {
   const online = useIsOnline();
