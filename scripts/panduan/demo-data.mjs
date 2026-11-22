@@ -157,6 +157,7 @@ export function buildDemo(now = Date.now()) {
     irrigationRuns: page(irrigationRuns),
     fertilizationRuns: page([fertRun(2, 2), fertRun(1, 5)]),
     dose,
+    irrigationMode: { mode: "MANUAL", aiReady: false, aiNotReadyCodes: ["INPUTS_NOT_READY"], updatedAt: null, updatedBy: null, fertilizationPostponedDays: 0 },
     alerts: page(alertsList),
     plants: catalog.plants,
     cultivation: cult,
