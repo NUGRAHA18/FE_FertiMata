@@ -17,6 +17,7 @@ import type { Actuator } from "@/lib/api/types";
 import { useCanWrite } from "@/lib/auth/use-session";
 import { actuatorTypeLabel, formatDuration } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { useNow } from "@/lib/use-now";
 import { CommandDialog } from "./command-dialog";
 import { CommandTracker, type TrackedCommand } from "./command-tracker";
 
@@ -43,6 +44,24 @@ export function ReportedState({
 }
 
 const startIcons: Record<string, LucideIcon> = { ON: Power, START: Play, HOME: Home, GOTO_STATION: MapPin };
+
+/** Sisa paling lama pompa menyala (detik), dari waktu status ON dilaporkan + batas pompa; null bila tak bisa dihitung. */
+export function remainingRunSeconds(a: Pick<Actuator, "currentState" | "stateUpdatedAt" | "maxRunSeconds">, now: number): number | null {
+  if (a.currentState?.toUpperCase() !== "ON" || !a.stateUpdatedAt || a.maxRunSeconds == null || now <= 0) return null;
+  const since = Date.parse(a.stateUpdatedAt);
+  if (!Number.isFinite(since)) return null;
+  return Math.max(0, Math.round(a.maxRunSeconds - (now - since) / 1000));
+}
+
+export function Countdown({ actuator: a }: { actuator: Actuator }) {
+  const left = remainingRunSeconds(a, useNow());
+  if (left == null) return null;
+  return (
+    <p className="tabular mt-1.5 rounded-[10px] bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent-ink" role="timer" aria-live="off">
+      {left > 0 ? `Mati otomatis paling lambat ${formatDuration(left)} lagi` : "Batas waktu menyala tercapai, menunggu perangkat mematikan"}
+    </p>
+  );
+}
 
 export const isOnState = (a: Pick<Actuator, "currentState">) => a.currentState?.toUpperCase() === "ON";
 
@@ -208,6 +227,7 @@ export function ActuatorCard({ actuator: a }: { actuator: Actuator }) {
         </p>
         {a.maxRunSeconds != null && <p className="text-muted">paling lama {formatDuration(a.maxRunSeconds)}</p>}
       </div>
+      {on && <Countdown actuator={a} />}
       {canWrite && !sw && (
         <div className="mt-3">
           <CommandButtons actuator={a} onCommand={flow.open} onEnable={flow.requestEnable} />
