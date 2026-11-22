@@ -1,14 +1,11 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { Camera, Home, MapPin, Play, ShieldAlert, Square, X } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 import { CommandTracker, type TrackedCommand } from "@/components/actuators/command-tracker";
-import { GreenhouseMap } from "@/components/dashboard/greenhouse-map";
 import { DeviceIssueChips, livenessTone } from "@/components/devices/device-row";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Badge, StatusDot } from "@/components/ui/status";
 import { RelativeTime } from "@/components/ui/time";
 import { cameraPanCode, patrolActuatorCode, trolleyGotoCode, trolleyLayout, trolleyServiceCodes } from "@/config/dashboard-layout";
@@ -18,12 +15,8 @@ import { useActuators, useOverview, useReadingByMetric, useSendCommand } from "@
 import { useCanWrite } from "@/lib/auth/use-session";
 import { livenessLabel } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
+import { TrolleyScene25d } from "./trolley-scene25d";
 import { deriveStatus, estimatedX, initialStopWatch, inputsFrom, nextStopWatch, stationX, stopTarget, stopWatchFlags, type StopWatch, type TrolleyStatus } from "./trolley-model";
-
-const TrolleyScene = dynamic(() => import("./trolley-scene"), {
-  ssr: false,
-  loading: () => <Skeleton className="size-full rounded-none" />,
-});
 
 function subscribeReducedMotion(cb: () => void) {
   const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -40,7 +33,7 @@ function useReducedMotion() {
 
 type Pending = "goto" | "home" | "patrol" | "stop";
 
-/** Kereta kamera: model 3D (atau denah 2D bila WebGL tidak ada), status, dan perintah tingkat tinggi
+/** Kereta kamera: gambar rel 2.5D (SVG, ringan di ponsel), status, dan perintah tingkat tinggi
  * TROLLEY-GOTO / TROLLEY-PATROL. Relay mentah R2/R3 ada di bagian Servis halaman Kontrol.
  * Perintah dikirim langsung dari tombol, tanpa dialog konfirmasi: dialog menutupi gambar kereta di
  * ponsel. Memilih stasiun lalu menekan "Pindah ke stasiun N" sudah dua langkah. Keputusan keselamatan
@@ -49,7 +42,6 @@ export function TrolleyControl() {
   const canWrite = useCanWrite();
   const reduceMotion = useReducedMotion();
   const now = useNow();
-  const [webgl, setWebgl] = useState(true);
   const [selected, setSelected] = useState<number | null>(null);
   const [tracked, setTracked] = useState<TrackedCommand | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
@@ -152,31 +144,21 @@ export function TrolleyControl() {
       </div>
 
       <div className="relative overflow-hidden rounded-inner bg-card-2 ring-1 ring-line">
-        {webgl ? (
-          <TrolleyScene
-            x={x}
-            panWest={status.pan == null ? null : status.pan === "barat"}
-            moving={status.moving}
-            patrol={status.busy === "patrol"}
-            fault={status.limitFault}
-            selected={selected}
-            onSelect={canWrite ? (n) => setSelected((s) => (s === n ? null : n)) : undefined}
-            reduceMotion={reduceMotion}
-            onUnavailable={() => setWebgl(false)}
-            className="aspect-[4/3] w-full sm:aspect-[16/9]"
-          />
-        ) : (
-          <GreenhouseMap
-            trolleyStation={status.station}
-            selectedStation={selected != null ? `ST-${String(selected).padStart(2, "0")}` : null}
-            onStationSelect={canWrite ? (code) => setSelected(Number(code.replace(/\D/g, "")) || null) : undefined}
-            className="p-2"
-          />
-        )}
+        <TrolleyScene25d
+          x={x}
+          panWest={status.pan == null ? null : status.pan === "barat"}
+          moving={status.moving}
+          patrol={status.busy === "patrol"}
+          fault={status.limitFault}
+          selected={selected}
+          onSelect={canWrite ? (n) => setSelected((s) => (s === n ? null : n)) : undefined}
+          reduceMotion={reduceMotion}
+          className="mx-auto max-w-[560px] p-2"
+        />
       </div>
       <p className="mt-2 text-xs text-muted">
         {canWrite ? "Ketuk nomor stasiun untuk memindahkan kereta ke sana. " : ""}
-        Stasiun 1 paling dekat dengan posisi awal di ujung selatan, jarak antarstasiun {trolleyLayout.stationSpacingCm} cm. Di komputer, seret gambar untuk memutar.
+        Stasiun 1 paling dekat dengan posisi awal di ujung selatan, jarak antarstasiun {trolleyLayout.stationSpacingCm} cm.
       </p>
 
       {canWrite && selected != null && (
