@@ -18,7 +18,7 @@ describe("Panduan bergambar", () => {
   it("mengetuk nomor di gambar menyalakan penjelasannya, mengetuk lagi mematikan", async () => {
     const user = userEvent.setup();
     render(<VisualGuideView guide={guide} />);
-    const marker = screen.getByRole("button", { name: "Bagian 3: Siram otomatis" });
+    const marker = screen.getByRole("button", { name: "Bagian 3: Siram terjadwal" });
     expect(marker).toHaveAttribute("aria-pressed", "false");
     await user.click(marker);
     expect(marker).toHaveAttribute("aria-pressed", "true");

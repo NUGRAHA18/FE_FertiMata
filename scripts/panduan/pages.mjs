@@ -21,8 +21,8 @@ export const pages = [
     spots: [
       { id: "status", find: { union: [{ regex: "^Data (langsung|tersimpan|terputus)" }, { regex: "peringatan$" }] } },
       { id: "kondisi", find: { text: "Kelembapan udara" } },
-      { id: "siram", find: { text: "Siram otomatis" } },
-      { id: "pupuk", find: { text: "Pupuk otomatis" } },
+      { id: "siram", find: { text: "Siram terjadwal" } },
+      { id: "pupuk", find: { text: "Pupuk terjadwal" } },
       { id: "manual", find: { union: [{ text: "AKSI MANUAL" }, { text: "Pompa siram" }, { text: "Patroli kamera" }] } },
       { id: "tanaman", find: { h2: "Umur tanaman" } },
       { id: "angka-sensor", find: { union: [{ regex: "^Angka sensor$" }, { text: "Fosfor (P)" }, { text: "Kalium (K)" }] } },
@@ -55,9 +55,10 @@ export const pages = [
     ],
     spots: [
       { id: "ai", find: { text: "Layanan AI berjalan" } },
+      { id: "lama-siram", find: { h2: "Lama siram" } },
       { id: "jam", find: { h2: "Jam siram" } },
       { id: "tambah", find: { text: "Tambah jam" } },
-      { id: "pupuk", find: { h2: "Pupuk otomatis" } },
+      { id: "pupuk", find: { h2: "Pupuk terjadwal" } },
       { id: "takaran", find: { text: "Takaran" } },
       { id: "riwayat-siram", find: { h2: "Riwayat siram" } },
       { id: "riwayat-pupuk", find: { h2: "Riwayat pupuk" } },
