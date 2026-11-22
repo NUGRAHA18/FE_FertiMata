@@ -102,7 +102,8 @@ describe("Kartu Lama siram", () => {
   });
 
   it("409 AI_NOT_READY: pesan ramah, bukan galat mentah; pilihan tetap", async () => {
-    putResponse = () => json(409, { status: 409, error: "AI_NOT_READY", message: "AI is not ready: INPUTS_NOT_READY", path: "/api/irrigation/mode" });
+    putResponse = () =>
+      json(409, { status: 409, error: "BUSINESS_RULE_VIOLATION", message: "Mode \"Dihitung AI\" belum bisa dipakai: AI_NOT_READY", details: { reason: "AI_NOT_READY", aiNotReadyCodes: ["INPUTS_NOT_READY"] }, path: "/api/irrigation/mode" });
     signIn();
     const { user } = renderWithProviders(<IrrigationModeCard />);
     await user.click(await screen.findByRole("radio", { name: /Dihitung AI/ }));

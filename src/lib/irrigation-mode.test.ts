@@ -14,11 +14,20 @@ describe("alasan AI belum siap", () => {
 });
 
 describe("galat saat mengganti mode", () => {
-  const err = (code: string, status = 409) => new ApiRequestError({ status, code, message: "AI is not ready: INPUTS_NOT_READY", path: "/api/irrigation/mode" });
+  const err = (code: string, status = 409, details?: Record<string, unknown>) =>
+    new ApiRequestError({ status, code, message: "AI is not ready: INPUTS_NOT_READY", details, path: "/api/irrigation/mode" });
   it("409 AI_NOT_READY → pesan ramah tanpa kode mentah", () => {
     const m = modeErrorMessage(err("AI_NOT_READY"), ["AI_UNREACHABLE"]);
     expect(m).toBe("Dihitung AI belum bisa dipakai sekarang. Layanan AI sedang tidak menjawab. Lama siram tetap seperti sebelumnya. Coba lagi nanti.");
     expect(modeErrorMessage(err("AI_NOT_READY"), [])).not.toMatch(/AI_NOT_READY|INPUTS/);
+  });
+  it("bentuk galat backend sebenarnya: BUSINESS_RULE_VIOLATION dengan details.reason AI_NOT_READY", () => {
+    const real = err("BUSINESS_RULE_VIOLATION", 409, { reason: "AI_NOT_READY", aiNotReadyCodes: ["INPUTS_NOT_READY"] });
+    expect(modeErrorMessage(real, ["INPUTS_NOT_READY"])).toMatch(/^Dihitung AI belum bisa dipakai sekarang\. Belum tersedia/);
+    expect(modeErrorMessage(real, [])).not.toMatch(/AI_NOT_READY|INPUTS/);
+  });
+  it("409 lain (alasan berbeda) tidak dianggap AI belum siap", () => {
+    expect(modeErrorMessage(err("BUSINESS_RULE_VIOLATION", 409, { reason: "LAIN" }))).toBe("AI is not ready: INPUTS_NOT_READY");
   });
   it("galat lain memakai pesan umum", () => {
     expect(modeErrorMessage(err("FORBIDDEN", 403))).toBe("AI is not ready: INPUTS_NOT_READY");
