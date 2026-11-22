@@ -1,8 +1,9 @@
 "use client";
 
-import { Download, Smartphone } from "lucide-react";
+import { Download, Smartphone, X } from "lucide-react";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { getInstallSnapshot, promptInstall, subscribeInstall, type InstallState } from "@/lib/pwa-install";
 
@@ -25,14 +26,34 @@ const howTo: Record<Exclude<InstallState, "installed" | "prompt">, ReactNode> = 
   insecure: "Pemasangan butuh alamat https. Buka FertiMata lewat alamat https, atau minta pengelola sistem memasang domain untuk aplikasi ini.",
 };
 
+const DISMISS_KEY = "fertimata.install-card-dismissed";
+
+function wasDismissed() {
+  try {
+    return localStorage.getItem(DISMISS_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 export function InstallCard({ className }: { className?: string }) {
   // Saat render server = null (kerangka); keadaan hanya bisa dibaca di browser.
   const state = useSyncExternalStore(subscribeInstall, getInstallSnapshot, () => null);
   const [busy, setBusy] = useState(false);
   const [showHow, setShowHow] = useState(false);
   const [declined, setDeclined] = useState(false);
+  const [closed, setClosed] = useState(wasDismissed);
 
-  if (state === null || state === "installed") return null;
+  if (state === null || state === "installed" || closed) return null;
+
+  function close() {
+    try {
+      localStorage.setItem(DISMISS_KEY, "1");
+    } catch {
+      // tanpa penyimpanan: hanya tertutup selama halaman ini dibuka
+    }
+    setClosed(true);
+  }
 
   async function install() {
     setBusy(true);
@@ -65,6 +86,7 @@ export function InstallCard({ className }: { className?: string }) {
             </Button>
           )
         )}
+        <IconButton icon={X} label="Tutup" size="lg" onClick={close} className="ml-auto" />
       </div>
       {declined && <p className="mt-3 text-sm text-muted">Tidak jadi disimpan. Ketuk tombolnya lagi kapan saja bila berubah pikiran.</p>}
       {state !== "prompt" && (state === "insecure" || showHow) && (

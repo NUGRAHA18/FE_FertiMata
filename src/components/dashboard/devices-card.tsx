@@ -9,6 +9,7 @@ import { errorMessage } from "@/lib/api/client";
 import { useDevices, useOverview } from "@/lib/api/queries";
 import type { Device, DeviceStatus } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
+import { useSimpleMode } from "@/components/ui/tech-info";
 
 function Summary({ label, value }: { label: string; value: number | string }) {
   return (
@@ -41,6 +42,10 @@ export function DevicesCard({ className }: { className?: string }) {
   // Nama & tipe tidak ada di DeviceStatus — diambil dari /api/devices.
   const names = useDevices(namesOf).data;
   const d = overview.data;
+  // Mode sederhana: daftar perangkat keras (komputer, panel saklar, meteran listrik) bukan urusan petani.
+  // Perangkat yang terputus tetap tampil sebagai peringatan, dan daftar lengkap ada di halaman Perangkat.
+  const [simple] = useSimpleMode();
+  if (simple) return null;
 
   return (
     <Card mobileBare className={cn("@container flex min-w-0 flex-col", className)}>

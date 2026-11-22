@@ -16,14 +16,15 @@ import { RelativeTime } from "@/components/ui/time";
 import { trolleyLayout } from "@/config/dashboard-layout";
 import { errorMessage } from "@/lib/api/client";
 import type { DetectionFilter } from "@/lib/api/endpoints";
-import { useDetections } from "@/lib/api/queries";
+import { useAiStatus, useDetections } from "@/lib/api/queries";
 import { detectionTypeLabel, formatDateTime, stationCode } from "@/lib/format";
+import { stationLabel } from "@/lib/friendly";
 
 const stations = Array.from({ length: trolleyLayout.stationCount }, (_, i) => stationCode(i + 1));
 const knownTypes = ["NUTRIENT_DEFICIENCY", "DISEASE"];
 
 function describe(f: DetectionFilter) {
-  if (f.kind === "station") return `Foto di stasiun ${f.stationCode}`;
+  if (f.kind === "station") return `Foto di ${stationLabel(f.stationCode).toLowerCase()}`;
   if (f.kind === "type") return `Hasil: ${detectionTypeLabel(f.detectionType)}`;
   if (f.kind === "device") return `Perangkat #${f.deviceId}`;
   return "Semua foto";
@@ -35,6 +36,9 @@ export default function AiPage() {
   const [page, setPage] = useState(0);
   const q = useDetections(filter, page, 12);
   const trolley = useTrolleyStation();
+  // Pemeriksaan daun dan keputusan AI hanya berguna bila layanan AI siap; bila tidak, layar fokus ke galeri foto.
+  const ai = useAiStatus().data;
+  const aiReady = !!ai?.configured && !!ai?.reachable;
   const apply = (f: DetectionFilter) => {
     setFilter(f);
     setPage(0);
@@ -67,7 +71,7 @@ export default function AiPage() {
                 <option value="">Semua</option>
                 {stations.map((s) => (
                   <option key={s} value={s}>
-                    {s}
+                    {stationLabel(s)}
                   </option>
                 ))}
               </Select>
@@ -119,11 +123,11 @@ export default function AiPage() {
                     <div className="mt-3 flex items-baseline justify-between gap-2">
                       <button
                         type="button"
-                        className="font-mono text-sm font-medium text-ink hover:underline disabled:no-underline"
+                        className="min-h-11 text-sm font-medium text-ink hover:underline disabled:no-underline"
                         disabled={!d.stationCode}
                         onClick={() => d.stationCode && apply({ kind: "station", stationCode: d.stationCode })}
                       >
-                        {d.stationCode ?? "—"}
+                        {stationLabel(d.stationCode)}
                       </button>
                       <span className="text-xs text-muted" title={formatDateTime(d.detectedAt)}>
                         <RelativeTime iso={d.detectedAt} />
@@ -139,10 +143,12 @@ export default function AiPage() {
           )}
         </Card>
       </div>
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <DetectNowCard />
-        <AiHistoryCard />
-      </div>
+      {aiReady && (
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <DetectNowCard />
+          <AiHistoryCard />
+        </div>
+      )}
     </>
   );
 }

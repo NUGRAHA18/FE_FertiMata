@@ -7,6 +7,7 @@ import { apiOrigin } from "@/config/site";
 import { fetchProtectedBlob } from "@/lib/api/client";
 import type { AiDetection } from "@/lib/api/types";
 import { formatPercent } from "@/lib/format";
+import { stationLabel } from "@/lib/friendly";
 import { cn } from "@/lib/cn";
 
 /** URL gambar: absolut dipakai apa adanya, relatif di-resolve ke origin backend. */
@@ -71,11 +72,11 @@ export function DetectionImage({ detection, className, children }: { detection: 
     <div className={cn("relative overflow-hidden rounded-inner bg-sunken", className)}>
       {showImage ? (
         // eslint-disable-next-line @next/next/no-img-element -- sumber eksternal/relatif, tanpa optimasi.
-        <img src={src} alt={`Foto ${detection?.stationCode ?? "kamera"}`} className="size-full object-cover" onError={() => setFailed(src)} loading="lazy" />
+        <img src={src} alt={`Foto ${detection?.stationCode ? stationLabel(detection.stationCode).toLowerCase() : "kamera"}`} className="size-full object-cover" onError={() => setFailed(src)} loading="lazy" />
       ) : (
         <div className="flex size-full flex-col items-center justify-center gap-2 bg-[radial-gradient(circle_at_30%_20%,var(--accent-soft),transparent_60%)] text-ink-2">
           <Camera aria-hidden className="size-8" strokeWidth={1.3} />
-          <p className="font-mono text-sm font-medium">{detection?.stationCode ?? "—"}</p>
+          <p className="text-sm font-medium">{stationLabel(detection?.stationCode)}</p>
           <p className="max-w-[80%] text-center text-[11px] text-muted">
             {!detection ? "Belum ada pemeriksaan" : !resolved ? "Tidak ada foto" : loading ? "Memuat foto…" : "Foto belum bisa dimuat. Periksa koneksi, lalu muat ulang."}
           </p>

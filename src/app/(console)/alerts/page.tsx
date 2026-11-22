@@ -14,26 +14,34 @@ import { useAlerts, useOverview } from "@/lib/api/queries";
 import type { AlertSeverity } from "@/lib/api/types";
 
 type AckFilter = "open" | "acked" | "all";
-type SevFilter = AlertSeverity | "ALL";
+/** ATTENTION = darurat + perlu perhatian (bawaan). Info rutin (mis. patroli selesai) dipisah supaya tidak menumpuk. */
+type SevFilter = AlertSeverity | "ALL" | "ATTENTION";
 
 export default function AlertsPage() {
   const [ack, setAck] = useState<AckFilter>("open");
-  const [sev, setSev] = useState<SevFilter>("ALL");
+  const [sev, setSev] = useState<SevFilter>("ATTENTION");
   const [page, setPage] = useState(0);
-  const filters: AlertFilters = {
-    acknowledged: ack === "all" ? undefined : ack === "acked",
-    severity: sev === "ALL" ? undefined : sev,
-    page,
-    size: 20,
-  };
-  const q = useAlerts(filters);
+  const base = { acknowledged: ack === "all" ? undefined : ack === "acked", page, size: 20 };
+  const single: AlertSeverity | undefined = sev === "ALL" || sev === "ATTENTION" ? undefined : sev;
+  // Backend hanya menyaring satu tingkat: "Penting" = dua permintaan (darurat + perlu perhatian) yang digabung.
+  const filtersA: AlertFilters = { ...base, severity: sev === "ATTENTION" ? "CRITICAL" : single };
+  const filtersB: AlertFilters = { ...base, severity: sev === "ATTENTION" ? "WARNING" : single };
+  const qa = useAlerts(filtersA);
+  const qb = useAlerts(filtersB); // bukan "Penting": kunci sama dengan qa, tidak ada permintaan tambahan
+  const merged = sev === "ATTENTION";
+  const q = merged ? { ...qa, isPending: qa.isPending || qb.isPending, error: qa.error ?? qb.error, isFetching: qa.isFetching || qb.isFetching, refetch: () => (qa.refetch(), qb.refetch()) } : qa;
+  // Darurat di atas, lalu perlu perhatian.
+  const content = merged ? [...(qa.data?.content ?? []), ...(qb.data?.content ?? [])]  : (qa.data?.content ?? []);
+  const totalPages = merged ? Math.max(qa.data?.totalPages ?? 0, qb.data?.totalPages ?? 0) : (qa.data?.totalPages ?? 0);
+  const totalElements = merged ? (qa.data?.totalElements ?? 0) + (qb.data?.totalElements ?? 0) : (qa.data?.totalElements ?? 0);
   const counts = useOverview((o) => o.alerts).data;
+  const info = counts ? Math.max(0, counts.unacknowledged - counts.critical - counts.warning) : 0;
 
   return (
     <>
       <PageHeader
         title="Peringatan"
-        subtitle={counts ? `${counts.unacknowledged} belum ditangani · ${counts.critical} darurat · ${counts.warning} perlu perhatian` : undefined}
+        subtitle={counts ? `${counts.critical} darurat · ${counts.warning} perlu perhatian${info > 0 ? ` · ${info} info rutin` : ""}` : undefined}
       />
       <Card>
         <div className="mb-4 flex flex-wrap gap-2">
@@ -54,10 +62,11 @@ export default function AlertsPage() {
             value={sev}
             onChange={(v) => (setSev(v), setPage(0))}
             options={[
-              { value: "ALL", label: "Semua tingkat" },
+              { value: "ATTENTION", label: "Penting" },
               { value: "CRITICAL", label: "Darurat" },
               { value: "WARNING", label: "Perlu perhatian" },
-              { value: "INFO", label: "Info" },
+              { value: "INFO", label: "Info rutin" },
+              { value: "ALL", label: "Semua tingkat" },
             ]}
           />
         </div>
@@ -69,16 +78,20 @@ export default function AlertsPage() {
           </div>
         ) : q.error ? (
           <ErrorState message={errorMessage(q.error)} onRetry={() => q.refetch()} />
-        ) : !q.data.content.length ? (
-          <EmptyState icon={<BellOff aria-hidden className="size-5" strokeWidth={2} />} title="Tidak ada peringatan" hint="Semua aman untuk pilihan ini." />
+        ) : !content.length ? (
+          <EmptyState
+            icon={<BellOff aria-hidden className="size-5" strokeWidth={2} />}
+            title={sev === "ATTENTION" ? "Tidak ada peringatan penting" : "Tidak ada peringatan"}
+            hint={sev === "ATTENTION" ? "Semua aman. Catatan rutin ada di pilihan \"Info rutin\"." : "Semua aman untuk pilihan ini."}
+          />
         ) : (
           <div className="flex flex-col gap-3">
             <div className="grid gap-2 lg:grid-cols-2">
-              {q.data.content.map((a) => (
+              {content.map((a) => (
                 <AlertItem key={a.id} alert={a} />
               ))}
             </div>
-            <Pagination page={q.data.page} totalPages={q.data.totalPages} totalElements={q.data.totalElements} onChange={setPage} busy={q.isFetching} />
+            <Pagination page={qa.data?.page ?? 0} totalPages={totalPages} totalElements={totalElements} onChange={setPage} busy={q.isFetching} />
           </div>
         )}
       </Card>

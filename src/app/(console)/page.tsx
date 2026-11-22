@@ -20,6 +20,8 @@ import { siteConfig } from "@/config/site";
 import { errorMessage } from "@/lib/api/client";
 import { useOverview } from "@/lib/api/queries";
 import { useSession } from "@/lib/auth/use-session";
+import { useSimpleMode } from "@/components/ui/tech-info";
+import { cn } from "@/lib/cn";
 
 function firstName(fullName: string | null | undefined, username: string | undefined) {
   return (fullName?.trim().split(/\s+/)[0] || username || "").trim();
@@ -51,6 +53,7 @@ function DashboardHeader() {
 export default function DashboardPage() {
   const overview = useOverview((o) => o.system.generatedAt);
   const overviewError = overview.error;
+  const [simple] = useSimpleMode();
 
   return (
     <>
@@ -63,7 +66,13 @@ export default function DashboardPage() {
       )}
       {/* items-start agar kartu Perangkat tidak memanjang kosong. xl: baris 1 kondisi/kontrol/umur | Perangkat,
           baris 2 angka sensor dua kolom; kamera & aktivitas di kanan. Di bawah xl: dua kolom. */}
-      <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,0.95fr)_minmax(0,0.95fr)] xl:grid-rows-[auto_1fr]">
+      <div
+        className={cn(
+          "grid items-start gap-4 md:grid-cols-2 xl:grid-rows-[auto_1fr]",
+          // Mode sederhana: tanpa kartu Perangkat, kolom tengah dihapus supaya tidak kosong.
+          simple ? "xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]" : "xl:grid-cols-[minmax(0,1.6fr)_minmax(0,0.95fr)_minmax(0,0.95fr)]",
+        )}
+      >
         <div className="flex min-w-0 flex-col gap-4 md:col-span-2 xl:col-span-1 xl:col-start-1 xl:row-start-1">
           <ConditionsCard />
           <ControlCard />
@@ -81,8 +90,9 @@ export default function DashboardPage() {
             <TankCard className="col-span-2 sm:col-span-3 lg:col-span-4" />
           </div>
         </section>
-        <DevicesCard className="xl:col-start-2 xl:row-start-1" />
-        <div className="flex min-w-0 flex-col gap-4 xl:col-start-3 xl:row-span-2 xl:row-start-1">
+        {/* Di bawah xl, Perangkat dipindah ke akhir: foto tanaman dan kejadian terbaru lebih dulu. */}
+        <DevicesCard className="max-xl:order-last xl:col-start-2 xl:row-start-1" />
+        <div className={cn("flex min-w-0 flex-col gap-4 xl:row-span-2 xl:row-start-1", simple ? "xl:col-start-2" : "xl:col-start-3")}>
           <CameraCard />
           <ActivityCard />
         </div>

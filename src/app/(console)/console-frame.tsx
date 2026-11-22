@@ -47,7 +47,7 @@ function AuthedConsole({ session, children }: { session: Session; children: Reac
   useRealtime(session.token);
   // Kunci VAPID server diganti? Perbarui langganan push HP ini (hanya bila sudah berlangganan).
   useEffect(() => void syncPushKey().catch(() => undefined), []);
-  const alertCount = useOverview((o) => o.alerts.unacknowledged).data ?? 0;
+  const alertCount = useOverview((o) => o.alerts.critical + o.alerts.warning).data ?? 0;
 
   // Perpanjang token akses diam-diam sebelum habis; sesi berakhir hanya saat refresh token habis.
   useEffect(() => {

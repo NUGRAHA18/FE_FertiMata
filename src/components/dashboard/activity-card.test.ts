@@ -17,7 +17,7 @@ describe("fromOverviewEntry", () => {
       0,
     );
     expect(f.title).toBe("Perangkat tidak menjawab perintah");
-    expect(f.detail).toBe("Perlu perhatian · PANEL-01 tidak menjawab perintah untuk DIST-PUMP. Perintah mungkin tidak dijalankan; periksa keadaan perangkat.");
+    expect(f.detail).toBe("Perlu perhatian · Panel saklar tidak menjawab perintah untuk DIST-PUMP. Perintah mungkin tidak dijalankan; periksa keadaan perangkat.");
   });
 
   it("peringatan jadwal siram dari overview memakai alertType + kode alasan", () => {
