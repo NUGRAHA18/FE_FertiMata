@@ -326,7 +326,7 @@ export const guideSections: GuideSection[] = [
       { term: "Pengguna", meaning: "Khusus operator: menambah akun, mengganti peran, dan mengatur ulang kata sandi." },
     ],
     steps: [
-      "Nyalakan Mode sederhana kalau layar terasa terlalu ramai.",
+      "Mode sederhana sudah menyala sejak awal. Matikan bila Anda ingin melihat panel Detail sistem.",
       "Pakai tema Terang saat bekerja di siang hari.",
     ],
     troubles: [{ sign: "Panel Detail sistem tidak ada.", action: "Mode sederhana sedang menyala. Matikan di Pengaturan." }],

@@ -49,7 +49,7 @@ export function lastRunView(result: string | null, reasonCode: string | null | u
       if (reasonCode?.startsWith("AI_")) return { tone: "neutral", text: `Dilewati: ${reason}`, detail: null };
       return { tone: "warn", text: `Dibatalkan demi keamanan${reason ? `: ${reason}` : ""}`, detail };
     case "MISSED":
-      return { tone: "neutral", text: "Terlewat (sistem mati)", detail: null };
+      return { tone: "neutral", text: "Tidak menyala (sistem sedang mati saat jamnya)", detail: null };
     case "FAILED":
       return { tone: "danger", text: `Gagal${reason ? `: ${reason}` : ""}`, detail };
     default:

@@ -43,7 +43,7 @@ describe("Halaman Peringatan", () => {
     expect(await screen.findByText("Peringatan 1")).toBeInTheDocument();
     expect(screen.getByText("Peringatan 2")).toBeInTheDocument();
     expect(screen.queryByText("Peringatan 3")).not.toBeInTheDocument();
-    expect(await screen.findByText(/2 belum ditangani · 1 darurat · 1 perlu perhatian/)).toBeInTheDocument();
+    expect(await screen.findByText(/1 darurat · 1 perlu perhatian/)).toBeInTheDocument();
   });
 
   it("filter tingkat dan status dikirim ke backend", async () => {
@@ -59,6 +59,27 @@ describe("Halaman Peringatan", () => {
     await user.click(screen.getByRole("radio", { name: "Sudah ditangani" }));
     expect(await screen.findByText("Peringatan 3")).toBeInTheDocument();
     expect(screen.queryByText("Peringatan 1")).not.toBeInTheDocument();
+  });
+
+  it("bawaan 'Penting': info rutin tidak ikut, dan tersedia di 'Info rutin'", async () => {
+    const calls = backend();
+    signIn();
+    const { user } = renderWithProviders(<AlertsPage />);
+    await screen.findByText("Peringatan 1");
+    expect(calls.some((c) => c.includes("severity=CRITICAL"))).toBe(true);
+    expect(calls.some((c) => c.includes("severity=WARNING"))).toBe(true);
+    expect(calls.some((c) => c.includes("severity=INFO"))).toBe(false);
+    await user.click(screen.getByRole("radio", { name: "Info rutin" }));
+    await user.click(screen.getByRole("radio", { name: "Sudah ditangani" }));
+    expect(await screen.findByText("Peringatan 3")).toBeInTheDocument();
+  });
+
+  it("tautan peringatan memakai kata sehari-hari, bukan kode mesin", async () => {
+    backend();
+    signIn();
+    renderWithProviders(<AlertsPage />);
+    await screen.findByText("Peringatan 1");
+    expect(screen.queryByText(/JETSON-01|TROLLEY-PATROL/)).not.toBeInTheDocument();
   });
 
   it("operator bisa menandai peringatan sudah ditangani", async () => {

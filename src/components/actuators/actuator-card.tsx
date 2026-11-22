@@ -169,7 +169,11 @@ export function ActuatorCard({ actuator: a }: { actuator: Actuator }) {
   const flow = useCommandFlow(a);
   const sw = switchSpecs(a);
   const on = isOnState(a);
-  const typeLabel = actuatorTypeLabel(a.type);
+  // Jenis hanya ditampilkan bila menambah keterangan: "Pompa Pupuk K" + "Pompa pupuk" atau nama yang sama dua kali tidak berguna.
+  const rawType = actuatorTypeLabel(a.type);
+  const nm = a.name.trim().toLowerCase();
+  const tl = rawType?.trim().toLowerCase() ?? "";
+  const typeLabel = rawType && !(nm.includes(tl) || tl.includes(nm)) ? rawType : null;
   return (
     <section aria-label={a.name} className="flex min-w-0 flex-col rounded-[16px] bg-card p-3.5 ring-1 ring-line">
       <div className="flex items-start gap-3">
@@ -181,11 +185,11 @@ export function ActuatorCard({ actuator: a }: { actuator: Actuator }) {
             href={`/actuators/${a.id}`}
             className="group inline-flex max-w-full items-center gap-0.5 rounded-[6px] text-[15px] leading-5 font-semibold text-ink hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            <span className="truncate">{a.name}</span>
+            <span className="text-left break-words">{a.name}</span>
             <ChevronRight aria-hidden className="size-4 shrink-0 text-muted group-hover:text-accent-ink" strokeWidth={2} />
             <span className="sr-only"> — buka detail</span>
           </Link>
-          {typeLabel && <p className="truncate text-xs text-muted">{typeLabel}</p>}
+          {typeLabel && <p className="text-xs break-words text-muted">{typeLabel}</p>}
         </div>
         <div className="shrink-0 pt-0.5">{sw ? <ActuatorSwitch actuator={a} onCommand={flow.open} /> : !a.enabled && <Badge tone="warn">Nonaktif</Badge>}</div>
       </div>

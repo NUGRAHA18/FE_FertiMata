@@ -1,5 +1,5 @@
-import { screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi, beforeEach } from "vitest";
 import { json, renderWithProviders, signIn } from "@/test/utils";
 import { AiHistoryCard, AiRelevantStatus, AiServiceStatusCard, AiStatusChip, DetectNowCard } from "./ai-service-cards";
 
@@ -12,6 +12,10 @@ function serve(body: unknown) {
 }
 
 afterEach(() => vi.unstubAllGlobals());
+
+beforeEach(() => {
+  localStorage.setItem("fertimata.simple-mode", "off"); // panel "Detail sistem" ikut diuji (bawaan aplikasi: mode sederhana nyala)
+});
 
 describe("status layanan AI", () => {
   it("berjalan: hijau, akibatnya untuk petani; teks mentah AI hanya di Detail sistem", async () => {
@@ -71,35 +75,29 @@ describe("status AI di halaman Siram & pupuk", () => {
     );
   };
 
-  it("takaran Dihitung AI: kartu status penuh", async () => {
+  it("lama siram Dihitung AI dan AI mati: kartu status penuh dengan Detail sistem", async () => {
     signIn();
-    serveAll({ ai: {}, mode: "MANUAL", dose: "AI" });
+    serveAll({ ai: { reachable: false, message: "Connection refused" }, mode: "AI", dose: "MANUAL" });
     renderWithProviders(<AiRelevantStatus />);
-    expect(await screen.findByText("Layanan AI berjalan")).toBeInTheDocument();
+    expect(await screen.findByText("Layanan AI mati")).toBeInTheDocument();
+    expect(screen.getByText("Connection refused").closest("details")).not.toBeNull();
   });
 
-  it("lama siram Dihitung AI (takaran Saya atur): kartu status penuh", async () => {
+  it("lama siram Dihitung AI dan AI sehat: disembunyikan (tidak ada yang perlu dilaporkan)", async () => {
     signIn();
-    serveAll({ ai: {}, mode: "AI", dose: "MANUAL" });
-    renderWithProviders(<AiRelevantStatus />);
-    expect(await screen.findByText("Layanan AI berjalan")).toBeInTheDocument();
-  });
-
-  it("keduanya Saya atur dan AI sehat: disembunyikan", async () => {
-    signIn();
-    serveAll({ ai: {}, mode: "MANUAL", dose: "MANUAL" });
+    serveAll({ ai: {}, mode: "AI", dose: "AI" });
     const { container } = renderWithProviders(<AiRelevantStatus />);
-    await waitFor(() => expect(screen.queryByText("Layanan AI berjalan")).not.toBeInTheDocument());
-    await new Promise((r) => setTimeout(r, 50));
+    await new Promise((r) => setTimeout(r, 80));
+    expect(screen.queryByText("Layanan AI berjalan")).not.toBeInTheDocument();
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("keduanya Saya atur tetapi AI mati: baris ringkas yang menegaskan siram tidak terpengaruh, detail tetap ada", async () => {
+  it("lama siram Saya atur: tidak pernah tampil, walau AI belum diatur atau mati (alasan cukup di kartu Lama siram)", async () => {
     signIn();
-    serveAll({ ai: { reachable: false, message: "Connection refused" }, mode: null, dose: "MANUAL" });
-    renderWithProviders(<AiRelevantStatus />);
-    expect(await screen.findByText("Layanan AI mati")).toBeInTheDocument();
-    expect(screen.getByText(/Siram tidak terpengaruh karena lama siram dan takaran pupuk Anda atur sendiri/)).toBeInTheDocument();
-    expect(screen.getByText("Connection refused").closest("details")).not.toBeNull();
+    serveAll({ ai: { reachable: false, message: "Connection refused" }, mode: "MANUAL", dose: "AI" });
+    const { container } = renderWithProviders(<AiRelevantStatus />);
+    await new Promise((r) => setTimeout(r, 80));
+    expect(screen.queryByText("Layanan AI mati")).not.toBeInTheDocument();
+    expect(container).toBeEmptyDOMElement();
   });
 });

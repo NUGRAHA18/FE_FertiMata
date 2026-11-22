@@ -10,10 +10,13 @@ import { EmptyState, ErrorState, Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/status";
 import { RelativeTime } from "@/components/ui/time";
 import { errorMessage } from "@/lib/api/client";
-import { useDevices, useReadingBySensor, useSensors } from "@/lib/api/queries";
+import { useDevices, useOverview, useReadingBySensor, useSensors } from "@/lib/api/queries";
 import type { Sensor } from "@/lib/api/types";
 import { deviceNameLabel, formatNumber, formatUnit } from "@/lib/format";
-import { describeReading } from "@/lib/reading-display";
+import { describeReading, isTechnicalMetric } from "@/lib/reading-display";
+import { ecTargetStatus } from "@/components/dashboard/metric-tiles";
+import { tankKeys } from "@/config/dashboard-layout";
+import { useSimpleMode } from "@/components/ui/tech-info";
 import { pictoTile, SensorPicto } from "@/components/icons/pictos";
 import { useConnectionState } from "@/lib/realtime/stomp";
 import { cn } from "@/lib/cn";
@@ -26,6 +29,12 @@ function SensorTile({ sensor: s }: { sensor: Sensor }) {
   const shown = describeReading(s.metricKey, r);
   const value = shown.text;
   const unit = shown.kind === "value" ? formatUnit(r?.unit ?? s.unit) : null;
+  // Penilaian hanya untuk EC drum, dibanding target fase dari backend; tanpa target tidak ada label.
+  const ecTarget = useOverview((o) => {
+    const p = o.cultivation?.currentPhase;
+    return p ? { min: p.ecTargetMin, max: p.ecTargetMax } : null;
+  }).data;
+  const status = s.metricKey === tankKeys.ec ? ecTargetStatus(r, ecTarget) : null;
   return (
     <Link
       href={`/sensors/${s.id}`}
@@ -56,6 +65,11 @@ function SensorTile({ sensor: s }: { sensor: Sensor }) {
         {value && unit && <span className="text-base text-muted">{unit}</span>}
       </p>
       {shown.kind === "unread" && <p className="mt-1 text-xs text-warn-ink">{shown.hint}</p>}
+      {status && (
+        <Badge tone={status.tone} dot className="mt-1.5 self-start text-xs">
+          {status.label}
+        </Badge>
+      )}
       {r?.calibratedValue != null && (
         <p className="tabular mt-1 truncate text-xs text-ink-2">
           dikoreksi lab: {formatNumber(r.calibratedValue)}
@@ -71,21 +85,23 @@ export default function SensorsPage() {
   const q = useSensors();
   const deviceNames = useDevices((list) => Object.fromEntries(list.map((d) => [d.deviceCode, deviceNameLabel(d.name)]))).data;
   const [filter, setFilter] = useState("");
+  const [simple] = useSimpleMode();
+  const visible = useMemo(() => (q.data ?? []).filter((s) => !(simple && isTechnicalMetric(s.metricKey))), [q.data, simple]);
   const groups = useMemo(() => {
     const f = filter.trim().toLowerCase();
     const map = new Map<string, Sensor[]>();
-    for (const s of q.data ?? []) {
+    for (const s of visible) {
       if (f && ![s.name, s.code, s.metricKey, s.deviceCode, deviceNames?.[s.deviceCode] ?? ""].some((x) => x.toLowerCase().includes(f))) continue;
       map.set(s.deviceCode, [...(map.get(s.deviceCode) ?? []), s]);
     }
     return [...map.entries()];
-  }, [q.data, filter, deviceNames]);
+  }, [visible, filter, deviceNames]);
 
   return (
     <>
       <PageHeader
         title="Sensor"
-        subtitle={q.data ? `${q.data.length} sensor terpasang` : undefined}
+        subtitle={q.data ? `${visible.length} sensor terpasang` : undefined}
         actions={
           <input
             type="search"
