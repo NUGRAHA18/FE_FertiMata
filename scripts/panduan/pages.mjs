@@ -16,7 +16,7 @@ export const pages = [
     parts: [
       { from: null, to: "manual" },
       { from: "tanaman", to: "drum" },
-      { from: "perangkat", to: null },
+      { from: "kamera", to: null },
     ],
     spots: [
       { id: "status", find: { union: [{ regex: "^Data (langsung|tersimpan|terputus)" }, { regex: "peringatan$" }] } },
@@ -27,9 +27,8 @@ export const pages = [
       { id: "tanaman", find: { h2: "Umur tanaman" } },
       { id: "angka-sensor", find: { union: [{ regex: "^Angka sensor$" }, { text: "Fosfor (P)" }, { text: "Kalium (K)" }] } },
       { id: "drum", find: { selector: 'section[aria-label="Drum pupuk"]' } },
-      { id: "perangkat", find: { h2: "Perangkat" } },
       { id: "kamera", find: { h2: "Foto tanaman terbaru" } },
-      { id: "aktivitas", find: { h2: "Baru saja terjadi" } },
+      { id: "aktivitas", find: { h2: "Kejadian terbaru" } },
       { id: "menu", find: { selector: "nav" } },
     ],
   },
@@ -54,7 +53,6 @@ export const pages = [
       { from: "riwayat-siram", to: null },
     ],
     spots: [
-      { id: "ai", find: { text: "Layanan AI berjalan" } },
       { id: "lama-siram", find: { h2: "Lama siram" } },
       { id: "jam", find: { h2: "Jam siram" } },
       { id: "tambah", find: { text: "Tambah jam" } },

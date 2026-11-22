@@ -26,7 +26,7 @@ describe("lastRunView", () => {
     expect(lastRunView("FAILED", "PUMP_UNAVAILABLE")?.text).toBe("Gagal: pompa siram tidak ditemukan atau dimatikan");
     expect(lastRunView("FAILED", "MESSAGING_ERROR")?.text).toBe("Gagal: perintah tidak sampai ke pompa siram");
     expect(lastRunView("FAILED", "DATABASE_ERROR")?.text).toBe("Gagal: alasan lain (lihat Detail sistem)");
-    expect(lastRunView("MISSED", "BACKEND_DOWN")?.text).toBe("Terlewat (sistem mati)");
+    expect(lastRunView("MISSED", "BACKEND_DOWN")?.text).toBe("Tidak menyala (sistem sedang mati saat jamnya)");
     expect(lastRunView(null, null)).toBeNull();
   });
 
@@ -77,7 +77,7 @@ describe("riwayat siram", () => {
 
   it("hasil selain STARTED sama dengan kartu Jam siram, apa pun status perintahnya", () => {
     expect(run({ result: "SKIPPED", reasonCode: "FLOAT_LOW", durationSeconds: null }).text).toBe("Dibatalkan demi keamanan: air drum rendah");
-    expect(run({ result: "MISSED", reasonCode: "BACKEND_DOWN", durationSeconds: null }).text).toBe("Terlewat (sistem mati)");
+    expect(run({ result: "MISSED", reasonCode: "BACKEND_DOWN", durationSeconds: null }).text).toBe("Tidak menyala (sistem sedang mati saat jamnya)");
     expect(run({ result: "WAITING", reasonCode: "FERTILIZING", durationSeconds: null }).text).toBe("Menunggu pemupukan selesai");
     expect(run({ result: "FAILED", reasonCode: "PUMP_UNAVAILABLE", commandStatus: "FAILED" }).text).toBe("Gagal: pompa siram tidak ditemukan atau dimatikan");
   });

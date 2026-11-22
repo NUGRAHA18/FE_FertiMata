@@ -152,7 +152,7 @@ function ScheduleBody({ s, lastRun }: { s: FertilizationSchedule; lastRun: Ferti
   return (
     <>
       {state.kind === "disabled" && <Notice tone="neutral">Pupuk terjadwal dimatikan di pengaturan sistem. Jam siram tetap berjalan tanpa pupuk.</Notice>}
-      {state.kind === "ai-not-configured" && <Notice tone="warn">Layanan AI belum disambungkan ke sistem, jadi jadwal dan takaran pupuk belum bisa dipakai. Hubungi pengelola sistem.</Notice>}
+      {state.kind === "ai-not-configured" && <Notice tone="neutral">Pupuk terjadwal belum bisa dipakai. Hubungi pengelola sistem.</Notice>}
       {state.kind === "ai-unreachable" && (
         <Notice tone="warn">Layanan AI tidak menjawab, jadi jadwal pupuk tidak bisa dibaca sekarang. Bila sampai hari pupuk AI tetap tidak menjawab, pupuk tidak dituang dan dicoba lagi pada jam siram berikutnya.</Notice>
       )}
@@ -259,15 +259,17 @@ export function FertilizationCard() {
           ) : state?.kind === "disabled" || state?.kind === "no-schedule" ? (
             <Badge tone="neutral">Mati</Badge>
           ) : state ? (
-            <Badge tone="warn" dot>
-              {state.kind === "ai-not-configured" ? "AI belum diatur" : "AI tidak menjawab"}
-            </Badge>
+            state.kind === "ai-not-configured" ? (
+              <Badge tone="neutral">Belum aktif</Badge>
+            ) : (
+              <Badge tone="warn" dot>
+                AI tidak menjawab
+              </Badge>
+            )
           ) : null
         }
       />
-      <p className="mb-3 text-sm text-ink-2">
-        Pada hari pupuk, sebelum jam siram pertama, pupuk N, P, dan K dituang bergantian ke drum, diaduk, lalu ikut disiram. Takarannya dari AI, atau Anda atur sendiri.
-      </p>
+      <p className="mb-3 text-sm text-ink-2">Pada hari pupuk, pupuk N, P, K dituang sebelum jam siram pertama.</p>
       {q.data?.activeRun && <ActiveRun run={q.data.activeRun} />}
       {q.isPending ? (
         <Skeleton className="h-24 w-full rounded-inner" />

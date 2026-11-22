@@ -2,6 +2,7 @@
 
 import { trolleyLayout } from "@/config/dashboard-layout";
 import { stationCode } from "@/lib/format";
+import { stationLabel } from "@/lib/friendly";
 import { cn } from "@/lib/cn";
 
 type GreenhouseMapProps = {
@@ -39,7 +40,7 @@ function stationY(n: number) {
 export function GreenhouseMap({ trolleyStation, selectedStation, onStationSelect, className }: GreenhouseMapProps) {
   const stations = Array.from({ length: trolleyLayout.stationCount }, (_, i) => i + 1);
   const trolleyKnown = trolleyStation != null && Number.isFinite(trolleyStation);
-  const trolleyLabel = trolleyKnown ? stationCode(Math.round(trolleyStation!)) : null;
+  const trolleyLabel = trolleyKnown ? stationLabel(stationCode(Math.round(trolleyStation!))) : null;
 
   return (
     <svg
@@ -81,7 +82,7 @@ export function GreenhouseMap({ trolleyStation, selectedStation, onStationSelect
       <g>
         <rect x={RAIL_X + 12} y={HOME_Y - 8} width={38} height={16} rx={5} className="fill-card stroke-ink-2" strokeWidth={1} />
         <text x={RAIL_X + 31} y={HOME_Y + 3.5} fontSize={9} fontWeight={600} textAnchor="middle" className="fill-ink-2">
-          HOME
+          AWAL
         </text>
       </g>
       {stations.map((n) => {
@@ -94,7 +95,7 @@ export function GreenhouseMap({ trolleyStation, selectedStation, onStationSelect
             key={n}
             role={clickable ? "button" : undefined}
             tabIndex={clickable ? 0 : undefined}
-            aria-label={clickable ? `Tampilkan foto stasiun ${code}` : undefined}
+            aria-label={clickable ? `Tampilkan foto ${stationLabel(code).toLowerCase()}` : undefined}
             aria-pressed={clickable ? sel : undefined}
             onClick={() => onStationSelect?.(code)}
             onKeyDown={(e) => {
@@ -105,12 +106,12 @@ export function GreenhouseMap({ trolleyStation, selectedStation, onStationSelect
             }}
             className={cn(clickable && "cursor-pointer outline-none [&:focus-visible>circle]:stroke-accent")}
           >
-            <title>{`${code} — ${(n - 1) * trolleyLayout.stationSpacingCm} cm dari ST-01`}</title>
+            <title>{`${stationLabel(code)} — ${(n - 1) * trolleyLayout.stationSpacingCm} cm dari stasiun 1`}</title>
             {clickable && <rect x={RAIL_X - 24} y={y - 6} width={48} height={12} fill="transparent" />}
             <circle cx={RAIL_X} cy={y} r={sel ? 5.5 : 3.2} strokeWidth={sel ? 2 : 1.2} className={sel ? "fill-accent stroke-card-2" : "fill-card-2 stroke-ink-2"} />
             {(sel || n === 1 || n === trolleyLayout.stationCount) && (
               <text x={RAIL_X + 10} y={y + 3} fontSize={10} fontWeight={sel ? 700 : 500} className={sel ? "fill-accent" : "fill-muted"}>
-                {code}
+                {stationLabel(code)}
               </text>
             )}
           </g>

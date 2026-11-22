@@ -83,7 +83,7 @@ export default function SettingsPage() {
               <p id="simple-mode-label" className="text-sm font-medium text-ink">
                 Mode sederhana
               </p>
-              <p className="mt-0.5 text-xs text-muted">Sembunyikan panel &quot;Detail sistem&quot; (kode perangkat dan data teknis untuk teknisi) di semua halaman.</p>
+              <p className="mt-0.5 text-xs text-muted">Menyembunyikan panel &quot;Detail sistem&quot; (kode perangkat dan data teknis) di semua halaman. Menyala sejak awal; teknisi bisa mematikannya.</p>
             </div>
             <Switch checked={simpleMode} onChange={setSimpleMode} label="Mode sederhana" />
           </div>

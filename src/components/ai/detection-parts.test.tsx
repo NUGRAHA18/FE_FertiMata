@@ -42,6 +42,6 @@ describe("foto patroli /captures (BE-2)", () => {
       </QueryClientProvider>,
     );
     await waitFor(() => expect(screen.getByText(/belum bisa dimuat/i)).toBeInTheDocument());
-    expect(screen.getByText("ST-03")).toBeInTheDocument();
+    expect(screen.getByText("Stasiun 3")).toBeInTheDocument();
   });
 });

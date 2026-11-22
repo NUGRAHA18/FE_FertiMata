@@ -12,6 +12,7 @@ let fetchMock: ReturnType<typeof vi.fn>;
 let putResponse: ((body: { mode: string }) => Promise<Response>) | null;
 
 beforeEach(() => {
+  localStorage.setItem("fertimata.simple-mode", "off"); // panel "Detail sistem" ikut diuji (bawaan aplikasi: mode sederhana nyala)
   state = mode();
   putResponse = null;
   fetchMock = vi.fn((url: string, init?: RequestInit) => {

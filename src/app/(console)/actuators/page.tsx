@@ -112,7 +112,7 @@ export default function ActuatorsPage() {
               </Card>
             );
           })}
-          <TrolleyService list={service} />
+          {canWrite && <TrolleyService list={service} />}
         </div>
       )}
     </>

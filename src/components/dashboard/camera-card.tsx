@@ -17,6 +17,7 @@ import { RelativeTime } from "@/components/ui/time";
 import { errorMessage } from "@/lib/api/client";
 import { useActuators, useDetections } from "@/lib/api/queries";
 import { detectionTypeLabel, panDirectionLabel } from "@/lib/format";
+import { stationLabel } from "@/lib/friendly";
 
 const PAGER_SIZE = 10;
 const noFilter = { kind: "none" } as const;
@@ -92,7 +93,7 @@ export function CameraCard() {
         <>
           <DetectionImage detection={d} className="aspect-[4/3] w-full">
             <div className="absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-black/45 to-transparent p-3 text-white">
-              <span className="rounded-md bg-black/30 px-2 py-0.5 font-mono text-xs backdrop-blur-md">{[d.stationCode ?? "—", panDirectionLabel(d.panDirection)].filter(Boolean).join(" · ")}</span>
+              <span className="rounded-md bg-black/30 px-2 py-0.5 font-mono text-xs backdrop-blur-md">{[stationLabel(d.stationCode), panDirectionLabel(d.panDirection)].filter(Boolean).join(" · ")}</span>
               <span className="text-xs opacity-90">
                 <RelativeTime iso={d.detectedAt} />
               </span>
