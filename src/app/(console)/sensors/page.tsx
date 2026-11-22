@@ -15,7 +15,8 @@ import type { Sensor } from "@/lib/api/types";
 import { deviceNameLabel, formatNumber, formatUnit } from "@/lib/format";
 import { describeReading, isTechnicalMetric } from "@/lib/reading-display";
 import { ecTargetStatus } from "@/components/dashboard/metric-tiles";
-import { tankKeys } from "@/config/dashboard-layout";
+import { soilMetricKey, tankKeys } from "@/config/dashboard-layout";
+import { phStatus } from "@/lib/ph-status";
 import { useSimpleMode } from "@/components/ui/tech-info";
 import { pictoTile, SensorPicto } from "@/components/icons/pictos";
 import { useConnectionState } from "@/lib/realtime/stomp";
@@ -34,7 +35,14 @@ function SensorTile({ sensor: s }: { sensor: Sensor }) {
     const p = o.cultivation?.currentPhase;
     return p ? { min: p.ecTargetMin, max: p.ecTargetMax } : null;
   }).data;
-  const status = s.metricKey === tankKeys.ec ? ecTargetStatus(r, ecTarget) : null;
+  const status =
+    s.metricKey === tankKeys.ec
+      ? ecTargetStatus(r, ecTarget)
+      : s.metricKey === tankKeys.ph
+        ? phStatus(r?.value, "solution")
+        : s.metricKey === soilMetricKey("ph")
+          ? phStatus(r?.value, "soil")
+          : null;
   return (
     <Link
       href={`/sensors/${s.id}`}
