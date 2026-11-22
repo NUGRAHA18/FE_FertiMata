@@ -20,9 +20,15 @@ export function aiNotReadyReasons(codes: string[] | null | undefined): string[] 
   return [...new Set(out)];
 }
 
+/** Backend menolak "Dihitung AI" karena AI belum siap. Bentuk galatnya: 409 BUSINESS_RULE_VIOLATION dengan
+ *  details.reason = "AI_NOT_READY" (kode `AI_NOT_READY` langsung di `code` juga diterima). */
+export function isAiNotReady(e: unknown): boolean {
+  return e instanceof ApiRequestError && e.status === 409 && (e.code === "AI_NOT_READY" || e.details?.reason === "AI_NOT_READY");
+}
+
 /** Pesan ramah untuk galat saat mengganti mode (409 AI_NOT_READY → bukan galat mentah). */
 export function modeErrorMessage(e: unknown, codes?: string[] | null): string {
-  if (e instanceof ApiRequestError && e.code === "AI_NOT_READY") {
+  if (isAiNotReady(e)) {
     const why = aiNotReadyReasons(codes)[0];
     return `Dihitung AI belum bisa dipakai sekarang.${why ? ` ${why}.` : ""} Lama siram tetap seperti sebelumnya. Coba lagi nanti.`;
   }
