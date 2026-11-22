@@ -7,7 +7,7 @@ import { KeyRound } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { AlertDrawer } from "@/components/alerts/alert-drawer";
 import { AppShell } from "@/components/shell/app-shell";
-import { Banner, OfflineBanner, SessionExpiryBanner, SystemBanners } from "@/components/shell/banners";
+import { Banner, OfflineBanner, SessionExpiryBanner, StaleDataBanner, SystemBanners } from "@/components/shell/banners";
 import { Logo } from "@/components/shell/logo";
 import { useOverview } from "@/lib/api/queries";
 import { ensureFreshToken, needsRefresh, REFRESH_LEEWAY_MS } from "@/lib/auth/refresh";
@@ -96,6 +96,7 @@ function AuthedConsole({ session, children }: { session: Session; children: Reac
           )}
           <SessionExpiryBanner expiresAt={session.refreshExpiresAt} onRelogin={relogin} />
           <OfflineBanner />
+          <StaleDataBanner />
           <SystemBanners />
         </>
       }
