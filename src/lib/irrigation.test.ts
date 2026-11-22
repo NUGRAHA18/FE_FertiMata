@@ -38,7 +38,15 @@ describe("lastRunView", () => {
   it("data lama: AI menilai tidak perlu siram tetap hasil normal, bukan pembatalan", () => {
     const v = lastRunView("SKIPPED", "AI_NO_WATER_NEEDED")!;
     expect(v.tone).toBe("ok");
-    expect(v.text).toBe("Tidak perlu siram");
+    expect(v.text).toBe("Dilewati: AI menilai tanah belum perlu disiram");
+    expect(v.detail).toMatch(/pupuk juga ditunda/);
+  });
+
+  it("kode AI lain yang membuat siram dilewati: netral, bukan 'demi keamanan'; kode AI tak dikenal tetap aman", () => {
+    expect(lastRunView("SKIPPED", "AI_INPUTS_NOT_READY")).toMatchObject({ tone: "neutral", text: "Dilewati: data sensor tanah belum ada atau sudah lama" });
+    expect(lastRunView("SKIPPED", "AI_UNAVAILABLE")).toMatchObject({ tone: "neutral", text: "Dilewati: layanan AI tidak menjawab" });
+    expect(lastRunView("SKIPPED", "AI_BARU")).toMatchObject({ tone: "neutral", text: "Dilewati: alasan lain (lihat Detail sistem)" });
+    expect(lastRunView("SKIPPED", "FLOAT_LOW")!.text).toBe("Dibatalkan demi keamanan: air drum rendah");
   });
 });
 

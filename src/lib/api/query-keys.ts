@@ -46,6 +46,8 @@ export const qk = {
 
   pushConfig: ["push", "config"] as const,
   irrigationSchedules: ["irrigation", "schedules"] as const,
+  irrigationMode: ["irrigation", "mode"] as const,
+  irrigationRunsRoot: ["irrigation", "runs"] as const,
   irrigationRuns: (page: number, size: number) => ["irrigation", "runs", { page, size }] as const,
 
   fertilizationSchedule: ["fertilization", "schedule"] as const,

@@ -11,6 +11,7 @@ import {
   fertilizationDoseSchema,
   fertilizationRunSchema,
   fertilizationScheduleSchema,
+  irrigationModeSchema,
   irrigationRunSchema,
   irrigationScheduleSchema,
   calibrationSampleSchema,
@@ -153,6 +154,11 @@ export const patchIrrigationSchedule = (id: number, body: Partial<IrrigationInpu
   apiRequest(`/irrigation/schedules/${id}`, { method: "PATCH", body, schema: irrigationScheduleSchema });
 export const deleteIrrigationSchedule = (id: number) => apiRequest(`/irrigation/schedules/${id}`, { method: "DELETE" });
 /** Riwayat siram terjadwal, terbaru dulu (BE ≥ 9 Nov 2026; backend lama → 404). */
+export type IrrigationModeValue = "AI" | "MANUAL";
+export const getIrrigationMode = (signal?: AbortSignal) => apiRequest("/irrigation/mode", { schema: irrigationModeSchema, signal });
+/** OPERATOR. Memilih AI saat aiReady=false → 409 AI_NOT_READY. */
+export const putIrrigationMode = (mode: IrrigationModeValue) => apiRequest("/irrigation/mode", { method: "PUT", body: { mode }, schema: irrigationModeSchema });
+
 export const getIrrigationRuns = (page = 0, size = 20, signal?: AbortSignal) =>
   apiRequest("/irrigation/runs", { query: { page, size }, schema: pageSchema(irrigationRunSchema), signal });
 

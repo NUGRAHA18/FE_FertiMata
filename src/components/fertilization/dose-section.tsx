@@ -60,16 +60,16 @@ function DoseForm({ dose, onDone }: { dose: FertilizationDose; onDone: () => voi
         value={mode}
         onChange={(m) => (setMode(m), setErrors({}), set.reset())}
         options={[
-          { value: "AI", label: "Otomatis (AI)" },
-          { value: "MANUAL", label: "Atur sendiri" },
+          { value: "AI", label: "Dihitung AI" },
+          { value: "MANUAL", label: "Saya atur" },
         ]}
         className="self-start"
       />
       {mode === "AI" ? (
-        <p className="text-sm text-ink-2">AI menghitung takaran N, P, dan K dari kondisi tanah dan foto daun pada hari pupuk.</p>
+        <p className="text-sm text-ink-2">AI menghitung takaran N, P, dan K dari kondisi tanah dan foto daun pada hari pupuk. Anda tidak perlu mengisi apa-apa.</p>
       ) : (
         <>
-          <p className="text-sm text-ink-2">Isi berapa mililiter tiap pupuk dituang setiap kali memupuk. Isi 0 bila unsur itu tidak perlu.</p>
+          <p className="text-sm text-ink-2">Anda yang menentukan takarannya. Isi berapa mililiter tiap pupuk dituang setiap kali memupuk; isi 0 bila unsur itu tidak perlu.</p>
           {KEYS.map((k) => {
             const p = pump(k);
             const uncalibrated = p?.flowMlPerSecond == null;
@@ -114,7 +114,7 @@ function DoseForm({ dose, onDone }: { dose: FertilizationDose; onDone: () => voi
   );
 }
 
-/** Baris "Takaran" di kartu pupuk otomatis + tombol Ubah takaran. */
+/** Baris "Takaran" di kartu pupuk terjadwal + tombol Ubah takaran. */
 export function DoseSection() {
   const canWrite = useCanWrite();
   const q = useFertilizationDose();
@@ -136,7 +136,7 @@ export function DoseSection() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="text-sm text-muted">Takaran</p>
-          <p className="font-medium text-ink">{manual ? "Atur sendiri" : "Otomatis (AI)"}</p>
+          <p className="font-medium text-ink">{manual ? "Saya atur" : "Dihitung AI"}</p>
           {manual && <p className="tabular text-sm text-ink-2">{mlSummary(stored(d, "N"), stored(d, "P"), stored(d, "K")) ?? "—"}</p>}
         </div>
         {canWrite && (
