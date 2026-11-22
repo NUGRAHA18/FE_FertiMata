@@ -12,7 +12,7 @@ import { EmptyState, ErrorState, Skeleton } from "@/components/ui/skeleton";
 import { Badge, StatusDot, type Tone } from "@/components/ui/status";
 import { TechInfo } from "@/components/ui/tech-info";
 import { errorMessage } from "@/lib/api/client";
-import { useActuators, useCreateIrrigation, useDeleteIrrigation, useIrrigationSchedules, usePatchIrrigation } from "@/lib/api/queries";
+import { useActuators, useCreateIrrigation, useDeleteIrrigation, useIrrigationMode, useIrrigationSchedules, usePatchIrrigation } from "@/lib/api/queries";
 import type { IrrigationSchedule } from "@/lib/api/types";
 import { useCanWrite } from "@/lib/auth/use-session";
 import { formatDuration } from "@/lib/format";
@@ -25,6 +25,11 @@ const lastTone: Record<Tone, string> = { ok: "text-accent-ink", warn: "text-warn
 /* Backend menjalankan jadwal lewat jalur perintah biasa, jadi aturan keselamatan (PLN padam, drum
  * habis, …) tetap berlaku. Operator mengatur; Pemantau hanya melihat. */
 
+/** Mode "Dihitung AI" aktif? Backend lama tanpa rute mode → false (perilaku lama). */
+function useAiDuration(): boolean {
+  return useIrrigationMode().data?.mode === "AI";
+}
+
 /** Lama siram terpanjang: maxRunSeconds pompa siram (null bila belum diketahui → batas dicek backend). */
 function usePumpMaxSeconds(): number | null {
   return useActuators((list) => list.find((a) => a.code === irrigationPumpCode)?.maxRunSeconds ?? null).data ?? null;
@@ -35,6 +40,7 @@ function ScheduleForm({ initial, onDone }: { initial?: IrrigationSchedule; onDon
   const create = useCreateIrrigation();
   const patch = usePatchIrrigation();
   const max = usePumpMaxSeconds();
+  const aiMode = useAiDuration();
   const [timeText, setTimeText] = useState(initial?.time ?? "06:00");
   const [minutes, setMinutes] = useState(initial ? minutesText(initial.durationSeconds) : "5");
   const [notes, setNotes] = useState(initial?.notes ?? "");
@@ -62,7 +68,14 @@ function ScheduleForm({ initial, onDone }: { initial?: IrrigationSchedule; onDon
     <form onSubmit={submit} className="flex flex-col gap-4 rounded-inner bg-card p-3.5 ring-1 ring-line sm:p-4" noValidate>
       <div className="grid gap-4 md:grid-cols-2">
         <TimeInput value={timeText} onChange={(v) => (setTimeText(v), setErrors((x) => ({ ...x, time: undefined })))} error={errors.time} />
-        <DurationInput value={minutes} onChange={(v) => (setMinutes(v), setErrors((x) => ({ ...x, duration: undefined })))} max={max} error={errors.duration} />
+        <DurationInput
+          value={minutes}
+          onChange={(v) => (setMinutes(v), setErrors((x) => ({ ...x, duration: undefined })))}
+          max={max}
+          error={errors.duration}
+          label={aiMode ? "Lama cadangan" : undefined}
+          note={aiMode ? "Dipakai bila AI tidak bisa menjawab." : undefined}
+        />
       </div>
       <Field label="Catatan (opsional)" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Siram pagi" maxLength={255} />
       {errors.form && (
@@ -88,6 +101,7 @@ function ScheduleRow({ s, onEdit, onDelete }: { s: IrrigationSchedule; onEdit: (
   const canWrite = useCanWrite();
   const patch = usePatchIrrigation();
   const now = useNow();
+  const aiMode = useAiDuration();
   const next = nextRunLabel(s.nextRunAt, now || undefined);
   // Sama dengan baris Riwayat siram: "Disiram" hanya bila perangkat tidak melaporkan gagal.
   const lastRun = scheduleLastRun(s);
@@ -98,11 +112,11 @@ function ScheduleRow({ s, onEdit, onDelete }: { s: IrrigationSchedule; onEdit: (
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-baseline gap-x-2">
           <span className="tabular text-2xl leading-none font-semibold text-ink">{s.time}</span>
-          <span className="text-sm text-ink-2">siram {formatDuration(s.durationSeconds)}</span>
+          <span className="text-sm text-ink-2">{aiMode ? `lama dari AI (cadangan ${formatDuration(s.durationSeconds)})` : `siram ${formatDuration(s.durationSeconds)}`}</span>
           {!s.enabled && <Badge tone="neutral">Mati</Badge>}
         </p>
         {s.notes && <p className="mt-1 truncate text-xs text-ink-2">{s.notes}</p>}
-        <p className="mt-1.5 text-xs text-muted">{s.enabled ? (next ? `Berikutnya: ${next}` : "Siram otomatis sedang dimatikan di sistem") : "Tidak akan berjalan sampai dinyalakan lagi"}</p>
+        <p className="mt-1.5 text-xs text-muted">{s.enabled ? (next ? `Berikutnya: ${next}` : "Siram terjadwal sedang dimatikan di sistem") : "Tidak akan berjalan sampai dinyalakan lagi"}</p>
         {last && (
           <p className="mt-1 flex items-start gap-1.5 text-xs">
             <StatusDot tone={last.tone} className="mt-1" />
@@ -139,6 +153,7 @@ function ScheduleRow({ s, onEdit, onDelete }: { s: IrrigationSchedule; onEdit: (
 export function IrrigationScheduleCard() {
   const canWrite = useCanWrite();
   const q = useIrrigationSchedules();
+  const aiMode = useAiDuration();
   const del = useDeleteIrrigation();
   const [editing, setEditing] = useState<IrrigationSchedule | "new" | null>(null);
   const [deleting, setDeleting] = useState<IrrigationSchedule | null>(null);
@@ -157,14 +172,18 @@ export function IrrigationScheduleCard() {
           )
         }
       />
-      <p className="mb-3 text-sm text-ink-2">Setiap hari pada jam berikut, pompa siram menyala selama waktu yang Anda isi.</p>
+      <p className="mb-3 text-sm text-ink-2">
+        {aiMode
+          ? "Setiap hari pada jam berikut, pompa siram menyala. Lamanya dihitung AI; lama yang Anda isi hanya dipakai bila AI tidak bisa menjawab."
+          : "Setiap hari pada jam berikut, pompa siram menyala selama waktu yang Anda isi."}
+      </p>
       {editing === "new" && <ScheduleForm onDone={() => setEditing(null)} />}
       {q.isPending ? (
         <Skeleton className="h-24 w-full rounded-inner" />
       ) : q.error ? (
         <ErrorState message={errorMessage(q.error)} onRetry={() => q.refetch()} />
       ) : !q.data.length ? (
-        editing === null && <EmptyState title="Belum ada jadwal siram" hint={canWrite ? "Tekan Tambah jam untuk menyiram otomatis setiap hari." : undefined} />
+        editing === null && <EmptyState title="Belum ada jadwal siram" hint={canWrite ? "Tekan Tambah jam untuk menyiram setiap hari." : undefined} />
       ) : (
         <ul className={editing === "new" ? "mt-3 flex flex-col gap-2" : "flex flex-col gap-2"}>
           {q.data.map((s) =>

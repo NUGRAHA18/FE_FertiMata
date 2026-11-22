@@ -282,7 +282,7 @@ export function PicDosing({ className }: { className?: string }) {
   );
 }
 
-/** Jadwal siram otomatis: kalender dengan tetes air. */
+/** Jadwal siram terjadwal: kalender dengan tetes air. */
 export function PicSchedule({ className }: { className?: string }) {
   return (
     <Svg className={className}>

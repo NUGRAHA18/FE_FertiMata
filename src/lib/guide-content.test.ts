@@ -56,13 +56,14 @@ describe("fakta yang tidak boleh salah", () => {
     expect(all).toContain("tidak pernah ditolak");
   });
 
-  it("pupuk otomatis: takaran dari AI atau isian petani, dituang sebelum jam siram (BE ≥ 4 Nov 2026)", () => {
+  it("pupuk terjadwal: takaran dari AI atau isian petani, dituang sebelum jam siram (BE ≥ 4 Nov 2026)", () => {
     expect(all).toMatch(/ai menghitung takaran n, p, dan k/);
-    expect(all).toMatch(/atur sendiri: anda mengisi mililiter/);
-    // Lama siram ditentukan backend dari isian jadwal, bukan AI.
-    expect(all).not.toMatch(/lama siram ditentukan ai|lamanya ditentukan ai|lama siram cadangan/);
+    expect(all).toMatch(/saya atur: anda mengisi mililiter/);
+    // Lama siram: Saya atur (isian jadwal) atau Dihitung AI; isian menjadi lama cadangan. Jam siram selalu dari jadwal.
+    expect(all).toMatch(/dihitung ai: ai menentukan lamanya/);
+    expect(all).toMatch(/lama cadangan/);
     expect(all).toMatch(/sebelum jam siram pertama/);
-    expect(all).not.toMatch(/campur pupuk otomatis/);
+    expect(all).not.toMatch(/campur pupuk (otomatis|terjadwal)/);
   });
 
   it("langkah terakhir petunjuk singkat menautkan ke Panduan", () => {

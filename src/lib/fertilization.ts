@@ -8,6 +8,9 @@ import { fertilizationReasonText } from "@/lib/fertilization-reasons";
 
 export { fertilizationReasonText };
 
+/** Pupuk ditunda karena hari itu tidak ada siram (BE, mode lama siram "Dihitung AI"). */
+export const POSTPONED_NO_WATER = "POSTPONED_NO_WATER";
+
 /* Pemupukan otomatis: pada hari jatuh tempo, sebelum sesi siram PERTAMA, backend menyalakan pengaduk lalu
  * pompa N → P → K bergantian, mengaduk, baru menyiram. Jarak hari dari AI; takaran dari AI atau ml isian petani. Hasil dibaca dari kode
  * (`status` + `reasonCode`); `message` berbahasa Inggris, hanya untuk Detail sistem. */
@@ -88,6 +91,10 @@ export function runView(run: Pick<FertilizationRun, "status" | "step" | "reasonC
           .join(" "),
       };
     case "SKIPPED":
+      // Pupuk selalu ikut siram: hari tanpa siram (AI menilai tak perlu) menunda pupuk. Bukan masalah.
+      if (run.reasonCode === POSTPONED_NO_WATER) {
+        return { tone: "neutral", text: "Ditunda: hari ini tidak disiram", detail: "Pupuk selalu ikut siram. Kalau hari ini tidak disiram, pupuk ikut ditunda." };
+      }
       return { tone: "warn", text: `Belum dipupuk${reason ? `: ${reason}` : ""}`, detail: [why, RETRY].filter(Boolean).join(" ") };
     case "FAILED":
       return { tone: "danger", text: `Gagal memupuk${reason ? `: ${reason}` : ""}`, detail: [why, RETRY].filter(Boolean).join(" ") };
@@ -104,6 +111,11 @@ export const runStatusLabel: Record<string, string> = {
   SKIPPED: "Belum dipupuk",
   FAILED: "Gagal",
 };
+
+export function runStatusText(run: Pick<FertilizationRun, "status" | "reasonCode">): string {
+  if (run.status === "SKIPPED" && run.reasonCode === POSTPONED_NO_WATER) return "Ditunda";
+  return runStatusLabel[run.status] ?? run.status;
+}
 
 /** Takaran per unsur: yang dikirim ke pompa; null bila pompa itu belum/tidak dijalankan. */
 export function doses(run: FertilizationRun): { key: "N" | "P" | "K"; label: string; seconds: number | null; aiSeconds: number | null }[] {

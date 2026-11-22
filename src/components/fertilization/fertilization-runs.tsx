@@ -12,7 +12,7 @@ import { useFertilizationRuns } from "@/lib/api/queries";
 import type { FertilizationRun } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { formatDuration, formatTime } from "@/lib/format";
-import { doseSummary, doses, formatFarmDate, runStatusLabel, runView } from "@/lib/fertilization";
+import { doseSummary, doses, formatFarmDate, runStatusText, runView } from "@/lib/fertilization";
 import { StageProgress } from "./fertilization-card";
 
 const toneText: Record<Tone, string> = { ok: "text-accent-ink", warn: "text-warn-ink", danger: "text-danger-ink", info: "text-info-ink", neutral: "text-ink-2" };
@@ -85,7 +85,7 @@ function RunItem({ run }: { run: FertilizationRun }) {
           {run.startedAt && <span className="ml-1.5 text-sm font-normal text-muted">{formatTime(run.startedAt)}</span>}
         </p>
         <Badge tone={v.tone} dot>
-          {runStatusLabel[run.status] ?? run.status}
+          {runStatusText(run)}
         </Badge>
       </div>
       <p className={cn("mt-1 text-sm font-medium", toneText[v.tone])}>{v.text}</p>
@@ -110,7 +110,7 @@ export function FertilizationRunsCard() {
       ) : q.error ? (
         <ErrorState message={errorMessage(q.error)} onRetry={() => q.refetch()} />
       ) : !q.data.content.length ? (
-        <EmptyState title="Belum pernah dipupuk otomatis" hint="Catatan muncul di sini setelah hari pupuk pertama." />
+        <EmptyState title="Belum pernah dipupuk" hint="Catatan muncul di sini setelah hari pupuk pertama." />
       ) : (
         <div className="flex flex-col gap-3">
           <p className="text-xs text-muted">Takaran = lama tiap pompa pupuk menyala.</p>

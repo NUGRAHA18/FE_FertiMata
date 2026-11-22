@@ -143,12 +143,27 @@ export function TimeInput({ value, onChange, error }: { value: string; onChange:
 }
 
 /** Lama siram dalam menit (koma boleh). `value` teks ketikan; ubah ke detik dengan parseMinutes. */
-export function DurationInput({ value, onChange, max, error }: { value: string; onChange: (v: string) => void; max: number | null; error?: string | null }) {
+export function DurationInput({
+  value,
+  onChange,
+  max,
+  error,
+  label = "Lama siram",
+  note,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  max: number | null;
+  error?: string | null;
+  label?: string;
+  /** Kalimat tambahan di depan teks bantu (mis. "Dipakai bila AI tidak bisa menjawab."). */
+  note?: string;
+}) {
   const quick = [3, 5, 10].filter((m) => max == null || m * 60 <= max);
   const seconds = parseMinutes(value);
   return (
     <BigInput
-      label="Lama siram"
+      label={label}
       inputMode="decimal"
       autoComplete="off"
       placeholder="5"
@@ -156,7 +171,7 @@ export function DurationInput({ value, onChange, max, error }: { value: string; 
       onChange={(e) => onChange(e.target.value.replace(/[^\d.,]/g, ""))}
       suffix="menit"
       error={error}
-      hint={`${max != null ? `Paling lama ${durationWords(max)}. ` : ""}Boleh pakai koma: 1,5 = 1 menit 30 detik.`}
+      hint={`${note ? `${note} ` : ""}${max != null ? `Paling lama ${durationWords(max)}. ` : ""}Boleh pakai koma: 1,5 = 1 menit 30 detik.`}
     >
       <QuickChoices
         label="Lama yang sering dipakai"
