@@ -8,6 +8,7 @@ import { RelativeTime } from "@/components/ui/time";
 import { siteConfig } from "@/config/site";
 import { conditionKeys, trolleyLayout } from "@/config/dashboard-layout";
 import { useReadingByMetric } from "@/lib/api/queries";
+import { describeReading } from "@/lib/reading-display";
 import { formatLongDate, formatReading, formatTime, formatUnit, stationCode } from "@/lib/format";
 import { stationLabel } from "@/lib/friendly";
 import { useLocalChoice } from "@/lib/local-state";
@@ -61,12 +62,18 @@ function TileTop({ icon: Icon, label }: { icon: Picto; label: string }) {
 function ReadingTile({ icon, label, metricKey, tint, stale }: { icon: Picto; label: string; metricKey: string; tint: keyof typeof tints; stale: boolean }) {
   const r = useReadingByMetric(metricKey);
   const v = formatReading(r);
+  // Tanpa angka: tulis apa adanya, bukan tanda "—" yang mudah terlewat.
+  const unread = describeReading(metricKey, r).kind === "unread";
   return (
     <div className={cn(tileCls, tints[tint])}>
       <TileTop icon={icon} label={label} />
       <p className={cn("tabular mt-1.5 leading-tight font-semibold text-ink", stale && r && "opacity-60")}>
-        <span className="text-[clamp(15px,19cqi,22px)]">{v ?? "—"}</span>
-        {v && r?.unit && <span className="ml-1 text-[clamp(11px,11cqi,14px)] font-medium text-ink-2">{formatUnit(r.unit)}</span>}
+        {unread ? (
+          <span className="text-[clamp(13px,14cqi,16px)] text-warn-ink">Belum terbaca</span>
+        ) : (
+          <span className="text-[clamp(15px,19cqi,22px)]">{v ?? "—"}</span>
+        )}
+        {!unread && v && r?.unit && <span className="ml-1 text-[clamp(11px,11cqi,14px)] font-medium text-ink-2">{formatUnit(r.unit)}</span>}
       </p>
     </div>
   );
@@ -80,6 +87,7 @@ export function ConditionsCard() {
   const connection = useConnectionState();
   const stale = connection !== "connected";
   const airValue = formatReading(air);
+  const airUnread = describeReading(conditionKeys.airTemperature, air).kind === "unread";
   const [map, setMap] = useLocalChoice(MAP_KEY, ["open", "closed"] as const, "closed");
   const mapOpen = map === "open";
 
@@ -93,12 +101,16 @@ export function ConditionsCard() {
           <div className="min-w-0">
             <p className="text-[15px] font-semibold text-ink">Suhu udara</p>
             <p className={cn("tabular mt-0.5 flex items-start text-ink", stale && air && "opacity-60")}>
-              <span className="metric-value text-[clamp(2.25rem,11vw,3.75rem)]">{airValue ?? "—"}</span>
-              {airValue && air?.unit && <span className="mt-1 ml-0.5 text-lg font-medium text-ink-2 sm:text-2xl">{formatUnit(air.unit)}</span>}
+              {airUnread ? (
+                <span className="text-2xl leading-tight font-semibold text-warn-ink sm:text-3xl">Belum terbaca</span>
+              ) : (
+                <span className="metric-value text-[clamp(2.25rem,11vw,3.75rem)]">{airValue ?? "—"}</span>
+              )}
+              {!airUnread && airValue && air?.unit && <span className="mt-1 ml-0.5 text-lg font-medium text-ink-2 sm:text-2xl">{formatUnit(air.unit)}</span>}
             </p>
             <span className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-full bg-card-2 px-2.5 py-1 text-xs text-ink-2 ring-1 ring-line">
               <StatusDot tone={air && !stale ? "ok" : "neutral"} className="size-1.5" />
-              <span className="truncate">{air ? <RelativeTime iso={air.recordedAt} /> : "belum ada data"}</span>
+              <span className="truncate">{air && !airUnread ? <RelativeTime iso={air.recordedAt} /> : "sensor belum mengirim angka"}</span>
             </span>
           </div>
         </div>

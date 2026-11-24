@@ -12,21 +12,25 @@ import { phRangeText, phStatus } from "@/lib/ph-status";
 import { useConnectionState } from "@/lib/realtime/stomp";
 import { cn } from "@/lib/cn";
 
-/** Kartu angka untuk satu metric key. Tanpa data → "—" (bukan error). */
+/** Kartu angka untuk satu metric key. Tanpa data → "Belum terbaca" + apa yang perlu diperiksa (bukan error). */
 export function ReadingMetricCard({ metricKey, label, icon, compact }: { metricKey: string; label: string; icon: Picto; compact?: boolean }) {
   const r = useReadingByMetric(metricKey);
   const stale = useConnectionState() !== "connected";
+  const shown = describeReading(metricKey, r);
+  const unread = shown.kind === "unread";
   return (
     <MetricCard
       label={label}
       icon={icon}
-      value={formatReading(r)}
-      unit={formatUnit(r?.unit)}
+      value={shown.text}
+      unit={shown.kind === "value" ? formatUnit(r?.unit) : null}
+      unread={unread}
+      tone={unread ? "warn" : "default"}
       href={r ? `/sensors/${r.sensorId}` : "/sensors"}
       stale={stale && !!r}
       compact={compact}
       status={metricKey === soilMetricKey("ph") ? phStatus(r?.value, "soil") : null}
-      hint={r ? <RelativeTime iso={r.recordedAt} prefix="diperbarui " /> : "belum ada data"}
+      hint={unread ? shown.hint : r ? <RelativeTime iso={r.recordedAt} prefix="diperbarui " /> : null}
     />
   );
 }
@@ -111,9 +115,12 @@ export function TankCard({ compact, className }: { compact?: boolean; className?
   const phState = phStatus(ph?.value, "solution");
   const latest = [ec, ph, temp].filter(Boolean).sort((a, b) => (a!.recordedAt < b!.recordedAt ? 1 : -1))[0];
   const ecUnit = formatUnit(ec?.unit);
-  // EC 0 ditampilkan apa adanya sebagai "Belum terbaca" (pengingat memeriksa probe), bukan angka 0.
+  // Tanpa data, EC 0 atau pH 0 ditampilkan apa adanya sebagai "Belum terbaca" (pengingat memeriksa probe), bukan angka.
   const ecShown = describeReading(tankKeys.ec, ec);
   const ecUnread = ecShown.kind === "unread";
+  const phShown = describeReading(tankKeys.ph, ph);
+  const tempShown = describeReading(tankKeys.waterTemperature, temp);
+  const unreadCls = "text-lg leading-tight font-semibold text-warn-ink";
   const valueCls = cn("metric-value truncate", compact ? "text-[clamp(1.375rem,17cqi,1.75rem)]" : "text-[clamp(1.5rem,19cqi,2.25rem)]");
   return (
     <section aria-label="Drum pupuk" className={cn("@container flex min-w-0 flex-col rounded-card bg-card shadow-card ring-1 ring-line", compact ? "p-3.5" : "p-4 sm:p-5", className)}>
@@ -126,7 +133,7 @@ export function TankCard({ compact, className }: { compact?: boolean; className?
           <dt className="text-xs text-ink-2">Kepekatan (EC)</dt>
           <dd className="mt-1 flex flex-wrap items-baseline gap-x-1">
             {ecUnread ? (
-              <span className="text-lg leading-tight font-semibold text-warn-ink">{ecShown.text}</span>
+              <span className={unreadCls}>{ecShown.text}</span>
             ) : (
               <span className={valueCls}>{formatReading(ec) ?? "—"}</span>
             )}
@@ -142,15 +149,16 @@ export function TankCard({ compact, className }: { compact?: boolean; className?
         <div className="min-w-0">
           <dt className="text-xs text-ink-2">Keasaman (pH)</dt>
           <dd className="mt-1">
-            <span className={valueCls}>{formatReading(ph) ?? "—"}</span>
+            <span className={phShown.kind === "unread" ? unreadCls : valueCls}>{phShown.text ?? "—"}</span>
           </dd>
+          {phShown.kind === "unread" && <p className="mt-0.5 text-[11px] text-warn-ink">{phShown.hint}</p>}
           {phState && <p className="mt-0.5 text-[11px] text-muted">{phRangeText("solution")}</p>}
         </div>
         <div className="min-w-0">
           <dt className="text-xs text-ink-2">Suhu larutan</dt>
           <dd className="mt-1 flex flex-wrap items-baseline gap-x-1">
-            <span className={valueCls}>{formatReading(temp) ?? "—"}</span>
-            {temp && formatUnit(temp.unit) && <span className="text-xs font-medium text-ink-2">{formatUnit(temp.unit)}</span>}
+            <span className={tempShown.kind === "unread" ? unreadCls : valueCls}>{tempShown.text ?? "—"}</span>
+            {tempShown.kind === "value" && temp && formatUnit(temp.unit) && <span className="text-xs font-medium text-ink-2">{formatUnit(temp.unit)}</span>}
           </dd>
         </div>
       </dl>
