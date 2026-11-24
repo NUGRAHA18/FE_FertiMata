@@ -370,7 +370,7 @@ export const quickTour: TourStep[] = [
     title: "Angka dari tanah",
     body: [
       "Kartu-kartu kecil berisi angka dari sensor tanah: kelembapan, suhu, keasaman (pH), kepekatan pupuk (EC), serta Nitrogen, Fosfor, dan Kalium.",
-      "Tulisan \"diperbarui … lalu\" menunjukkan kapan sensor terakhir mengirim angka. Tanda \"—\" berarti belum ada data dari sensor itu.",
+      "Tulisan \"diperbarui … lalu\" menunjukkan kapan sensor terakhir mengirim angka. Tulisan \"Belum terbaca\" berarti sensor itu belum mengirim angka (misalnya belum dipasang); aplikasi tidak pernah menampilkan angka karangan.",
     ],
   },
   {

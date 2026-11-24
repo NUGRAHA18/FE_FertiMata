@@ -24,6 +24,8 @@ type MetricCardProps = {
   /** Badge penilaian nilai; hanya diisi bila ada rentang acuan dari backend. */
   status?: MetricStatus | null;
   stale?: boolean;
+  /** Sensor belum mengirim angka: `value` berisi kata (mis. "Belum terbaca"), ditulis lebih kecil berwarna peringatan. */
+  unread?: boolean;
   compact?: boolean;
   className?: string;
 };
@@ -32,7 +34,7 @@ const iconTone: Record<NonNullable<MetricCardProps["tone"]>, Tone> = { default: 
 
 /** Status hanya mewarnai kotak ikon & badge. Dengan `href` seluruh kartu jadi tautan (panah kecil di
  *  pojok), agar grid tak dipenuhi tombol panah terpisah. */
-export function MetricCard({ label, icon: Icon, value, unit, hint, href, tone = "default", badge, status, stale, compact, className }: MetricCardProps) {
+export function MetricCard({ label, icon: Icon, value, unit, hint, href, tone = "default", badge, status, stale, unread, compact, className }: MetricCardProps) {
   // Angka panjang (mis. EC "1.242 µS/cm") sedikit diperkecil agar tidak meluap dari kartu.
   const long = (value?.length ?? 0) + (unit?.length ?? 0) > 8;
   const cls = cn(
@@ -57,18 +59,20 @@ export function MetricCard({ label, icon: Icon, value, unit, hint, href, tone = 
           <span
             className={cn(
               "metric-value",
-              long
-                ? compact
-                  ? "text-[clamp(1.375rem,17cqi,1.625rem)]"
-                  : "text-[clamp(1.5rem,21cqi,2.75rem)]"
-                : compact
-                  ? "text-[clamp(1.625rem,22cqi,2rem)]"
-                  : "text-[clamp(2rem,30cqi,3.375rem)]",
+              unread
+                ? cn("leading-tight text-warn-ink", compact ? "text-xl" : "text-[22px] sm:text-[26px]")
+                : long
+                  ? compact
+                    ? "text-[clamp(1.375rem,17cqi,1.625rem)]"
+                    : "text-[clamp(1.5rem,21cqi,2.75rem)]"
+                  : compact
+                    ? "text-[clamp(1.625rem,22cqi,2rem)]"
+                    : "text-[clamp(2rem,30cqi,3.375rem)]",
             )}
           >
             {value ?? "—"}
           </span>
-          {value != null && unit && (
+          {value != null && unit && !unread && (
             <span className={cn("ml-1 font-medium text-muted", compact ? "text-sm" : "text-sm sm:text-lg")}>
               {unit}
             </span>
