@@ -26,7 +26,7 @@ import { cn } from "@/lib/cn";
 function SensorTile({ sensor: s }: { sensor: Sensor }) {
   const r = useReadingBySensor(s.id);
   const stale = useConnectionState() !== "connected";
-  // Pelampung → "Air cukup"; EC 0 → "Belum terbaca". Angka lain tampil biasa.
+  // Pelampung → "Air cukup"; tanpa data, EC 0 atau pH 0 → "Belum terbaca". Angka lain tampil biasa.
   const shown = describeReading(s.metricKey, r);
   const value = shown.text;
   const unit = shown.kind === "value" ? formatUnit(r?.unit ?? s.unit) : null;
@@ -84,7 +84,11 @@ function SensorTile({ sensor: s }: { sensor: Sensor }) {
           {unit && ` ${unit}`}
         </p>
       )}
-      <p className="mt-2 truncate text-xs text-muted">{r ? <RelativeTime iso={r.recordedAt} prefix="diperbarui " /> : "belum ada data"}</p>
+      {r && (
+        <p className="mt-2 truncate text-xs text-muted">
+          <RelativeTime iso={r.recordedAt} prefix="diperbarui " />
+        </p>
+      )}
     </Link>
   );
 }
