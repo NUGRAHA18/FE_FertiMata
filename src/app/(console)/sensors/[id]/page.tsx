@@ -74,10 +74,8 @@ function LatestValue({ sensor: s }: { sensor: Sensor }) {
           <>
             <RelativeTime iso={r.recordedAt} prefix="dicatat " /> · {formatDateTime(r.recordedAt)}
           </>
-        ) : latest.isPending ? (
-          " "
         ) : (
-          "Belum ada data dari sensor ini."
+          " "
         )}
       </p>
       {stale && r && <p className="mt-1 text-xs text-warn-ink">Koneksi terputus — angka ini mungkin sudah lama.</p>}

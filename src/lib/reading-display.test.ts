@@ -10,8 +10,21 @@ describe("describeReading", () => {
     expect(describeReading("tank.float_low_ok", { value: null, textValue: "closed" })).toMatchObject({ text: "Air cukup" });
   });
 
-  it("pelampung tanpa bacaan → bukan teks (tetap '—' di layar)", () => {
-    expect(describeReading("tank.float_low_ok", null)).toEqual({ kind: "value", text: null });
+  it("tanpa bacaan → Belum terbaca, dengan petunjuk sesuai sensornya (tidak ada angka karangan)", () => {
+    expect(describeReading("tank.float_low_ok", null)).toMatchObject({ kind: "unread", text: "Belum terbaca" });
+    expect(describeReading("soil_a.ph", undefined)).toEqual({
+      kind: "unread",
+      text: "Belum terbaca",
+      hint: "Sensor tanah belum dipasang atau belum tersambung.",
+    });
+    expect(describeReading("tank.ph", null)).toMatchObject({ kind: "unread", hint: "Modul pembaca EC/pH belum tersambung." });
+    expect(describeReading("air.temperature", { value: null, textValue: null })).toMatchObject({ kind: "unread" });
+  });
+
+  it("pH larutan 0 atau di atas 14 → Belum terbaca; pH wajar tetap angka", () => {
+    expect(describeReading("tank.ph", num(0))).toMatchObject({ kind: "unread", hint: "Periksa probe pH dan kabelnya." });
+    expect(describeReading("tank.ph", num(15))).toMatchObject({ kind: "unread" });
+    expect(describeReading("tank.ph", num(6.1))).toEqual({ kind: "value", text: "6,1" });
   });
 
   it("EC 0 → Belum terbaca dengan petunjuk; EC bernilai tetap angka", () => {
@@ -33,7 +46,7 @@ describe("rel kereta kamera", () => {
   it("posisi kereta: 0 → Di posisi awal, N → Stasiun N", () => {
     expect(describeReading("trolley.station", num(0))).toMatchObject({ text: "Di posisi awal" });
     expect(describeReading("trolley.station", num(4))).toMatchObject({ text: "Stasiun 4" });
-    expect(describeReading("trolley.station", null)).toEqual({ kind: "value", text: null });
+    expect(describeReading("trolley.station", null)).toMatchObject({ kind: "unread" });
   });
 });
 
