@@ -13,8 +13,7 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { ErrorState, Skeleton } from "@/components/ui/skeleton";
 import { StatusDot } from "@/components/ui/status";
 import { dashboardActuators } from "@/config/dashboard-layout";
-import { isSequenceActuator } from "@/lib/actuator-commands";
-import { reportedStateLabel } from "@/lib/actuator-safety";
+import { stateLabelFor } from "@/lib/actuator-commands";
 import { errorMessage } from "@/lib/api/client";
 import { useActuators } from "@/lib/api/queries";
 import type { Actuator } from "@/lib/api/types";
@@ -55,7 +54,7 @@ function SwitchTile({ actuator: a, label, onCommand }: { actuator: Actuator; lab
         icon={<ActuatorPicto kind={a.type} className="size-6 @[14rem]:size-7" />}
         name={name}
         title={a.name}
-        state={reportedStateLabel(a.currentState, isSequenceActuator(a))}
+        state={stateLabelFor(a)}
         tone={isOnState(a) ? "ok" : "neutral"}
         right={<ActuatorSwitch actuator={a} name={name} onCommand={(c) => onCommand(a, c)} />}
       />
