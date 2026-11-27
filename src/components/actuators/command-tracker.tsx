@@ -39,7 +39,7 @@ export function CommandTracker({ tracked, className }: { tracked: TrackedCommand
       <Icon aria-hidden className={cn("mt-0.5 size-4 shrink-0", waiting && !late && "animate-spin")} strokeWidth={1.9} />
       <div className="min-w-0">
         <p className="font-medium">
-          {commandSummary(cmd.commandType, cmd.parameters)}
+          {commandSummary(cmd.commandType, cmd.parameters, cmd.actuatorCode)}
           {duration != null && ` ${formatDuration(duration)}`} — {commandStatusText(cmd, commandStatusLabel)}
         </p>
         {late && <p className="mt-0.5 text-xs">Perangkat belum menjawab setelah {formatDuration(Math.round(elapsed / 1000))}. Periksa perangkat sebelum menganggap berhasil.</p>}

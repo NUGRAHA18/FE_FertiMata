@@ -1,4 +1,5 @@
-import { trolleyLayout } from "@/config/dashboard-layout";
+import { cameraPanCode, trolleyLayout } from "@/config/dashboard-layout";
+import { reportedStateLabel } from "@/lib/actuator-safety";
 
 /* Perintah per tipe aktuator: relay ON/OFF; aktuator virtual (BE-1) menjalankan urutan di edge.
  * Kosakata milik backend (`supportedCommands`); di sini hanya label, isian, dan urutan tombol. */
@@ -17,11 +18,13 @@ export type CommandSpec = {
   submitLabel: string;
   /** Perintah berhenti: tombol merah, tidak pernah dinonaktifkan (juga saat perangkat dilarang dinyalakan). */
   stop: boolean;
+  /** Tombol kirim merah. Bawaan = `stop`; arah kamera "Hadap timur" berhenti-boleh tapi tidak merah. */
+  danger: boolean;
   params: CommandParams;
 };
 
-type SpecInput = Omit<CommandSpec, "stop" | "params"> & Partial<Pick<CommandSpec, "stop" | "params">>;
-const spec = (s: SpecInput): CommandSpec => ({ stop: false, params: null, ...s });
+type SpecInput = Omit<CommandSpec, "stop" | "danger" | "params"> & Partial<Pick<CommandSpec, "stop" | "danger" | "params">>;
+const spec = (s: SpecInput): CommandSpec => ({ stop: false, params: null, ...s, danger: s.danger ?? s.stop ?? false });
 
 const stopSpec = (note: string) =>
   spec({ command: "STOP", label: "Hentikan", title: (n) => `Hentikan ${n}?`, note, submitLabel: "Hentikan sekarang", stop: true });
@@ -30,6 +33,41 @@ const relaySpecs: CommandSpec[] = [
   spec({ command: "ON", label: "Nyalakan", title: (n) => `Nyalakan ${n}?`, note: null, submitLabel: "Nyalakan sekarang", params: "duration" }),
   spec({ command: "OFF", label: "Matikan", title: (n) => `Matikan ${n}?`, note: "Perangkat akan dimatikan sekarang.", submitLabel: "Matikan sekarang", stop: true }),
 ];
+
+/** Pan kamera = POSISI, bukan pompa: ON = menghadap barat, OFF = timur, ditahan sampai diubah. Motor berhenti
+ * sendiri di limit timur/barat, jadi tanpa durasi (durasi membuat kamera kembali ke timur saat waktunya habis). */
+export const CAMERA_PAN_TYPE = "CAMERA_PAN";
+
+const panSpecs: CommandSpec[] = [
+  spec({
+    command: "ON",
+    label: "Hadap barat",
+    title: () => "Arahkan kamera ke barat?",
+    note: "Kamera berputar ke barat lalu berhenti sendiri di ujung putaran. Kamera tetap menghadap barat sampai diarahkan ke timur.",
+    submitLabel: "Hadap barat",
+  }),
+  // stop: OFF selalu boleh (posisi istirahat), juga saat perangkat dinonaktifkan.
+  spec({
+    command: "OFF",
+    label: "Hadap timur",
+    title: () => "Arahkan kamera ke timur?",
+    note: "Kamera berputar ke timur (posisi istirahat) lalu berhenti sendiri di ujung putaran.",
+    submitLabel: "Hadap timur",
+    stop: true,
+    danger: false,
+  }),
+];
+
+export function isCameraPan(a: { type?: string | null; code?: string | null }): boolean {
+  return a.type === CAMERA_PAN_TYPE || a.code === cameraPanCode;
+}
+
+/** Arah kamera dari status relay pan; null bila belum dilaporkan. */
+export function panStateLabel(state: string | null | undefined): string | null {
+  if (state == null) return null;
+  const s = state.toUpperCase();
+  return s === "ON" ? "Menghadap barat" : s === "OFF" ? "Menghadap timur" : state;
+}
 
 const specsByType: Record<string, CommandSpec[]> = {
   TROLLEY_PATROL: [
@@ -70,7 +108,7 @@ export function isRetiredActuator(a: { type?: string | null }): boolean {
 }
 
 /** Bagian aktuator yang menentukan perintahnya. */
-type CommandSource = { type?: string | null; supportedCommands?: string[] | null };
+type CommandSource = { type?: string | null; code?: string | null; supportedCommands?: string[] | null };
 
 /** Tipe yang menjalankan urutan di edge, bukan menyalakan satu relay. */
 export function isSequenceActuator(a: CommandSource): boolean {
@@ -83,7 +121,7 @@ export function isSequenceActuator(a: CommandSource): boolean {
  * mendapat tombol mentah per perintah dari `supportedCommands`. */
 export function commandSpecsFor(a: CommandSource): CommandSpec[] {
   const supported = a.supportedCommands?.map((c) => c.toUpperCase()) ?? null;
-  const known = (a.type && specsByType[a.type]) || (isSequenceActuator(a) ? null : relaySpecs);
+  const known = isCameraPan(a) ? panSpecs : (a.type && specsByType[a.type]) || (isSequenceActuator(a) ? null : relaySpecs);
   if (known) return supported ? known.filter((s) => supported.includes(s.command)) : known;
   const generic = (supported ?? []).map((c) => {
     const stop = c === "STOP" || c === "OFF";
@@ -97,10 +135,17 @@ export function commandSpec(a: CommandSource, command: string): CommandSpec {
   return commandSpecsFor(a).find((s) => s.command === c) ?? relaySpecs.find((s) => s.command === c) ?? relaySpecs[1];
 }
 
+/** Label status yang dilaporkan: arah untuk pan kamera, berjalan/tidak untuk urutan, menyala/mati untuk relay. */
+export function stateLabelFor(a: CommandSource & { currentState?: string | null }): string {
+  if (isCameraPan(a)) return panStateLabel(a.currentState) ?? reportedStateLabel(a.currentState);
+  return reportedStateLabel(a.currentState, isSequenceActuator(a));
+}
+
 /** Ringkasan perintah untuk riwayat & pelacak: "Pindah ke stasiun 3". */
-export function commandSummary(commandType: string, parameters: Record<string, unknown> | null | undefined): string {
+export function commandSummary(commandType: string, parameters: Record<string, unknown> | null | undefined, actuatorCode?: string | null): string {
   const c = commandType.toUpperCase();
   const p = parameters ?? {};
+  if (actuatorCode === cameraPanCode && (c === "ON" || c === "OFF")) return c === "ON" ? "Hadap barat" : "Hadap timur";
   switch (c) {
     case "ON":
       return "Nyalakan";

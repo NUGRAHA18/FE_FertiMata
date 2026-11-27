@@ -1,12 +1,12 @@
 "use client";
 
-import { Play, Power, ShieldAlert, Square } from "lucide-react";
+import { Compass, Play, Power, ShieldAlert, Square } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/input";
 import { trolleyLayout } from "@/config/dashboard-layout";
-import { commandSpec, validateStation } from "@/lib/actuator-commands";
+import { commandSpec, isCameraPan, validateStation } from "@/lib/actuator-commands";
 import { buildCommand, describeCommandError, validateDuration, type CommandErrorView } from "@/lib/actuator-safety";
 import type { CommandRequest } from "@/lib/api/endpoints";
 import { useSendCommand } from "@/lib/api/queries";
@@ -94,7 +94,7 @@ export function CommandDialog({ actuator, command, open, onClose, onSent }: Comm
   }
 
   const title = tracked ? "Perintah terkirim" : spec.title(actuator.name);
-  const SubmitIcon = spec.stop ? Square : spec.command === "ON" ? Power : Play;
+  const SubmitIcon = isCameraPan(actuator) ? Compass : spec.stop ? Square : spec.command === "ON" ? Power : Play;
 
   return (
     <Dialog open={open} onClose={close} dismissible={!send.isPending} title={title}>
@@ -146,7 +146,7 @@ export function CommandDialog({ actuator, command, open, onClose, onSent }: Comm
             <Button variant="soft" size="lg" onClick={close} disabled={send.isPending}>
               Batal
             </Button>
-            <Button type="submit" size="lg" variant={spec.stop ? "danger" : "accent"} icon={SubmitIcon} loading={send.isPending}>
+            <Button type="submit" size="lg" variant={spec.danger ? "danger" : "accent"} icon={SubmitIcon} loading={send.isPending}>
               {spec.submitLabel}
             </Button>
           </div>
