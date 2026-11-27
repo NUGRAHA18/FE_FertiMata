@@ -44,7 +44,7 @@ export function CommandHistory({ actuatorId }: { actuatorId: number }) {
                 <tr key={c.id} className="align-top">
                   <td className="tabular px-3.5 py-2.5 whitespace-nowrap text-ink-2">{formatDateTime(c.requestedAt)}</td>
                   <td className="px-3.5 py-2.5">
-                    <span className="font-medium text-ink">{commandSummary(c.commandType, c.parameters)}</span>
+                    <span className="font-medium text-ink">{commandSummary(c.commandType, c.parameters, c.actuatorCode)}</span>
                     {d != null && <span className="text-muted"> · {formatDuration(d)}</span>}
                     <p className="font-mono text-[11px] text-muted">{c.commandUid}</p>
                   </td>
