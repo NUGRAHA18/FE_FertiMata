@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ApiRequestError } from "@/lib/api/client";
-import { commandSpecsFor, commandSummary, isRetiredActuator, isSequenceActuator, validateStation } from "./actuator-commands";
+import { commandSpec, commandSpecsFor, commandSummary, isRetiredActuator, isSequenceActuator, stateLabelFor, validateStation } from "./actuator-commands";
 import { describeCommandError, describeCommandFailure, reportedStateLabel, splitFailureMessage } from "./actuator-safety";
 
 const cmds = (a: Parameters<typeof commandSpecsFor>[0]) => commandSpecsFor(a).map((s) => s.command);
@@ -66,5 +66,34 @@ describe("alasan gagal dari perangkat (BE-7)", () => {
   it("penolakan kosakata backend dijelaskan per isian", () => {
     const err = new ApiRequestError({ status: 400, code: "INVALID_COMMAND", message: "x", details: { parameter: "targetEc", min: 0.5, max: 4 }, path: "/" });
     expect(describeCommandError(err).message).toBe("Target EC harus 0,5 sampai 4 mS/cm.");
+  });
+});
+
+describe("arah kamera (CAMERA_PAN) = posisi, bukan pompa", () => {
+  const pan = { type: "CAMERA_PAN", code: "CAMERA-PAN", supportedCommands: ["ON", "OFF"] };
+
+  it("Hadap barat (ON) / Hadap timur (OFF) tanpa isian durasi", () => {
+    const specs = commandSpecsFor(pan);
+    expect(specs.map((s) => [s.command, s.label, s.params])).toEqual([
+      ["ON", "Hadap barat", null],
+      ["OFF", "Hadap timur", null],
+    ]);
+    expect(commandSpec(pan, "OFF").danger).toBe(false);
+    expect(isSequenceActuator(pan)).toBe(false);
+  });
+
+  it("status ditulis sebagai arah, riwayat juga", () => {
+    expect(stateLabelFor({ ...pan, currentState: "ON" })).toBe("Menghadap barat");
+    expect(stateLabelFor({ ...pan, currentState: "OFF" })).toBe("Menghadap timur");
+    expect(stateLabelFor({ ...pan, currentState: null })).toBe("Belum dilaporkan");
+    expect(commandSummary("ON", { durationSeconds: 10 }, "CAMERA-PAN")).toBe("Hadap barat");
+    expect(commandSummary("OFF", null, "CAMERA-PAN")).toBe("Hadap timur");
+  });
+
+  it("relay lain tetap Nyalakan dengan durasi", () => {
+    const pump = { type: "DISTRIBUTION_PUMP", code: "DIST-PUMP", supportedCommands: ["ON", "OFF"] };
+    expect(commandSpec(pump, "ON").params).toBe("duration");
+    expect(commandSpec(pump, "OFF").danger).toBe(true);
+    expect(stateLabelFor({ ...pump, currentState: "ON" })).toBe("Menyala");
   });
 });

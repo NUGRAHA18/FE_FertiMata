@@ -9,8 +9,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Switch } from "@/components/ui/input";
 import { Badge, StatusDot } from "@/components/ui/status";
 import { RelativeTime } from "@/components/ui/time";
-import { commandSpecsFor, isSequenceActuator, type CommandSpec } from "@/lib/actuator-commands";
-import { reportedStateLabel } from "@/lib/actuator-safety";
+import { commandSpecsFor, isCameraPan, stateLabelFor, type CommandSpec } from "@/lib/actuator-commands";
 import { errorMessage } from "@/lib/api/client";
 import { usePatchActuator } from "@/lib/api/queries";
 import type { Actuator } from "@/lib/api/types";
@@ -25,7 +24,7 @@ export function ReportedState({
   actuator: a,
   large,
 }: {
-  actuator: Pick<Actuator, "currentState" | "stateUpdatedAt"> & Partial<Pick<Actuator, "type" | "supportedCommands">>;
+  actuator: Pick<Actuator, "currentState" | "stateUpdatedAt"> & Partial<Pick<Actuator, "type" | "code" | "supportedCommands">>;
   large?: boolean;
 }) {
   const on = a.currentState?.toUpperCase() === "ON";
@@ -33,8 +32,8 @@ export function ReportedState({
   return (
     <div>
       <p className={cn("flex items-center gap-2 font-semibold text-ink", large ? "text-2xl" : "text-base")}>
-        <StatusDot tone={tone} pulse={on} className={large ? "size-3" : "size-2.5"} />
-        {reportedStateLabel(a.currentState, isSequenceActuator(a))}
+        <StatusDot tone={tone} pulse={on && !isCameraPan(a)} className={large ? "size-3" : "size-2.5"} />
+        {stateLabelFor(a)}
       </p>
       <p className="mt-0.5 text-xs text-muted">
         {a.stateUpdatedAt ? <RelativeTime iso={a.stateUpdatedAt} prefix="dilaporkan perangkat " /> : "perangkat belum melaporkan status"}
@@ -216,7 +215,7 @@ export function ActuatorCard({ actuator: a }: { actuator: Actuator }) {
         <p className={cn("flex min-w-0 items-center gap-1.5", on ? "font-medium text-accent-ink" : "text-muted")}>
           <StatusDot tone={on ? "ok" : "neutral"} pulse={on} className="size-1.5" />
           <span className="truncate">
-            {reportedStateLabel(a.currentState, isSequenceActuator(a))}
+            {stateLabelFor(a)}
             {a.stateUpdatedAt && (
               <span className="font-normal text-muted">
                 {" · "}
