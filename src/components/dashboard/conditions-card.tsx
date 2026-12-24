@@ -24,7 +24,7 @@ export function useTrolleyStation(): number | null {
   return r?.value ?? null;
 }
 
-/** Kolom kanan atas: jam (pill), lokasi, tanggal. */
+/** Jam, lokasi, dan tanggal. */
 function TimePlace() {
   const now = useNow();
   return (
@@ -41,8 +41,7 @@ function TimePlace() {
   );
 }
 
-/* Warna hanya pembeda kelompok, bukan status. Angka mengecil mengikuti lebar kartu agar tiga kolom
- * muat di HP 360 px. */
+/* Warna hanya pembeda kelompok, bukan status. Angka mengikuti lebar kartu agar tiga kolom muat di HP 360 px. */
 const tints = {
   blue: "bg-tint-blue ring-tint-blue-line",
   yellow: "bg-tint-yellow ring-tint-yellow-line",
@@ -62,7 +61,7 @@ function TileTop({ icon: Icon, label }: { icon: Picto; label: string }) {
 function ReadingTile({ icon, label, metricKey, tint, stale }: { icon: Picto; label: string; metricKey: string; tint: keyof typeof tints; stale: boolean }) {
   const r = useReadingByMetric(metricKey);
   const v = formatReading(r);
-  // Tanpa angka: tulis apa adanya, bukan tanda "—" yang mudah terlewat.
+  // Tulis "Belum terbaca", bukan tanda "—" yang mudah terlewat.
   const unread = describeReading(metricKey, r).kind === "unread";
   return (
     <div className={cn(tileCls, tints[tint])}>
@@ -79,8 +78,8 @@ function ReadingTile({ icon, label, metricKey, tint, stale }: { icon: Picto; lab
   );
 }
 
-/** Tanpa badge "Normal": backend tak mengirim rentang acuan suhu/kelembapan/cahaya udara. Kartu posisi
- *  kamera membuka/menutup denah greenhouse. */
+/** Tanpa badge "Normal" karena backend tidak mengirim rentang acuan udara. Kartu posisi kamera
+ * membuka/menutup denah. */
 export function ConditionsCard() {
   const air = useReadingByMetric(conditionKeys.airTemperature);
   const station = useTrolleyStation();

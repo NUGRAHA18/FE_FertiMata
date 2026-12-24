@@ -33,11 +33,9 @@ function useReducedMotion() {
 
 type Pending = "goto" | "home" | "patrol" | "stop";
 
-/** Kereta kamera: gambar rel 2.5D (SVG, ringan di ponsel), status, dan perintah tingkat tinggi
- * TROLLEY-GOTO / TROLLEY-PATROL. Relay mentah R2/R3 ada di bagian Servis halaman Kontrol.
- * Perintah dikirim langsung dari tombol, tanpa dialog konfirmasi: dialog menutupi gambar kereta di
- * ponsel. Memilih stasiun lalu menekan "Pindah ke stasiun N" sudah dua langkah. Keputusan keselamatan
- * tetap di backend dan edge; penolakannya ditampilkan di bawah tombol. */
+/** Kereta kamera: gambar rel, status, dan perintah TROLLEY-GOTO / TROLLEY-PATROL.
+ * Perintah dikirim tanpa dialog konfirmasi karena dialog menutupi gambar di ponsel, dan memilih stasiun
+ * lalu menekan "Pindah" sudah dua langkah. Keputusan keselamatan tetap di backend dan edge. */
 export function TrolleyControl() {
   const canWrite = useCanWrite();
   const reduceMotion = useReducedMotion();
@@ -61,8 +59,8 @@ export function TrolleyControl() {
   const sendGoto = useSendCommand(gotoAct?.id ?? -1);
   const sendPatrol = useSendCommand(patrolAct?.id ?? -1);
 
-  // Kereta yang dihentikan di antara stasiun tidak melaporkan posisi baru; amati sendiri transisinya
-  // (pola "sesuaikan state saat render" React, tanpa effect).
+  // Kereta yang berhenti di antara stasiun tidak melaporkan posisi, jadi transisinya diamati sendiri (pola
+  // "sesuaikan state saat render" React).
   const rawMoving = deriveStatus(
     inputsFrom({ station: null, homeLimit: null, endLimit: null, run: run?.currentState, patrol: patrolAct?.currentState, goto: gotoAct?.currentState }),
   ).moving;
@@ -85,7 +83,7 @@ export function TrolleyControl() {
     }),
   );
 
-  // Perkiraan posisi di gambar hanya selama motor jalan (patroli juga berhenti untuk memotret).
+  // Posisi hanya diperkirakan selama motor jalan.
   const movingFor = watch.runSince !== null && now ? (now - watch.runSince) / 1000 : 0;
   const x = estimatedX(status, movingFor);
 
@@ -93,7 +91,7 @@ export function TrolleyControl() {
 
   const send = async (kind: Pending, target: "goto" | "patrol", req: CommandRequest) => {
     const actuator = target === "goto" ? gotoAct : patrolAct;
-    // Hentikan selalu boleh dikirim, juga saat perintah lain belum dijawab backend.
+    // Hentikan selalu boleh dikirim, juga saat perintah lain belum dijawab.
     if (!actuator || (pending && kind !== "stop")) return;
     setPending(kind);
     setFailure(null);
@@ -203,7 +201,7 @@ export function TrolleyControl() {
           >
             Patroli sekarang
           </Button>
-          {/* Hentikan tidak pernah dinonaktifkan oleh perintah lain yang sedang dikirim. */}
+          {/* Hentikan tidak dinonaktifkan oleh perintah lain yang sedang dikirim. */}
           <Button size="lg" variant="danger" icon={Square} onClick={() => send("stop", stopKind, { command: "STOP" })} loading={pending === "stop"} disabled={!stopAct}>
             Hentikan
           </Button>

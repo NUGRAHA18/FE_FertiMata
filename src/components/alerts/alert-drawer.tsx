@@ -39,7 +39,7 @@ function DrawerBody() {
   );
 }
 
-/** Panel peringatan yang belum ditangani — dibuka dari pill "N Peringatan" / lonceng. */
+/** Panel peringatan yang belum ditangani. */
 export function AlertDrawer() {
   const { alertDrawerOpen, closeAlertDrawer, alertCount } = useShell();
   return (

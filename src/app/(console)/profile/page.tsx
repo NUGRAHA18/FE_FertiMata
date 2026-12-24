@@ -38,7 +38,7 @@ function ChangePasswordForm({ highlighted }: { highlighted: boolean }) {
       { currentPassword: current, newPassword: next },
       {
         onSuccess: (res) => {
-          // Backend mencabut semua sesi lain dan memberi pasangan token baru untuk perangkat ini.
+          // Backend mencabut sesi lain dan memberi token baru untuk perangkat ini.
           saveSession({ token: res.accessToken, expiresAt: res.expiresAt, refreshToken: res.refreshToken, refreshExpiresAt: res.refreshExpiresAt, user: res.user });
           setCurrent("");
           setNext("");
@@ -83,7 +83,7 @@ function ProfileContent() {
   const highlight = useSearchParams().get("ganti-sandi") === "1";
 
   async function logout() {
-    // Selagi token masih ada: cabut langganan notifikasi HP ini dari akun ini.
+    // Cabut langganan notifikasi selagi token masih ada.
     await disablePushOnLogout();
     const s = getSession();
     if (s?.refreshToken) {

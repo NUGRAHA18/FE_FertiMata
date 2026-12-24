@@ -22,7 +22,7 @@ const scenarios: { label: string; path: string; body: unknown }[] = [
   },
 ];
 
-/** Hanya saat system.mode === DEVELOPMENT: memanggil /api/dev/* untuk menguji alur realtime. */
+/** Hanya di mode DEVELOPMENT: memanggil /api/dev/* untuk menguji alur realtime. */
 export function DevTools() {
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);

@@ -1,7 +1,7 @@
 import { dashboardOverviewSchema, type DashboardOverview } from "@/lib/api/types";
 
-/* Salinan overview di localStorage untuk dibaca saat jaringan putus; perintah tetap lewat jaringan.
- * Per pengguna dan dihapus saat keluar, karena HP bisa dipakai bergantian. */
+/* Salinan overview di localStorage untuk dibaca saat offline. Per pengguna dan dihapus saat keluar, karena
+ * HP bisa dipakai bergantian. */
 
 const KEY = "fertimata.last-overview";
 const VERSION = 1;
@@ -12,11 +12,11 @@ export function saveSnapshot(username: string, overview: DashboardOverview, save
   try {
     localStorage.setItem(KEY, JSON.stringify({ v: VERSION, user: username, savedAt, overview }));
   } catch {
-    // Penyimpanan penuh/tidak tersedia: mode offline tidak tersedia, aplikasi tetap jalan.
+    // Penyimpanan penuh/tidak tersedia: aplikasi tetap jalan tanpa mode offline.
   }
 }
 
-/** Snapshot milik `username`, atau null bila tidak ada, milik orang lain, rusak, atau formatnya lama. */
+/** Snapshot milik `username`; null bila tidak ada, milik orang lain, rusak, atau formatnya lama. */
 export function loadSnapshot(username: string): OverviewSnapshot | null {
   try {
     const raw = localStorage.getItem(KEY);

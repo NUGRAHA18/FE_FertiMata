@@ -7,8 +7,8 @@ import { IconButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { getInstallSnapshot, promptInstall, subscribeInstall, type InstallState } from "@/lib/pwa-install";
 
-// Beranda: tombol "Simpan ke layar utama" yang tetap ada selama aplikasi belum dipasang. Tersembunyi bila
-// sudah berjalan sebagai aplikasi. Peristiwa pasang ditangkap sejak halaman dibuka (lib/pwa-install).
+// Tombol "Simpan ke layar utama" di Beranda; disembunyikan bila aplikasi sudah dipasang. Peristiwa pasang
+// ditangkap lib/pwa-install.
 
 const howTo: Record<Exclude<InstallState, "installed" | "prompt">, ReactNode> = {
   ios: (
@@ -37,7 +37,7 @@ function wasDismissed() {
 }
 
 export function InstallCard({ className }: { className?: string }) {
-  // Saat render server = null (kerangka); keadaan hanya bisa dibaca di browser.
+  // Hanya bisa dibaca di browser; null saat render server.
   const state = useSyncExternalStore(subscribeInstall, getInstallSnapshot, () => null);
   const [busy, setBusy] = useState(false);
   const [showHow, setShowHow] = useState(false);

@@ -25,8 +25,7 @@ const noFilter = { kind: "none" } as const;
 const overlayBtn =
   "grid size-9 place-items-center rounded-[10px] bg-black/35 text-white backdrop-blur-md transition hover:bg-black/50 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-white";
 
-// Status aktuator virtual TROLLEY-PATROL + tombol Patroli/Hentikan; tidak tampil bila katalog tanpa
-// aktuator patroli.
+// Status patroli + tombol Patroli/Hentikan; disembunyikan bila katalog tanpa aktuator patroli.
 function PatrolBar() {
   const patrol = useActuators((list) => list.find((a) => a.code === patrolActuatorCode) ?? null).data;
   const canWrite = useCanWrite();
@@ -64,7 +63,7 @@ function PatrolBar() {
   );
 }
 
-/** Kartu Kamera AI: gambar deteksi terbaru, pager antardeteksi (1/N), bar skor N/P/K, tombol patroli. */
+/** Kartu Kamera AI: foto deteksi terbaru, skor N/P/K, dan tombol patroli. */
 export function CameraCard() {
   const q = useDetections(noFilter, 0, PAGER_SIZE);
   const { openAlertDrawer } = useShell();

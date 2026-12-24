@@ -31,8 +31,8 @@ import { csvFilename } from "@/lib/csv";
 import { formatDate, formatDateTime, formatNumber, parseDecimal } from "@/lib/format";
 import { serverCsv } from "@/lib/reports";
 
-/* Kalibrasi sensor (Protokol-Data §7): sampel lab dipasangkan dengan angka sensor saat itu, backend
- * menghitung model koreksi. Pemantau hanya membaca. */
+/* Kalibrasi sensor (Protokol-Data §7): sampel lab dipasangkan dengan angka sensor, backend menghitung
+ * model koreksi. Pemantau hanya membaca. */
 
 const fmt = (n: number | null | undefined, unit = "") => (n == null ? "—" : `${formatNumber(n)}${unit ? ` ${unit}` : ""}`);
 
@@ -66,7 +66,7 @@ function FitStats({ c, unit }: { c: SensorCalibration; unit: string }) {
   );
 }
 
-/** Ringkasan kalibrasi yang berlaku sekarang, dengan bahasa sehari-hari. */
+/** Kalibrasi yang sedang berlaku. */
 function CurrentCalibration({ sensor, unit }: { sensor: Sensor; unit: string }) {
   const q = useSensorCalibrations(sensor.id);
   if (q.isPending) return <Skeleton className="h-20 w-full rounded-inner" />;
@@ -252,7 +252,7 @@ function Samples({ sensor, unit }: { sensor: Sensor; unit: string }) {
   );
 }
 
-/** Hitung model dari sampel lab: pratinjau dulu, simpan bila hasilnya masuk akal. */
+/** Hitung model dari sampel lab: pratinjau dulu, baru simpan. */
 function Fit({ sensor, unit }: { sensor: Sensor; unit: string }) {
   const fit = useFitCalibration(sensor.id);
   const manual = useCreateSensorCalibration(sensor.id);
@@ -401,7 +401,7 @@ function DriftForm({ sensor, unit, onDone }: { sensor: Sensor; unit: string; onD
   );
 }
 
-/** Cek berkala di larutan standar (Protokol §7 langkah 6): seberapa jauh sensor bergeser. */
+/** Cek berkala di larutan standar (Protokol §7 langkah 6) untuk melihat pergeseran sensor. */
 function DriftChecks({ sensor, unit }: { sensor: Sensor; unit: string }) {
   const canWrite = useCanWrite();
   const [page, setPage] = useState(0);

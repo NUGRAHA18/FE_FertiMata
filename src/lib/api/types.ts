@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-// Kontrak API FertiMata, divalidasi di batas jaringan. Instant = ISO-8601 UTC; BigDecimal = number.
-// Enum String backend (mode, kind) dibiarkan string agar nilai baru tidak menolak respons.
+// Kontrak API, divalidasi di batas jaringan. Instant = ISO-8601 UTC; BigDecimal = number. Enum backend
+// dibiarkan string agar nilai baru tidak ditolak.
 
 const instant = z.string();
 const json = z.record(z.string(), z.unknown());
@@ -89,7 +89,7 @@ export const sensorReadingSchema = z.object({
   deviceId: z.number(),
   deviceCode: z.string(),
   value: z.number().nullable(),
-  // Nilai terkoreksi kalibrasi saat recordedAt; null = belum dikalibrasi/kovariat kosong. Opsional (backend lama).
+  // Nilai terkoreksi kalibrasi; null = belum dikalibrasi atau kovariat kosong. Opsional (backend lama).
   calibratedValue: z.number().nullable().optional(),
   textValue: z.string().nullable(),
   unit: z.string().nullable(),
@@ -110,7 +110,7 @@ export function pageSchema<T extends z.ZodType>(item: T) {
 }
 export type Page<T> = { content: T[]; page: number; size: number; totalElements: number; totalPages: number; last: boolean };
 
-/** GET /sensors/{id}/history/aggregate. Nilai mentah (tanpa kalibrasi); ember kosong tidak dikirim. */
+/** GET /sensors/{id}/history/aggregate. Nilai mentah; interval tanpa data tidak dikirim. */
 export const sensorHistorySeriesSchema = z.object({
   sensorId: z.number(),
   sensorCode: z.string(),
@@ -152,7 +152,7 @@ export const calibrationSampleSchema = z.object({
 export type CalibrationSample = z.infer<typeof calibrationSampleSchema>;
 
 export const sensorCalibrationSchema = z.object({
-  /** Null untuk pratinjau hitungan yang belum disimpan. */
+  /** Null untuk pratinjau yang belum disimpan. */
   id: z.number().nullable(),
   sensorId: z.number(),
   sensorCode: z.string(),
@@ -218,7 +218,7 @@ export const dispensedVolumeSchema = z.object({
   to: instant,
   runCount: z.number(),
   totalSeconds: z.number().nullable(),
-  /** Null bila tidak ada jalannya pompa yang sudah dikalibrasi. */
+  /** Null bila belum ada data dari pompa yang terkalibrasi. */
   volumeMl: z.number().nullable(),
   uncalibratedRunCount: z.number(),
   unknownDurationRunCount: z.number(),
@@ -241,7 +241,7 @@ export const actuatorSchema = z.object({
   maxRunSeconds: z.number().nullable(),
   // Perintah yang diterima tipe ini (BE-1); null = bebas. Opsional (backend lama).
   supportedCommands: z.array(z.string()).nullable().optional(),
-  // Debit bisa dikalibrasi (`app.calibration.pump.types`, BE ≥ 31 Okt 2026). Tanpa field: cek tipe DOSING_PUMP.
+  // BE ≥ 31 Okt 2026. Tanpa field: cek tipe DOSING_PUMP.
   pumpCalibratable: z.boolean().optional(),
   description: z.string().nullable(),
   metadata: json.nullable(),
@@ -279,7 +279,7 @@ export const actuatorCommandSchema = z.object({
   sentAt: instant.nullable(),
   executedAt: instant.nullable(),
   errorMessage: z.string().nullable(),
-  // Kode alasan dari ACK gagal perangkat (BE-7), mis. INTERLOCK_POWER. Opsional untuk backend lama.
+  // Kode alasan gagal dari perangkat (BE-7), mis. INTERLOCK_POWER. Opsional (backend lama).
   failureCode: z.string().nullable().optional(),
 });
 export type ActuatorCommand = z.infer<typeof actuatorCommandSchema>;
@@ -305,7 +305,7 @@ export const alertSchema = z.object({
   acknowledgedBy: z.string().nullable(),
   acknowledgedAt: instant.nullable(),
   createdAt: instant,
-  // Metadata mentah peringatan (mis. {commandUid, failureCode}). Opsional untuk backend lama.
+  // Metadata mentah, mis. {commandUid, failureCode}. Opsional (backend lama).
   metadata: json.nullable().optional(),
 });
 export type Alert = z.infer<typeof alertSchema>;
@@ -320,10 +320,10 @@ export const aiDetectionSchema = z.object({
   detectionType: z.string(),
   label: z.string().nullable(),
   confidence: z.number().nullable(),
-  // Map<String, Object> di backend; nilai non-angka diabaikan saat ditampilkan.
+  // Nilai non-angka diabaikan saat ditampilkan.
   scores: json.nullable(),
   stationCode: z.string().nullable(),
-  // Arah kamera di stasiun: TIMUR / BARAT (Rev A). Opsional supaya backend lama tetap terbaca.
+  // Arah kamera: TIMUR / BARAT. Opsional (backend lama).
   panDirection: z.string().nullable().optional(),
   captureId: z.string().nullable(),
   imageUrl: z.string().nullable(),
@@ -334,7 +334,7 @@ export const aiDetectionSchema = z.object({
 export type AiDetection = z.infer<typeof aiDetectionSchema>;
 
 // ── Umur tanaman & tanaman ────────────────────────────────────────────────────
-/** Backend < 31 Okt 2026 hanya mengirim `transplantDate` (alias deprecated); disalin ke `sowingDate`. */
+/** Backend < 31 Okt 2026 hanya mengirim `transplantDate`; disalin ke `sowingDate`. */
 function withSowingDate(v: unknown) {
   if (v && typeof v === "object" && !("sowingDate" in v) && "transplantDate" in v) {
     return { ...v, sowingDate: (v as { transplantDate: unknown }).transplantDate };
@@ -397,34 +397,33 @@ export const irrigationScheduleSchema = z.object({
   id: z.number(),
   /** "06:00", waktu kebun (WIB). */
   time: z.string(),
-  /** Lama pompa siram menyala setiap jam ini (ditentukan backend dari isian petani, bukan AI; 4 Nov 2026). */
+  /** Lama pompa siram menyala, dari isian petani. */
   durationSeconds: z.number(),
   enabled: z.boolean(),
   notes: z.string().nullable(),
   /** Null bila jadwal dimatikan. */
   nextRunAt: instant.nullable(),
   lastRunAt: instant.nullable(),
-  /** STARTED · WAITING (menunggu pemupukan selesai) · SKIPPED (ditolak aturan keselamatan) · FAILED · MISSED (sistem mati).
-   *  String agar nilai baru tidak ditolak. */
+  /** STARTED · WAITING (menunggu pemupukan) · SKIPPED (aturan keselamatan) · FAILED · MISSED (sistem mati).
+   * String agar nilai baru tidak ditolak. */
   lastResult: z.string().nullable(),
-  /** Teks teknis bahasa Inggris — hanya untuk "Detail sistem". */
+  /** Teks teknis bahasa Inggris, hanya untuk "Detail sistem". */
   lastMessage: z.string().nullable(),
-  /** Kode alasan: interlock, PUMP_UNAVAILABLE, BACKEND_DOWN, FERTILIZING, error API. Kode AI_* hanya dari data
-   *  lama (sebelum 4 Nov 2026, saat lama siram masih dari AI). */
+  /** Kode alasan: interlock, PUMP_UNAVAILABLE, BACKEND_DOWN, FERTILIZING, error API. Kode AI_* hanya dari
+   * data sebelum 4 Nov 2026. */
   lastReasonCode: z.string().nullable().optional(),
-  /** Detik yang benar-benar dikirim ke pompa pada jalan terakhir (backend >= 31 Okt 2026). */
+  /** Detik yang dikirim ke pompa pada jalan terakhir (BE ≥ 31 Okt 2026). */
   lastDurationSeconds: z.number().nullable().optional(),
   lastCommandUid: z.string().nullable(),
-  /** Status `lastCommandUid` di perangkat (PENDING · SENT · EXECUTED · FAILED · CANCELLED); null tanpa perintah.
-   *  STARTED + FAILED = perintah terkirim tapi perangkat tidak menyiram. Opsional untuk backend < 9 Nov 2026. */
+  /** Status `lastCommandUid`: PENDING · SENT · EXECUTED · FAILED · CANCELLED; null tanpa perintah. STARTED
+   * + FAILED = terkirim tapi tidak menyiram. Opsional (BE < 9 Nov 2026). */
   lastCommandStatus: z.string().nullable().optional(),
   /** Kode gagal dari perangkat (NO_RESPONSE, INTERLOCK_*, …). */
   lastCommandFailureCode: z.string().nullable().optional(),
 });
 export type IrrigationSchedule = z.infer<typeof irrigationScheduleSchema>;
 
-/** GET/PUT /irrigation/mode: siapa yang menentukan LAMA siram. Jam siram selalu dari jadwal. Semua field toleran
- *  supaya backend yang berbeda versi tidak merusak parsing. */
+/** GET/PUT /irrigation/mode: siapa yang menentukan LAMA siram. Semua field toleran terhadap beda versi backend. */
 export const irrigationModeSchema = z.object({
   /** MANUAL (isian petani) · AI. String agar nilai baru tidak ditolak. */
   mode: z.string(),
@@ -438,7 +437,7 @@ export const irrigationModeSchema = z.object({
 });
 export type IrrigationMode = z.infer<typeof irrigationModeSchema>;
 
-/** GET /irrigation/runs (BE ≥ 9 Nov 2026): satu baris per jam siram per hari, termasuk yang dibatalkan, gagal, dan terlewat. */
+/** GET /irrigation/runs (BE ≥ 9 Nov 2026): satu baris per jam siram per hari, termasuk yang tidak jalan. */
 export const irrigationRunSchema = z.object({
   id: z.number(),
   /** Tanggal kebun (WIB), "2026-11-09". */
@@ -447,8 +446,8 @@ export const irrigationRunSchema = z.object({
   irrigationScheduleId: z.number().nullable(),
   /** "06:00": jam jadwal saat itu (WIB). */
   time: z.string(),
-  /** STARTED (perintah terkirim ke pompa) · SKIPPED · FAILED · MISSED · WAITING (menunggu pemupukan; baris yang sama
-   *  diperbarui ke hasil akhirnya). String agar nilai baru tidak ditolak. */
+  /** STARTED (terkirim ke pompa) · SKIPPED · FAILED · MISSED · WAITING (menunggu pemupukan, lalu
+   * diperbarui). String agar nilai baru tidak ditolak. */
   result: z.string(),
   /** Diterjemahkan untuk petani; `message` hanya untuk Detail sistem. */
   reasonCode: z.string().nullable(),
@@ -456,22 +455,22 @@ export const irrigationRunSchema = z.object({
   /** Detik yang dikirim ke pompa. */
   durationSeconds: z.number().nullable(),
   commandUid: z.string().nullable(),
-  /** Status perintah di perangkat: PENDING · SENT · EXECUTED · FAILED · CANCELLED; null tanpa perintah.
-   *  STARTED + EXECUTED = benar-benar disiram; STARTED + FAILED = perintah terkirim tapi perangkat gagal. */
+  /** PENDING · SENT · EXECUTED · FAILED · CANCELLED; null tanpa perintah. STARTED + EXECUTED = benar-benar
+   * disiram; STARTED + FAILED = terkirim tapi perangkat gagal. */
   commandStatus: z.string().nullable(),
   commandFailureCode: z.string().nullable(),
   commandError: z.string().nullable(),
   recordedAt: instant,
-  /** Asal lama siram: MANUAL (isian petani) · AI · FALLBACK (AI tak menjawab, dipakai isian petani). Opsional untuk backend lama. */
+  /** MANUAL (isian petani) · AI · FALLBACK (AI tak menjawab, isian petani dipakai). Opsional (backend lama). */
   durationSource: z.string().nullable().optional(),
-  /** Lama yang dijawab AI (detik); bisa berbeda dari `durationSeconds` bila dipotong batas pompa. */
+  /** Lama jawaban AI (detik); bisa berbeda dari `durationSeconds` bila dipotong batas pompa. */
   aiDurationSeconds: z.number().nullable().optional(),
 });
 export type IrrigationRun = z.infer<typeof irrigationRunSchema>;
 
 // ── Pemupukan otomatis (BE ≥ 2 Nov 2026) ─────────────────────────────────────
-// Pada hari jatuh tempo, sebelum sesi siram PERTAMA: pengaduk → pompa N → P → K → aduk → siram.
-// Jarak hari dari layanan AI. Takaran N/P/K: bawaan dari AI, atau ml isian petani (BE ≥ 4 Nov 2026).
+// Pada hari jatuh tempo, sebelum siram PERTAMA: pengaduk → pompa N → P → K → aduk → siram. Jarak hari dari
+// AI; takaran dari AI atau ml isian petani (BE ≥ 4 Nov 2026).
 
 const decimal = z.number().nullable();
 
@@ -491,12 +490,12 @@ export const fertilizationRunSchema = z.object({
   aiNitrogenSeconds: decimal,
   aiPhosphorusSeconds: decimal,
   aiPotassiumSeconds: decimal,
-  /** AI · MANUAL (ml isian petani); null bila takaran belum ditentukan. Opsional untuk backend lama. */
+  /** AI · MANUAL (ml isian petani); null bila belum ditentukan. Opsional (backend lama). */
   doseSource: z.string().nullable().optional(),
   manualNitrogenMl: decimal.optional(),
   manualPhosphorusMl: decimal.optional(),
   manualPotassiumMl: decimal.optional(),
-  /** Detik yang dikirim ke pompa (detik AI, atau ml ÷ debit kalibrasi; dipotong ke batas pompa). */
+  /** Detik yang dikirim ke pompa, sudah dipotong ke batas pompa. */
   nitrogenSeconds: z.number().nullable(),
   phosphorusSeconds: z.number().nullable(),
   potassiumSeconds: z.number().nullable(),
@@ -511,12 +510,12 @@ export const fertilizationRunSchema = z.object({
 });
 export type FertilizationRun = z.infer<typeof fertilizationRunSchema>;
 
-/** GET/PUT/DELETE /fertilization/schedule. GET tidak pernah gagal karena AI (aiReachable=false + aiError). */
+/** GET/PUT/DELETE /fertilization/schedule. GET tetap berhasil saat AI mati (aiReachable=false + aiError). */
 export const fertilizationScheduleSchema = z.object({
-  /** false = siram tidak pernah didahului pemupukan (dimatikan di server). */
+  /** false = pemupukan dimatikan di server. */
   enabled: z.boolean(),
   aiConfigured: z.boolean(),
-  /** false → intervalDays tidak diketahui; aiError berisi alasan teknis. */
+  /** false → intervalDays tidak diketahui; alasan teknis di aiError. */
   aiReachable: z.boolean(),
   aiError: z.string().nullable(),
   aiScheduleId: z.number().nullable(),
@@ -524,7 +523,7 @@ export const fertilizationScheduleSchema = z.object({
   intervalDays: z.number().nullable(),
   lastFertilizedDate: z.string().nullable(),
   lastFertilizedAt: instant.nullable(),
-  /** Dipupuk sebelum sesi siram pertama pada/setelah tanggal ini; null bila tidak ada jadwal. */
+  /** Dipupuk sebelum siram pertama pada/setelah tanggal ini; null bila tidak ada jadwal. */
   nextDueDate: z.string().nullable(),
   activeRun: fertilizationRunSchema.nullable(),
 });
@@ -546,9 +545,9 @@ export const fertilizationDoseSchema = z.object({
       nutrient: z.string(),
       actuatorCode: z.string(),
       available: z.boolean(),
-      /** null = belum ditakar (kalibrasi debit), takaran manual tidak bisa dipakai untuk pompa ini. */
+      /** null = belum dikalibrasi, jadi takaran manual tidak bisa dipakai. */
       flowMlPerSecond: decimal,
-      /** Paling banyak ml sekali jalan; null bila tidak diketahui. */
+      /** Maksimal ml sekali jalan; null bila tidak diketahui. */
       maxMl: decimal,
     }),
   ),
@@ -556,7 +555,7 @@ export const fertilizationDoseSchema = z.object({
 export type FertilizationDose = z.infer<typeof fertilizationDoseSchema>;
 
 // ── Layanan AI (diteruskan backend) ──────────────────────────────────────────
-/** GET /ai/status — tidak pernah gagal; lihat `reachable`. */
+/** GET /ai/status. Tidak pernah gagal; lihat `reachable`. */
 export const aiServiceStatusSchema = z.object({
   configured: z.boolean(),
   reachable: z.boolean(),
@@ -566,7 +565,7 @@ export const aiServiceStatusSchema = z.object({
 });
 export type AiServiceStatus = z.infer<typeof aiServiceStatusSchema>;
 
-/** Baris riwayat AI apa adanya (snake_case milik AI: run_at, watering_duration, nitrogen_duration, …). */
+/** Baris riwayat AI apa adanya (snake_case, mis. run_at, watering_duration). */
 export const aiHistoryRowSchema = json;
 export type AiHistoryRow = z.infer<typeof aiHistoryRowSchema>;
 
@@ -584,17 +583,16 @@ export const activityEntrySchema = z.object({
   at: instant,
   summary: z.string(),
   detail: z.string().nullable(),
-  // Field terstruktur (backend ≥ Okt 2026); opsional untuk backend lama.
+  // Field terstruktur (BE ≥ Okt 2026). Opsional (backend lama).
   status: z.string().nullable().optional(),
   commandType: z.string().nullable().optional(),
   actuatorCode: z.string().nullable().optional(),
   deviceCode: z.string().nullable().optional(),
   actor: z.string().nullable().optional(),
   refId: z.number().nullable().optional(),
-  // Perintah: failureCode; peringatan: metadata.failureCode, atau metadata.reasonCode bila kosong
-  // (mis. IRRIGATION_SKIPPED → BACKUP_POWER).
+  // Perintah: failureCode. Peringatan: metadata.failureCode, atau metadata.reasonCode bila kosong.
   failureCode: z.string().nullable().optional(),
-  /** Tipe peringatan untuk entri ALERT (mis. IRRIGATION_SKIPPED); null untuk perintah. */
+  /** Tipe peringatan untuk entri ALERT; null untuk perintah. */
   alertType: z.string().nullable().optional(),
 });
 export type ActivityEntry = z.infer<typeof activityEntrySchema>;
@@ -627,7 +625,7 @@ export const dashboardOverviewSchema = z.object({
   }),
   latestAiDetection: aiDetectionSchema.nullable().optional(),
   recentActivity: z.array(activityEntrySchema),
-  // Null bila tanggal semai belum diisi; opsional agar backend lama tetap lolos.
+  // Null bila tanggal semai belum diisi. Opsional (backend lama).
   cultivation: z
     .preprocess(
       withSowingDate,

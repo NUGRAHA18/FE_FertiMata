@@ -9,7 +9,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ back: vi.fn(), push: vi.
 
 beforeEach(() => {
   localStorage.clear();
-  // local-state juga punya cadangan di memori; set eksplisit supaya tiap test mulai bersih.
+  // Set eksplisit: local-state juga punya cadangan di memori.
   localStorage.setItem("fertimata.simple-mode", "off");
   vi.stubGlobal("fetch", vi.fn(() => json(200, overview())));
 });

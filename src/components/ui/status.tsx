@@ -12,7 +12,7 @@ const dotTone: Record<Tone, string> = {
   neutral: "bg-muted",
 };
 
-/** Titik status. Selalu dampingi dengan teks — warna saja tidak cukup. */
+/** Titik status. Selalu dampingi dengan teks; warna saja tidak cukup. */
 export function StatusDot({ tone, pulse, className }: { tone: Tone; pulse?: boolean; className?: string }) {
   return (
     <span
@@ -22,7 +22,7 @@ export function StatusDot({ tone, pulse, className }: { tone: Tone; pulse?: bool
   );
 }
 
-/** Latar lembut + teks gelap setema (kontras ≥ 4.5:1 di ketiga tema). Dipakai Chip, Badge, ikon status. */
+/** Latar lembut + teks gelap setema (kontras ≥ 4.5:1). */
 export const softTone: Record<Tone, string> = {
   ok: "bg-accent-soft text-accent-ink",
   warn: "bg-warn-soft text-warn-ink",
@@ -57,7 +57,7 @@ export function Chip({ tone = "neutral", icon, className, children, ...props }: 
   );
 }
 
-/** Badge tak bisa diklik, jadi tidak boleh mirip tombol. `dot={false}` untuk label non-status. */
+/** Badge tidak bisa diklik, jadi jangan dibuat mirip tombol. `dot={false}` untuk label non-status. */
 export function Badge({ tone = "neutral", dot = false, className, children }: { tone?: Tone; dot?: boolean; className?: string; children: ReactNode }) {
   return (
     <span className={cn("inline-flex max-w-full items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] leading-4 font-medium", chipTone[tone], className)}>
@@ -67,7 +67,7 @@ export function Badge({ tone = "neutral", dot = false, className, children }: { 
   );
 }
 
-/** Status satu baris: "● Terhubung · 34 detik lalu". Warna + teks + titik, tidak hanya warna. */
+/** Status satu baris: "● Terhubung · 34 detik lalu". */
 const statusText: Record<Tone, string> = {
   ok: "text-accent-ink",
   warn: "text-warn-ink",

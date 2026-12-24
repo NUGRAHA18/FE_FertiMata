@@ -17,10 +17,10 @@ import { useCanWrite } from "@/lib/auth/use-session";
 import { calibrationErrorMessage, pumpFlow } from "@/lib/calibration";
 import { formatDate, formatDateTime, formatDuration, formatNumber, parseDecimal } from "@/lib/format";
 
-/* Kalibrasi debit pompa (Protokol-Data §8): debit = total volume / total waktu beberapa ulangan;
- * backend memakainya untuk menghitung volume pupuk. */
+/* Kalibrasi debit pompa (Protokol-Data §8): total volume / total waktu beberapa ulangan. Dipakai backend
+ * untuk menghitung volume pupuk. */
 
-/** Flag `pumpCalibratable` dari backend; backend lama tanpa flag → cek tipe DOSING_PUMP. */
+/** Backend lama tanpa flag `pumpCalibratable`: cek tipe DOSING_PUMP. */
 export const isCalibratablePump = (a: Pick<Actuator, "type" | "pumpCalibratable">) => a.pumpCalibratable ?? a.type === "DOSING_PUMP";
 
 const MIN_TRIALS = 3;
@@ -77,7 +77,7 @@ function CalibrationForm({ actuatorId, onDone }: { actuatorId: number; onDone: (
   const [error, setError] = useState<string | null>(null);
   const setRow = (i: number, patch: Partial<TrialRow>) => setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
 
-  // Baris yang kosong sama sekali diabaikan; baris yang terisi harus lengkap dan > 0 (NaN/undefined > 0 bernilai false).
+  // Baris kosong diabaikan; baris terisi harus lengkap dan > 0 (perbandingan dengan NaN/undefined bernilai false).
   const used = rows.map((r) => ({ durationSeconds: parseDecimal(r.duration), volumeMl: parseDecimal(r.volume) })).filter((t) => t.durationSeconds !== undefined || t.volumeMl !== undefined);
   const complete = used.filter((t): t is { durationSeconds: number; volumeMl: number } => t.durationSeconds! > 0 && t.volumeMl! > 0);
   const flow = pumpFlow(complete);

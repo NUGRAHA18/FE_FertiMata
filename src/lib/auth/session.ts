@@ -1,8 +1,8 @@
 import type { User } from "@/lib/api/types";
 import { clearSnapshot } from "@/lib/offline/snapshot";
 
-/* Token akses 60 menit, refresh token 7 hari. Sesi hidup selama refresh token belum kedaluwarsa;
- * token akses diperbarui diam-diam oleh lib/auth/refresh.ts. */
+/* Token akses 60 menit, refresh token 7 hari. Sesi hidup selama refresh token berlaku; token akses
+ * diperbarui diam-diam oleh lib/auth/refresh.ts. */
 
 export type Session = { token: string; expiresAt: string; refreshToken: string; refreshExpiresAt: string; user: User };
 export type EndReason = "logout" | "expired" | "unauthorized";
@@ -27,7 +27,7 @@ function parse(raw: string | null): Session | null {
   try {
     const s = JSON.parse(raw) as Partial<Session>;
     if (typeof s?.token !== "string" || typeof s?.expiresAt !== "string" || !s.user) return null;
-    // Sesi lama (tanpa refresh token) hanya hidup sampai token aksesnya habis.
+    // Sesi lama tanpa refresh token berakhir bersama token aksesnya.
     const end = typeof s.refreshExpiresAt === "string" ? s.refreshExpiresAt : s.expiresAt;
     if (Date.parse(end) <= Date.now()) return null;
     return {
@@ -42,7 +42,7 @@ function parse(raw: string | null): Session | null {
   }
 }
 
-/** Snapshot stabil (referensi sama selama isi storage tidak berubah) untuk useSyncExternalStore. */
+/** Referensi tetap sama selama isi storage tidak berubah (syarat useSyncExternalStore). */
 export function getSession(): Session | null {
   if (typeof window === "undefined") return null;
   const raw = read();
@@ -74,7 +74,7 @@ export function saveSession(session: Session) {
   emit();
 }
 
-/** Mengganti sebagian field sesi (mis. token baru setelah refresh) tanpa menyentuh yang lain. */
+/** Ganti sebagian field sesi (mis. token baru). */
 export function updateSession(patch: Partial<Session>) {
   const current = getSession();
   if (!current) return;
@@ -89,14 +89,14 @@ export function endSession(reason: EndReason) {
   } catch {
     // abaikan
   }
-  // Keluar sengaja (HP bisa dipakai bergantian): angka tersimpan untuk mode offline ikut dihapus.
+  // HP bisa dipakai bergantian: hapus juga data offline saat keluar.
   if (reason === "logout") clearSnapshot();
   cachedRaw = undefined;
   cachedSession = null;
   emit();
 }
 
-/** Alasan sesi terakhir berakhir (untuk pesan di halaman login). */
+/** Alasan sesi terakhir berakhir, untuk pesan di halaman login. */
 export function consumeEndReason(): EndReason | null {
   const r = lastEndReason;
   lastEndReason = null;
@@ -115,7 +115,7 @@ export function subscribeSession(listener: () => void) {
   };
 }
 
-/** Hanya izinkan path internal untuk parameter ?next= (cegah open redirect). */
+/** Hanya izinkan path internal untuk ?next= (cegah open redirect). */
 export function safeNext(next: string | null | undefined): string {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\") || next.startsWith("/login")) return "/";
   return next;

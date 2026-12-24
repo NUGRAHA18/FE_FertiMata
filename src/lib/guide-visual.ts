@@ -9,10 +9,9 @@ import peringatan from "./guide-visual/peringatan.generated.json";
 import kontrol from "./guide-visual/kontrol.generated.json";
 import kamera from "./guide-visual/kamera.generated.json";
 
-/* Panduan bergambar: tangkapan layar tampilan HP dengan nomor di tiap bagian, lalu satu-dua kalimat penjelasan.
- * Gambar dan posisi nomor DIHASILKAN skrip (scripts/panduan, `npm run panduan:shots`) dari aplikasi yang
- * berjalan dengan data contoh; di sini hanya teksnya. `id` harus sama dengan scripts/panduan/pages.mjs.
- * Bahasa untuk petani: pendek, tanpa istilah teknis; angka dan tombol memakai tulisan persis seperti di layar. */
+/* Teks panduan bergambar. Gambar dan posisi nomor DIHASILKAN skrip (`npm run panduan:shots`); `id` harus
+ * sama dengan scripts/panduan/pages.mjs.
+ * Bahasa untuk petani: pendek, tanpa istilah teknis, dan memakai tulisan persis seperti di layar. */
 
 export type VisualSpot = { id: string; n: number; x: number; y: number; w: number; h: number };
 export type VisualPart = { image: string; width: number; height: number; spots: VisualSpot[] };

@@ -1,9 +1,8 @@
 import { PicEc, PicNitrogen, PicPh, PicPhosphorus, PicPotassium, PicSoilMoisture, PicSoilTemp, type Picto } from "@/components/icons/pictos";
 
-// Satu-satunya pemetaan metric key (data katalog, bisa berubah) → kartu; key tak ada tampil "—".
-// Satuan selalu dari field `unit` pembacaan, bukan di sini.
+// Satu-satunya pemetaan metric key → kartu. Satuan selalu dari field `unit` pembacaan.
 
-/** Rev A hanya punya satu sensor tanah 7-in-1; prefix `soil_a` dipertahankan agar riwayat lama nyambung. */
+/** Rev A hanya punya satu sensor tanah; prefix `soil_a` dipertahankan agar riwayat lama tersambung. */
 export const soilPrefix = "soil_a";
 
 export type MetricCardDef = { suffix: string; label: string; icon: Picto };
@@ -23,19 +22,19 @@ export function soilMetricKey(suffix: string) {
   return `${soilPrefix}.${suffix}`;
 }
 
-/** Kartu "Kondisi Greenhouse" (pengganti cuaca luar di referensi). */
+/** Kartu "Kondisi Greenhouse". */
 export const conditionKeys = {
   airTemperature: "air.temperature",
   airHumidity: "air.humidity",
   illuminance: "light.illuminance",
 };
 
-/** Kartu tangki pupuk (probe EC & pH di rakit drum, suhu larutan, float LOW). */
+/** Kartu tangki pupuk. */
 export const tankKeys = {
   ec: "tank.ec",
   ph: "tank.ph",
   waterTemperature: "tank.water_temperature",
-  /** 1 = air cukup; 0 = air rendah ATAU kabel putus → pompa air utama, pompa pupuk & aduk diblokir. */
+  /** 1 = air cukup; 0 = air rendah ATAU kabel putus → pompa siram, pompa pupuk & pengaduk diblokir. */
   floatLowOk: "tank.float_low_ok",
 };
 
@@ -48,27 +47,27 @@ export const trolleyLayout = {
   stationSpacingCm: 60,
 };
 
-/** Aktuator virtual patroli kamera; tombol "Patroli sekarang" di kartu kamera memakainya. */
+/** Aktuator virtual patroli kamera. */
 export const patrolActuatorCode = "TROLLEY-PATROL";
 
 /** Aktuator virtual pindah stasiun / kembali ke awal / hentikan (BE-1). */
 export const trolleyGotoCode = "TROLLEY-GOTO";
 
-/** Relay mentah R2 (jalan) dan R3 (arah, ON = utara). Hanya di bagian Servis halaman Kontrol: petani
- *  memakai kartu Kereta kamera, yang mengirim perintah tingkat tinggi dan diurutkan aman oleh edge. */
+/** Relay mentah R2 (jalan) dan R3 (arah, ON = utara). Hanya di bagian Servis; petani memakai kartu Kereta
+ * kamera yang urutannya diamankan edge. */
 export const trolleyServiceCodes = ["TROLLEY-RUN", "TROLLEY-DIR"] as const;
 
-/** Relay R1 arah kamera (ON = barat, OFF = timur). Tetap tampil di Kontrol; arahnya juga digambar di model 3D. */
+/** Relay R1 arah kamera (ON = barat, OFF = timur). */
 export const cameraPanCode = "CAMERA-PAN";
 
-/** Dikendalikan lewat kartu Kereta kamera, tidak tampil sebagai kartu aktuator biasa di Kontrol. */
+/** Dikendalikan lewat kartu Kereta kamera, jadi tidak tampil sebagai kartu biasa di Kontrol. */
 export const trolleyCardCodes: readonly string[] = [trolleyGotoCode, patrolActuatorCode];
 
-/** Pompa siram yang dinyalakan jadwal siram; batas lama siram = maxRunSeconds-nya. */
+/** Pompa yang dinyalakan jadwal siram; batas lama siram = maxRunSeconds-nya. */
 export const irrigationPumpCode = "DIST-PUMP";
 
-/** Satu kode = ubin switch (tetap lewat dialog konfirmasi); beberapa kode = ubin ringkasan ke halaman
- *  Kontrol. `label` kosong → nama katalog; kode tak ada di katalog dilewati. */
+/** Satu kode = ubin switch; beberapa kode = ubin ringkasan. `label` kosong → nama katalog; kode yang tak
+ * ada di katalog dilewati. */
 export type DashboardActuatorDef = { codes: string[]; label?: string };
 
 export const dashboardActuators: DashboardActuatorDef[] = [

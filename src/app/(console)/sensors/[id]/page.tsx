@@ -95,7 +95,7 @@ function DeviceTab({ sensor: s }: { sensor: Sensor }) {
   );
 }
 
-/** Peringatan yang terkait sensor ini, dari filter backend (`?sensorId=`), bukan tebakan dari overview. */
+/** Peringatan sensor ini dari filter backend (`?sensorId=`). */
 function ActivityTab({ sensor: s }: { sensor: Sensor }) {
   const q = useAlerts({ sensorId: s.id, page: 0, size: 10 });
   return (

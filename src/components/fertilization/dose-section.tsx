@@ -13,8 +13,8 @@ import type { FertilizationDose } from "@/lib/api/types";
 import { useCanWrite } from "@/lib/auth/use-session";
 import { doseErrorMessage, formatMl, mlSummary, mlText, parseMl } from "@/lib/fertilization";
 
-/* Takaran pupuk hybrid (BE ≥ 4 Nov 2026): bawaan AI; petani boleh mengisi mililiter N/P/K sendiri.
- * Backend mengubah ml ke detik dengan debit pompa hasil takar; EC/pH drum basi tetap menahan pupuk. */
+/* Takaran pupuk (BE ≥ 4 Nov 2026): dari AI (bawaan) atau ml N/P/K isian petani. Backend mengubah ml ke
+ * detik dengan debit hasil kalibrasi; data EC/pH drum yang basi tetap menahan pupuk. */
 
 type Mode = "AI" | "MANUAL";
 type Key = "N" | "P" | "K";

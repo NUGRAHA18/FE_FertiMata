@@ -65,7 +65,7 @@ describe("Halaman Kontrol: kereta kamera", () => {
     expect(screen.getByRole("button", { name: /kembali ke awal/i })).toBeEnabled();
     expect(screen.getByRole("button", { name: /patroli sekarang/i })).toBeEnabled();
     expect(screen.getByRole("button", { name: /hentikan/i })).toBeEnabled();
-    // Kartu aktuator biasa untuk GOTO tidak ada lagi (tombol "Pindah ke stasiun" tanpa nomor).
+    // GOTO tidak lagi punya kartu aktuator biasa.
     expect(screen.queryByRole("button", { name: /^pindah ke stasiun$/i })).not.toBeInTheDocument();
 
     expect(screen.getAllByText("Pompa air utama")[0]).toBeVisible();

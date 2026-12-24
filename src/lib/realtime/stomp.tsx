@@ -30,8 +30,8 @@ export function useConnectionState(): ConnectionState {
   );
 }
 
-/** STOMP via WebSocket native (bukan SockJS); token di frame CONNECT. Tiap (re)connect, overview
- * di-refetch untuk menutup celah event yang terlewat. */
+/** STOMP lewat WebSocket native; token di frame CONNECT. Overview diambil ulang tiap tersambung untuk
+ * menutup event yang terlewat. */
 export function useRealtime(token: string | null) {
   const qc = useQueryClient();
 
@@ -41,7 +41,7 @@ export function useRealtime(token: string | null) {
       return;
     }
     setState("connecting");
-    // Satu kegagalan dianggap masih "menyambung"; setelah itu tampilkan "terputus".
+    // Kegagalan pertama masih dianggap "menyambung"; setelah itu "terputus".
     let failures = 0;
     const client = new Client({
       brokerURL: realtimeUrl(),
@@ -60,7 +60,7 @@ export function useRealtime(token: string | null) {
             // Pesan rusak diabaikan.
           }
         });
-        // Tutup celah event yang terlewat. Lewati bila overview baru saja diambil (koneksi pertama).
+        // Ambil event yang terlewat, kecuali overview baru saja diambil (koneksi pertama).
         const fetchedAt = qc.getQueryState(qk.overview)?.dataUpdatedAt ?? 0;
         if (Date.now() - fetchedAt > 3_000) void qc.invalidateQueries({ queryKey: qk.overview }, { cancelRefetch: false });
       },

@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-// Satu ticker bersama (bukan puluhan setInterval); hanya komponen pemakai hook ini yang re-render tiap detik.
+// Satu ticker bersama; hanya komponen pemakai hook ini yang re-render tiap detik.
 
 const listeners = new Set<() => void>();
 let now = 0;
@@ -26,7 +26,7 @@ function subscribe(l: () => void) {
   };
 }
 
-/** Waktu sekarang (ms), diperbarui tiap detik. 0 saat render server — tampilkan placeholder. */
+/** Waktu sekarang (ms), diperbarui tiap detik. 0 saat render server. */
 export function useNow(): number {
   return useSyncExternalStore(
     subscribe,

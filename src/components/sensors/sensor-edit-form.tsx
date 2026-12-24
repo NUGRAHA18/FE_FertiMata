@@ -9,7 +9,7 @@ import type { SensorPatch } from "@/lib/api/endpoints";
 import { usePatchSensor } from "@/lib/api/queries";
 import type { Sensor } from "@/lib/api/types";
 
-/** Edit nama/satuan/deskripsi/enabled lewat PATCH. Error VALIDATION_ERROR dipetakan per field. */
+/** Edit sensor lewat PATCH; VALIDATION_ERROR dipetakan per field. */
 export function SensorEditForm({ sensor: s }: { sensor: Sensor }) {
   const patch = usePatchSensor(s.id);
   const [name, setName] = useState(s.name);

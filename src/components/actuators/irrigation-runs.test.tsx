@@ -44,7 +44,7 @@ describe("Kartu Riwayat siram", () => {
     expect(within(yesterdayGroup).getByText("Tidak menyala (sistem sedang mati saat jamnya)")).toBeInTheDocument();
 
     expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/api\/irrigation\/runs\?page=0&size=10/);
-    // Teks teknis berbahasa Inggris hanya ada di panel Detail sistem yang terlipat.
+    // Teks teknis hanya ada di panel Detail sistem.
     expect(screen.getByText("Tank float is low")).not.toBeVisible();
     expect(screen.getByText("OUTPUT_FAULT: relay stuck")).not.toBeVisible();
   });

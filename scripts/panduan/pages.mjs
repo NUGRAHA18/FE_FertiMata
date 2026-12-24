@@ -12,7 +12,7 @@ export const pages = [
   {
     slug: "beranda",
     path: "/",
-    // Satu halaman HP panjang dipotong jadi beberapa layar; tiap potongan berisi bagian dari `from` sampai `to`.
+    // Halaman panjang dipotong jadi beberapa layar, masing-masing dari bagian `from` sampai `to`.
     parts: [
       { from: null, to: "manual" },
       { from: "tanaman", to: "drum" },

@@ -10,8 +10,8 @@ import { cn } from "@/lib/cn";
 
 export type TrackedCommand = { uid: string; sentAtLocal: number };
 
-// 202 hanya "terkirim"; tunggu ACTUATOR_COMMAND_UPDATED (commandUid sama) sampai EXECUTED/FAILED.
-// Tanpa jawaban ±30 dtk → peringatan, tidak pernah dianggap berhasil.
+// 202 hanya berarti "terkirim": tunggu ACTUATOR_COMMAND_UPDATED sampai EXECUTED/FAILED. Tanpa jawaban ±30
+// detik → peringatan, tidak pernah dianggap berhasil.
 export function CommandTracker({ tracked, className }: { tracked: TrackedCommand; className?: string }) {
   const cmd = useTrackedCommand(tracked.uid);
   const now = useNow();
@@ -21,7 +21,7 @@ export function CommandTracker({ tracked, className }: { tracked: TrackedCommand
   const late = waiting && elapsed > ACK_WARNING_MS;
   const duration = typeof cmd.parameters?.durationSeconds === "number" ? cmd.parameters.durationSeconds : null;
   const failure = cmd.status === "FAILED" ? describeCommandFailure(cmd) : null;
-  // Tidak dijawab ≠ ditolak: hasilnya tidak diketahui, jadi kuning (periksa perangkat), bukan merah.
+  // Tidak dijawab ≠ ditolak: hasilnya tidak diketahui, jadi kuning, bukan merah.
   const noResponse = isNoResponse(cmd);
 
   const tone =

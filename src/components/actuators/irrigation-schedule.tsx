@@ -22,20 +22,20 @@ import { cn } from "@/lib/cn";
 
 const lastTone: Record<Tone, string> = { ok: "text-accent-ink", warn: "text-warn-ink", danger: "text-danger-ink", info: "text-info-ink", neutral: "text-ink-2" };
 
-/* Backend menjalankan jadwal lewat jalur perintah biasa, jadi aturan keselamatan (PLN padam, drum
- * habis, …) tetap berlaku. Operator mengatur; Pemantau hanya melihat. */
+/* Jadwal dijalankan backend lewat jalur perintah biasa, jadi aturan keselamatan
+ * tetap berlaku. Pemantau hanya melihat. */
 
-/** Mode "Dihitung AI" aktif? Backend lama tanpa rute mode → false (perilaku lama). */
+/** Mode "Dihitung AI" aktif? Backend lama tanpa rute mode → false. */
 function useAiDuration(): boolean {
   return useIrrigationMode().data?.mode === "AI";
 }
 
-/** Lama siram terpanjang: maxRunSeconds pompa siram (null bila belum diketahui → batas dicek backend). */
+/** Batas lama siram dari maxRunSeconds pompa; null bila belum diketahui (batas dicek backend). */
 function usePumpMaxSeconds(): number | null {
   return useActuators((list) => list.find((a) => a.code === irrigationPumpCode)?.maxRunSeconds ?? null).data ?? null;
 }
 
-/** Form tambah / ubah satu jadwal: jam diketik (24 jam), lama dalam menit, catatan. */
+/** Form tambah/ubah satu jadwal. */
 function ScheduleForm({ initial, onDone }: { initial?: IrrigationSchedule; onDone: () => void }) {
   const create = useCreateIrrigation();
   const patch = usePatchIrrigation();
@@ -84,7 +84,7 @@ function ScheduleForm({ initial, onDone }: { initial?: IrrigationSchedule; onDon
         </p>
       )}
       <p className="text-sm text-muted">Jam yang sudah lewat hari ini baru berjalan besok. Pompa siram tidak menyala bila listrik PLN padam atau air drum habis.</p>
-      {/* HP: tombol penuh selebar layar, Simpan di atas; layar lebar: berdampingan di kanan. */}
+      {/* HP: tombol selebar layar dengan Simpan di atas. */}
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button variant="soft" size="lg" onClick={onDone} disabled={pending} className="w-full sm:w-auto">
           Batal
@@ -103,7 +103,7 @@ function ScheduleRow({ s, onEdit, onDelete }: { s: IrrigationSchedule; onEdit: (
   const now = useNow();
   const aiMode = useAiDuration();
   const next = nextRunLabel(s.nextRunAt, now || undefined);
-  // Sama dengan baris Riwayat siram: "Disiram" hanya bila perangkat tidak melaporkan gagal.
+  // "Disiram" hanya bila perangkat tidak melaporkan gagal, sama dengan Riwayat siram.
   const lastRun = scheduleLastRun(s);
   const last = lastRun && irrigationRunView(lastRun);
 

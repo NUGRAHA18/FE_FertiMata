@@ -1,7 +1,7 @@
 import { ApiRequestError } from "@/lib/api/client";
 
-// Keselamatan aktuator: keputusan akhir milik backend; di sini hanya terjemahan & validasi input.
-// Pesan untuk petani, tanpa istilah "interlock"/"dosing"/"broker".
+// Keputusan keselamatan milik backend; di sini hanya terjemahan & validasi input. Pesan
+// untuk petani, tanpa istilah teknis.
 
 /** Batas tunggu jawaban perangkat sebelum menampilkan peringatan. */
 export const ACK_WARNING_MS = 30_000;
@@ -14,7 +14,7 @@ const interlockText: Record<string, string> = {
   DEVICE_NOT_ONLINE: "Perangkat sedang terputus, perintah tidak bisa dikirim.",
 };
 
-/** Penjelasan panjang satu kode interlock (juga dipakai alasan jadwal siram), atau null bila bukan interlock. */
+/** Penjelasan kode interlock (juga alasan jadwal siram), atau null bila bukan interlock. */
 export function interlockExplanation(code: string | null | undefined): string | null {
   return (code && interlockText[code]) || null;
 }
@@ -43,8 +43,7 @@ export function describeCommandError(err: unknown): CommandErrorView {
   return { kind: "error", title: "Perintah gagal dikirim", message: err instanceof Error ? err.message : "Penyebabnya belum diketahui. Coba lagi." };
 }
 
-/** Durasi ON wajib (≤ batas) bila maxRunSeconds ada; selain itu kosong → null. Backend tetap bisa
- *  menolak (INVALID_COMMAND). */
+/** Durasi wajib (≤ batas) bila maxRunSeconds ada; selain itu boleh kosong. Backend tetap bisa menolak. */
 export function validateDuration(raw: string, maxRunSeconds: number | null): { ok: true; value: number | null } | { ok: false; error: string } {
   const text = raw.trim();
   if (!text) {
@@ -63,7 +62,7 @@ export function buildCommand(command: "ON" | "OFF", durationSeconds: number | nu
   return { command };
 }
 
-/** 400 INVALID_COMMAND (BE-1): details berisi `parameter` + batas, atau `supportedCommands` bila nama salah. */
+/** 400 INVALID_COMMAND (BE-1): details berisi `parameter` + batas, atau `supportedCommands`. */
 function invalidCommandText(err: ApiRequestError): string {
   const d = err.details ?? {};
   const num = (v: unknown) => String(v).replace(".", ",");
@@ -75,8 +74,7 @@ function invalidCommandText(err: ApiRequestError): string {
   return err.message;
 }
 
-// Kode ACK gagal edge agent (BE-7, MQTT §4.3 "KODE: teks"), disimpan di `failureCode`.
-// Kode tak dikenal ditampilkan dengan teks dari perangkat.
+// Kode gagal dari edge (BE-7, MQTT §4.3 "KODE: teks"). Kode tak dikenal memakai teks dari perangkat.
 const failureCodeText: Record<string, string> = {
   EXPIRED: "Perintah terlambat sampai ke perangkat dan sudah kedaluwarsa. Coba kirim lagi.",
   UNSUPPORTED: "Perangkat belum bisa menjalankan perintah ini.",
@@ -93,7 +91,7 @@ const failureCodeText: Record<string, string> = {
   RELAY_MISMATCH: "Saklar tidak berpindah seperti yang diperintahkan. Periksa panel saklar.",
   TROLLEY_LOCKED: "Kereta kamera dikunci karena kabel sensor ujung rel bermasalah. Periksa kabelnya.",
   DISK_FULL: "Penyimpanan foto di komputer utama penuh, patroli tidak dijalankan.",
-  // Kode trolley/patroli dari edge (daftar BE 3 Nov 2026); teks asli perangkat tetap tampil di bawahnya.
+  // Kode trolley/patroli dari edge; teks asli perangkat tampil di bawahnya.
   TROLLEY_REFUSED: "Kereta kamera menolak perintah ini.",
   TROLLEY_STOPPED: "Kereta kamera berhenti sebelum perintah selesai.",
   TROLLEY_NO_REED: "Kereta kamera tidak bergerak. Periksa rel dan motornya.",
@@ -103,16 +101,16 @@ const failureCodeText: Record<string, string> = {
   PATROL_ABORTED: "Patroli kamera dibatalkan.",
   PATROL_STOPPED: "Patroli kamera dihentikan.",
   PAN_FAILED: "Arah kamera gagal diputar.",
-  // Ditetapkan backend (bukan perangkat): tidak ada ACK dalam 2 menit. Hasilnya tidak diketahui.
+  // Ditetapkan backend: tidak ada ACK dalam 2 menit, hasilnya tidak diketahui.
   NO_RESPONSE: "Perangkat tidak menjawab dalam 2 menit. Perintah mungkin tidak dijalankan; periksa keadaan perangkat.",
 };
 
-/** Penjelasan kode gagal dari perangkat (INTERLOCK_FLOAT, BUSY, …), atau null bila tidak dikenal. */
+/** Penjelasan kode gagal dari perangkat, atau null bila tidak dikenal. */
 export function deviceFailureExplanation(code: string | null | undefined): string | null {
   return (code && failureCodeText[code]) || null;
 }
 
-/** Perintah ditutup backend karena perangkat tidak menjawab — hasilnya tidak diketahui, bukan ditolak. */
+/** Perangkat tidak menjawab: hasilnya tidak diketahui, bukan ditolak. */
 export function isNoResponse(cmd: { status: string; failureCode?: string | null }): boolean {
   return cmd.status === "FAILED" && cmd.failureCode === "NO_RESPONSE";
 }
@@ -130,7 +128,7 @@ export function splitFailureMessage(text: string | null | undefined): { code: st
   return m ? { code: m[1], text: m[2] || null } : { code: null, text: text.trim() };
 }
 
-/** `message` = terjemahan kode bila dikenal, selain itu teks perangkat; `detail` = teks asli perangkat bila berbeda. */
+/** `message` = terjemahan kode atau teks perangkat; `detail` = teks asli bila berbeda. */
 export function describeCommandFailure(cmd: { failureCode?: string | null; errorMessage: string | null }): CommandFailureView | null {
   const parsed = splitFailureMessage(cmd.errorMessage);
   const code = cmd.failureCode ?? parsed.code;
@@ -140,7 +138,7 @@ export function describeCommandFailure(cmd: { failureCode?: string | null; error
   return { code, message, detail: known && parsed.text && parsed.text !== known ? parsed.text : null };
 }
 
-/** Status yang dilaporkan perangkat — bukan yang diminta. Aktuator berurutan (patroli, campur pupuk) "berjalan". */
+/** Status yang dilaporkan perangkat, bukan yang diminta. */
 export function reportedStateLabel(state: string | null | undefined, sequence = false): string {
   if (state == null) return "Belum dilaporkan";
   const s = state.toUpperCase();

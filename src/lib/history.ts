@@ -1,7 +1,7 @@
 import { getSensorHistoryAggregate } from "@/lib/api/endpoints";
 import type { SensorHistorySeries } from "@/lib/api/types";
 
-/* GET /sensors/{id}/history/aggregate: min/avg/max per interval; `interval` kosong → backend pilih (±300
+/* GET /sensors/{id}/history/aggregate: min/avg/max per interval; `interval` kosong → dipilih backend (±300
  * titik). Interval ≥ 1 jam juga mencakup data di luar retensi pembacaan mentah. */
 
 const DAY = 24 * 3_600_000;
@@ -15,12 +15,11 @@ export const RANGES = {
 } as const;
 export type RangeKey = keyof typeof RANGES;
 
-/** Satu titik grafik. Titik celah (perangkat tidak mengirim data) bernilai null agar garisnya putus. */
+/** Satu titik grafik; titik celah bernilai null agar garisnya putus. */
 export type Point = { t: number; avg: number | null; band: [number, number] | null; min: number | null; max: number | null; count: number };
 export type HistoryResult = { points: Point[]; total: number; interval: string; intervalSeconds: number };
 
-/** Ember kosong tidak dikirim backend; jarak > 1,5× interval → sisipkan titik null agar garis tidak
- *  menyambung celah. */
+/** Backend tidak mengirim interval kosong. Jarak > 1,5× interval → sisipkan titik null agar garis terputus. */
 export function toPoints(series: Pick<SensorHistorySeries, "points" | "intervalSeconds">): Point[] {
   const step = series.intervalSeconds * 1000;
   const sorted = series.points

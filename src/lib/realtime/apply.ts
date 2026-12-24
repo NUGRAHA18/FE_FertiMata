@@ -25,8 +25,8 @@ import {
   type SensorReading,
 } from "@/lib/api/types";
 
-// Event STOMP → cache TanStack Query via setQueryData, tanpa refetch. Hanya bagian yang berubah
-// dibuat baru agar komponen dengan `select` tidak re-render sia-sia.
+// Event STOMP → cache TanStack Query tanpa refetch. Hanya bagian yang berubah dibuat baru
+// agar tidak memicu re-render sia-sia.
 
 const LIVE_ACTIVITY_MAX = 15;
 const OVERVIEW_ALERTS_MAX = 10;
@@ -37,7 +37,7 @@ function isNewer(a: SensorReading, b: SensorReading | undefined) {
   return !b || Date.parse(a.recordedAt) >= Date.parse(b.recordedAt);
 }
 
-/** Gabungkan pembacaan baru ke peta per sensorId; mengembalikan objek lama bila tidak ada perubahan. */
+/** Gabungkan pembacaan baru per sensorId; objek lama dikembalikan bila tidak ada perubahan. */
 export function mergeReadings(prev: ReadingMap | undefined, readings: SensorReading[]): ReadingMap {
   let next: ReadingMap | undefined;
   for (const r of readings) {
@@ -109,7 +109,7 @@ function onDeviceStatus(qc: QueryClient, s: DeviceStatus) {
 function onActuatorStatus(qc: QueryClient, s: ActuatorStatus) {
   qc.setQueryData<DashboardOverview>(qk.overview, (o) => (o ? { ...o, actuators: upsertById(o.actuators, s) } : o));
   const patch = (a: Actuator): Actuator => ({ ...a, enabled: s.enabled, currentState: s.currentState, stateUpdatedAt: s.stateUpdatedAt });
-  // Daftar bawaan hanya berisi yang aktif: aktuator yang baru dimatikan keluar dari daftar.
+  // Daftar bawaan hanya berisi yang aktif, jadi aktuator yang dimatikan dikeluarkan.
   qc.setQueryData<Actuator[]>(qk.actuators, (list) => list?.flatMap((a) => (a.id !== s.id ? [a] : s.enabled ? [patch(a)] : [])));
   qc.setQueryData<Actuator[]>(qk.actuatorsAll, (list) => list?.map((a) => (a.id === s.id ? patch(a) : a)));
   qc.setQueryData<Actuator>(qk.actuator(s.id), (a) => (a ? patch(a) : a));
@@ -124,7 +124,7 @@ export function applySensor(qc: QueryClient, s: Sensor) {
   qc.setQueryData<Sensor>(qk.sensor(s.id), s);
 }
 
-/** Sama untuk aktuator (ACTUATOR_UPDATED atau PATCH sendiri). Yang sudah dicabut tidak pernah ditampilkan. */
+/** Seperti applySensor, untuk aktuator. Yang sudah dicabut tidak ditampilkan. */
 export function applyActuator(qc: QueryClient, a: Actuator) {
   const visible = a.enabled && !isRetiredActuator(a);
   qc.setQueryData<Actuator[]>(qk.actuators, (list) => (!list ? list : visible ? upsertById(list, a) : without(list, a.id)));
@@ -160,8 +160,7 @@ function alertMatches(f: AlertFilters, a: Alert) {
   );
 }
 
-/** ALERT_UPDATED (mis. di-ack operator lain). Hitungan overview diambil ulang: dari cache tak bisa
- *  dibedakan apakah mutasi lokal sudah menguranginya. */
+/** ALERT_UPDATED. Hitungan overview diambil ulang karena cache tidak tahu apakah mutasi lokal sudah menguranginya. */
 function onAlertUpdated(qc: QueryClient, a: Alert) {
   for (const [key, page] of qc.getQueriesData<Page<Alert>>({ queryKey: qk.alertsRoot })) {
     if (!page || !page.content.some((x) => x.id === a.id)) continue;
@@ -220,7 +219,7 @@ function onDetection(qc: QueryClient, d: AiDetection) {
   }
 }
 
-/** Satu pesan /topic/events; false (diabaikan) untuk event tak dikenal atau data tak sesuai kontrak. */
+/** Satu pesan /topic/events; false bila event tak dikenal atau data tidak sesuai kontrak. */
 export function applyRealtimeEvent(qc: QueryClient, raw: unknown): boolean {
   const env = envelopeSchema.safeParse(raw);
   if (!env.success) return false;
@@ -286,12 +285,12 @@ export function applyRealtimeEvent(qc: QueryClient, raw: unknown): boolean {
   }
 }
 
-/** Setelah acknowledge berhasil (tidak ada event realtime untuk ini): perbarui cache lokal. */
+/** Perbarui cache lokal setelah acknowledge (tidak ada event realtime untuk ini). */
 export function applyAcknowledged(qc: QueryClient, a: Alert) {
   qc.setQueryData<DashboardOverview>(qk.overview, (o) => {
     if (!o) return o;
     const wasActive = o.alerts.active.some((x) => x.id === a.id);
-    // Hitungan backend mencakup semua alert, bukan hanya 10 di `active`, jadi selalu dikurangi.
+    // Hitungan backend mencakup semua alert, bukan hanya 10 di `active`.
     return {
       ...o,
       alerts: {

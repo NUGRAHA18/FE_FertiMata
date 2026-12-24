@@ -1,15 +1,10 @@
-/*
- * Service worker FertiMata.
- * - Aset statis ber-hash (/_next/static) dan ikon: cache dulu.
- * - Halaman (navigasi): jaringan dulu; bila offline, salinan halaman terakhir dari cache supaya
- *   aplikasi tetap terbuka dan menampilkan angka terakhir yang tersimpan di HP (lib/offline).
- *   HTML konsol tidak berisi data — data dimuat di klien setelah sesi diketahui.
- * - Respons API (/api) dan WebSocket TIDAK PERNAH di-cache: data kendali harus selalu segar.
- * - Notifikasi push peringatan darurat (Web Push dari backend) dan klik notifikasinya.
- * - `/sw.js?cache=off` (dipakai `next dev`): hanya push, tanpa cache, supaya HMR tidak terganggu.
- */
-// Naikkan versi tiap kali berkas di /icons/ diganti dengan nama yang sama (cache dulu): v2 = logo baru
-// (21 Nov 2026). Cache lama dibuang saat service worker baru aktif.
+/* Service worker FertiMata.
+ * - Aset statis ber-hash dan ikon: cache dulu.
+ * - Halaman: jaringan dulu; saat offline memakai salinan terakhir. HTML tidak berisi data.
+ * - API dan WebSocket TIDAK PERNAH di-cache: data kendali harus selalu segar.
+ * - Menampilkan notifikasi push dan menangani kliknya.
+ * - `?cache=off` (dipakai `next dev`): push saja tanpa cache, supaya HMR tidak terganggu. */
+// Naikkan versi bila isi /icons/ diganti dengan nama yang sama. Cache lama dibuang saat SW baru aktif.
 const STATIC_CACHE = "fertimata-static-v2";
 const PAGE_CACHE = "fertimata-pages-v1";
 const CACHE_ON = new URL(self.location.href).searchParams.get("cache") !== "off";
@@ -45,7 +40,7 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (!CACHE_ON || req.method !== "GET") return;
   const url = new URL(req.url);
-  // Lintas origin (backend API/WebSocket di host lain) dan API same-origin: selalu ke jaringan.
+  // API dan permintaan lintas origin selalu ke jaringan.
   if (url.origin !== self.location.origin || url.pathname.startsWith("/api/") || url.pathname.startsWith("/ws")) return;
 
   if (req.mode === "navigate") {
@@ -83,7 +78,7 @@ self.addEventListener("push", (event) => {
       // Ikon kecil di status bar Android: siluet putih di latar transparan.
       badge: "/icons/badge-96.png",
       data: { url: p.url || "/alerts" },
-      // Tag yang sama mengganti notifikasi lama; renotify tetap membunyikan/menggetarkan HP.
+      // Tag sama mengganti notifikasi lama; renotify tetap membunyikan HP.
       renotify: !!p.tag,
       requireInteraction: p.severity === "CRITICAL",
     }),

@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useOverview } from "@/lib/api/queries";
 import { formatDate } from "@/lib/format";
 
-/** Kartu ringkas umur tanaman: HST hari ini dan fase berjalan (target EC tampil di kartu Drum pupuk). */
+/** Umur tanaman (HST) dan fase berjalan. */
 export function CultivationCard() {
   const q = useOverview((o) => o.cultivation ?? null);
   const c = q.data;

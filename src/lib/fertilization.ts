@@ -8,17 +8,16 @@ import { fertilizationReasonText } from "@/lib/fertilization-reasons";
 
 export { fertilizationReasonText };
 
-/** Pupuk ditunda karena hari itu tidak ada siram (BE, mode lama siram "Dihitung AI"). */
+/** Pupuk ditunda karena hari itu tidak ada siram. */
 export const POSTPONED_NO_WATER = "POSTPONED_NO_WATER";
 
-/* Pemupukan otomatis: pada hari jatuh tempo, sebelum sesi siram PERTAMA, backend menyalakan pengaduk lalu
- * pompa N → P → K bergantian, mengaduk, baru menyiram. Jarak hari dari AI; takaran dari AI atau ml isian petani. Hasil dibaca dari kode
- * (`status` + `reasonCode`); `message` berbahasa Inggris, hanya untuk Detail sistem. */
+/* Pada hari jatuh tempo, sebelum siram PERTAMA: pengaduk → pompa N → P → K → aduk → siram.
+ * Hasil dibaca dari `status` + `reasonCode`; `message` (Inggris) hanya untuk Detail sistem. */
 
 export const INTERVAL_MIN = 1;
 export const INTERVAL_MAX = 60;
 
-/** Penjelasan panjang (apa yang harus diperiksa), atau null. */
+/** Penjelasan apa yang harus diperiksa, atau null. */
 export function fertilizationReasonDetail(code: string | null | undefined): string | null {
   if (code === "AI_NO_PHOTO") return "AI butuh foto daun terbaru. Pastikan kereta kamera berpatroli dan mengirim foto.";
   if (code === "TANK_DATA_NOT_READY") return "Pupuk tidak dituang tanpa angka EC dan pH drum yang baru. Periksa sensor drum di halaman Sensor.";
@@ -45,7 +44,7 @@ const stageSentence: Record<StageKey, string> = {
   IRRIGATE: "pupuk selesai, penyiraman dimulai",
 };
 
-/** `step` = langkah yang sedang/berikutnya dikerjakan; null selama IN_PROGRESS = langkah pertama (N). */
+/** `step` = langkah yang sedang/berikutnya; null selama IN_PROGRESS = langkah pertama (N). */
 export function activeStageIndex(step: string | null | undefined): number {
   if (!step) return 0;
   const i = stages.findIndex((s) => s.key === step);
@@ -91,7 +90,7 @@ export function runView(run: Pick<FertilizationRun, "status" | "step" | "reasonC
           .join(" "),
       };
     case "SKIPPED":
-      // Pupuk selalu ikut siram: hari tanpa siram (AI menilai tak perlu) menunda pupuk. Bukan masalah.
+      // Pupuk selalu ikut siram: hari tanpa siram menunda pupuk. Bukan masalah.
       if (run.reasonCode === POSTPONED_NO_WATER) {
         return { tone: "neutral", text: "Ditunda: hari ini tidak disiram", detail: "Pupuk selalu ikut siram. Kalau hari ini tidak disiram, pupuk ikut ditunda." };
       }
@@ -117,7 +116,7 @@ export function runStatusText(run: Pick<FertilizationRun, "status" | "reasonCode
   return runStatusLabel[run.status] ?? run.status;
 }
 
-/** Takaran per unsur: yang dikirim ke pompa; null bila pompa itu belum/tidak dijalankan. */
+/** Takaran per unsur yang dikirim ke pompa; null bila pompa itu tidak dijalankan. */
 export function doses(run: FertilizationRun): { key: "N" | "P" | "K"; label: string; seconds: number | null; aiSeconds: number | null }[] {
   return [
     { key: "N", label: "Nitrogen (N)", seconds: run.nitrogenSeconds, aiSeconds: run.aiNitrogenSeconds },
@@ -126,7 +125,7 @@ export function doses(run: FertilizationRun): { key: "N" | "P" | "K"; label: str
   ];
 }
 
-/** "N 12 dtk · P 8 dtk · K 20 dtk", atau "N 50 ml · …" bila takaran diisi petani; null bila tidak ada takaran. */
+/** "N 12 dtk · P 8 dtk · K 20 dtk", atau dalam ml bila diisi petani; null bila tidak ada takaran. */
 export function doseSummary(run: FertilizationRun): string | null {
   if (run.doseSource === "MANUAL") {
     const ml = mlSummary(run.manualNitrogenMl, run.manualPhosphorusMl, run.manualPotassiumMl);
@@ -157,7 +156,7 @@ export function mlSummary(n: number | null | undefined, p: number | null | undef
   return parts.length ? parts.join(" · ") : null;
 }
 
-/** Isian ml (koma boleh, kosong = 0) → angka 0–10000 dengan 2 desimal, atau pesan salah. */
+/** Isian ml (koma boleh, kosong = 0) → angka 0–10000, 2 desimal, atau pesan kesalahan. */
 export function parseMl(text: string): { ok: true; value: number } | { ok: false; error: string } {
   const t = text.trim().replace(",", ".");
   if (t === "") return { ok: true, value: 0 };
@@ -167,12 +166,12 @@ export function parseMl(text: string): { ok: true; value: number } | { ok: false
   return { ok: true, value: n };
 }
 
-/** Isian ml dari angka tersimpan: 12.5 → "12,5"; null → "". */
+/** Angka tersimpan → isian ml: 12.5 → "12,5"; null → "". */
 export const mlText = (v: number | null | undefined) => (v == null ? "" : new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2, useGrouping: false }).format(v));
 
 const nutrientName: Record<string, string> = { N: "Nitrogen (N)", P: "Fosfor (P)", K: "Kalium (K)" };
 
-/** 409 PUT /fertilization/dose (dibaca dari details.reason) → kalimat petani. */
+/** 409 PUT /fertilization/dose (details.reason) → kalimat petani. */
 export function doseErrorMessage(e: unknown): string {
   if (e instanceof ApiRequestError && e.details) {
     const pump = nutrientName[String(e.details.nutrient ?? "")] ?? "pompa pupuk";
@@ -210,7 +209,7 @@ export function daysFromToday(ymd: string, now = Date.now()): number {
   return dayNumber(ymd) - dayNumber(wibDate(now));
 }
 
-/** "hari ini", "besok", "dalam 3 hari (5 Nov 2026)". Tanggal yang sudah lewat = jatuh tempo hari ini. */
+/** "hari ini", "besok", "dalam 3 hari (5 Nov 2026)". Tanggal lewat dianggap hari ini. */
 export function dueLabel(ymd: string | null | undefined, now = Date.now()): string | null {
   if (!ymd) return null;
   const d = daysFromToday(ymd, now);
@@ -246,7 +245,7 @@ export function scheduleState(s: FertilizationSchedule): ScheduleState {
   return { kind: "active", intervalDays: s.intervalDays };
 }
 
-/** Isian "setiap N hari" → angka 1–60, atau pesan salah. */
+/** Isian "setiap N hari" → angka 1–60, atau pesan kesalahan. */
 export function parseInterval(text: string): { ok: true; value: number } | { ok: false; error: string } {
   const t = text.trim();
   if (!/^\d+$/.test(t)) return { ok: false, error: "Isi angka hari, contoh 7." };
@@ -265,7 +264,7 @@ export function fertilizationErrorMessage(e: unknown): string {
 
 // ── Riwayat layanan AI (baris mentah snake_case) ────────────────────────────
 
-/** `run_at` AI = waktu WIB tanpa zona ("2026-11-02T06:00:00.123") → ISO dengan +07:00. */
+/** `run_at` AI = WIB tanpa zona → ISO dengan +07:00. */
 export function aiTimestamp(v: unknown): string | null {
   if (typeof v !== "string" || !v) return null;
   if (/(Z|[+-]\d\d:?\d\d)$/.test(v)) return v;

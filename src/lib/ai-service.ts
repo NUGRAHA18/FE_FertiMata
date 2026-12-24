@@ -1,12 +1,12 @@
 import type { AiHistoryRow, AiServiceStatus } from "@/lib/api/types";
 import { aiTimestamp, num } from "@/lib/fertilization";
 
-/* Layanan AI tim AI (diteruskan backend). Hasil deteksi & riwayat diteruskan apa adanya, jadi dibaca defensif. */
+/* Layanan AI lewat backend. Hasilnya diteruskan apa adanya, jadi dibaca defensif. */
 
 export const MAX_PHOTOS = 10;
 export const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 
-/** `short` untuk lencana; `text` + `detail` untuk kartu. Pesan mentah AI (`message`) hanya di Detail sistem. */
+/** `short` untuk lencana; `text` + `detail` untuk kartu. Pesan mentah AI hanya di Detail sistem. */
 export type AiStatusView = { tone: "ok" | "danger" | "neutral"; text: string; short: string; detail: string | null };
 
 export function aiStatusView(s: AiServiceStatus | undefined, failed = false): AiStatusView {
@@ -15,7 +15,7 @@ export function aiStatusView(s: AiServiceStatus | undefined, failed = false): Ai
       ? { tone: "neutral", text: "Status layanan AI tidak diketahui", short: "Status AI tidak diketahui", detail: "Sistem belum bisa dihubungi sekarang." }
       : { tone: "neutral", text: "Memeriksa layanan AI…", short: "Memeriksa AI…", detail: null };
   }
-  // Belum diatur = pilihan pemasangan (alamat AI kosong di server), bukan kerusakan → netral.
+  // Belum diatur = pilihan pemasangan, bukan kerusakan → netral.
   if (!s.configured) {
     return { tone: "neutral", text: "Layanan AI belum diatur", short: "AI belum diatur", detail: "Siram tetap berjalan sesuai jadwal; pupuk terjadwal tidak berjalan." };
   }
@@ -30,7 +30,7 @@ export function aiStatusView(s: AiServiceStatus | undefined, failed = false): Ai
   return { tone: "ok", text: "Layanan AI berjalan", short: "AI berjalan", detail: "Takaran pupuk dihitung AI (kecuali Anda atur sendiri)." };
 }
 
-/** Foto yang akan diunggah → pesan salah pertama, atau null bila boleh dikirim. */
+/** Pesan kesalahan pertama pada foto, atau null bila boleh dikirim. */
 export function validatePhotos(files: { name: string; size: number; type: string }[]): string | null {
   if (files.length > MAX_PHOTOS) return `Paling banyak ${MAX_PHOTOS} foto sekali periksa.`;
   const big = files.find((f) => f.size > MAX_PHOTO_BYTES);
@@ -40,7 +40,7 @@ export function validatePhotos(files: { name: string; size: number; type: string
   return null;
 }
 
-/** Kekurangan nutrisi: { kelas: persen 0–100 } → baris berurutan terbesar dulu. Nilai non-angka dibuang. */
+/** { kelas: persen 0–100 } → baris terurut dari yang terbesar. Nilai non-angka dibuang. */
 export function deficiencyRows(result: unknown): [string, number][] {
   if (!result || typeof result !== "object" || Array.isArray(result)) return [];
   return Object.entries(result as Record<string, unknown>)
@@ -74,7 +74,7 @@ export function fertilizationDecision(row: AiHistoryRow): FertilizationDecision 
   };
 }
 
-/** Kunci masukan AI (snake_case) → label petani. Kunci tak dikenal ditampilkan apa adanya. */
+/** Kunci masukan AI → label petani; kunci tak dikenal ditampilkan apa adanya. */
 export const aiInputLabels: Record<string, string> = {
   ec_water: "EC air",
   ph_water: "pH air",
