@@ -12,9 +12,8 @@ import { cn } from "@/lib/cn";
 import { aiNotReadyReasons, modeErrorMessage, modeLabel } from "@/lib/irrigation-mode";
 import { formatDateTime } from "@/lib/format";
 
-/* "Lama siram": Saya atur (jam & lama dari jadwal) atau Dihitung AI (jam tetap dari jadwal, AI menentukan lama; lama yang
- * diisi petani menjadi cadangan). Operator mengubah; Pemantau hanya melihat. Bila backend belum punya rutenya (404 atau
- * galat apa pun), kartu tidak tampil sama sekali. */
+/* "Lama siram": diatur petani atau dihitung AI (isian petani jadi cadangan). Jam tetap dari jadwal.
+ * Pemantau hanya melihat; kartu disembunyikan bila backend belum punya rutenya. */
 
 const DESCRIPTION: Record<IrrigationModeValue, string> = {
   MANUAL: "Pompa menyala pada jam dan selama waktu yang Anda isi di jadwal.",
@@ -64,7 +63,7 @@ export function IrrigationModeCard() {
   const set = useSetIrrigationMode();
   const [target, setTarget] = useState<IrrigationModeValue | null>(null);
 
-  // Menunggu atau backend lama (404/galat): diam saja, perilaku lama tetap jalan.
+  // Sedang memuat atau backend lama: jangan tampilkan apa pun.
   if (!q.data) return null;
   const m = q.data;
   const current: IrrigationModeValue = m.mode === "AI" ? "AI" : "MANUAL";

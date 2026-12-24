@@ -22,7 +22,7 @@ function Summary({ label, value }: { label: string; value: number | string }) {
 
 const DEVICE_PREVIEW = 6;
 
-/** Terputus / memakai baterai dulu, lalu belum pernah terhubung, lalu yang sehat; urutan asli dipertahankan. */
+/** Urutan: bermasalah, belum pernah terhubung, lalu sehat; urutan asli dipertahankan. */
 function byProblem(items: DeviceStatus[]): DeviceStatus[] {
   const rank = (s: DeviceStatus) => (s.status === "OFFLINE" || s.onBackupPower ? 0 : s.status === "UNKNOWN" ? 1 : 2);
   return [...items].sort((a, b) => rank(a) - rank(b));
@@ -30,7 +30,7 @@ function byProblem(items: DeviceStatus[]): DeviceStatus[] {
 
 const namesOf = (list: Device[]) => Object.fromEntries(list.map((d) => [d.id, { name: d.name, type: d.type }]));
 
-/** Kartu Perangkat: ringkasan Total/Online/Sensor/Aktuator + daftar perangkat logis. */
+/** Ringkasan jumlah + daftar perangkat logis. */
 export function DevicesCard({ className }: { className?: string }) {
   const overview = useOverview((o) => ({
     total: o.devices.total,
@@ -39,11 +39,10 @@ export function DevicesCard({ className }: { className?: string }) {
     actuators: o.actuators.length,
     items: o.devices.items,
   }));
-  // Nama & tipe tidak ada di DeviceStatus — diambil dari /api/devices.
+  // DeviceStatus tidak memuat nama & tipe, jadi diambil dari /api/devices.
   const names = useDevices(namesOf).data;
   const d = overview.data;
-  // Mode sederhana: daftar perangkat keras (komputer, panel saklar, meteran listrik) bukan urusan petani.
-  // Perangkat yang terputus tetap tampil sebagai peringatan, dan daftar lengkap ada di halaman Perangkat.
+  // Mode sederhana: hanya perangkat terputus yang ditampilkan; daftar lengkap ada di halaman Perangkat.
   const [simple] = useSimpleMode();
   if (simple) return null;
 
@@ -66,15 +65,14 @@ export function DevicesCard({ className }: { className?: string }) {
         </>
       ) : (
         <>
-          {/* Kartu sempit (tablet, kolom tengah): 2×2 supaya label tidak bertabrakan; lebar: 4 sejajar. */}
-          {/* Ponsel (tanpa kartu pembungkus): ringkasan jadi satu strip putih sendiri. */}
+          {/* Kartu sempit 2×2, lebar 4 sejajar. Di ponsel ringkasan jadi strip putih sendiri. */}
           <div className="mb-3 grid grid-cols-2 items-end gap-x-4 gap-y-3 px-1 @[22rem]:grid-cols-4 md:mb-4 max-md:rounded-inner max-md:bg-card max-md:p-3.5 max-md:shadow-card max-md:ring-1 max-md:ring-line">
             <Summary label="Perangkat" value={d.total} />
             <Summary label="Terhubung" value={d.online} />
             <Summary label="Sensor" value={d.sensors} />
             <Summary label="Bisa dikendalikan" value={d.actuators} />
           </div>
-          {/* Tanpa area gulir di dalam kartu: perangkat bermasalah dulu, maksimal DEVICE_PREVIEW, sisanya di halaman Perangkat. */}
+          {/* Perangkat bermasalah dulu, maksimal DEVICE_PREVIEW; sisanya di halaman Perangkat. */}
           <ul className="flex flex-col gap-2">
             {byProblem(d.items)
               .slice(0, DEVICE_PREVIEW)

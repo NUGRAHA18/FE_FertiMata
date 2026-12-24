@@ -105,7 +105,7 @@ export default function LoginPage() {
       </div>
       <div className="w-full max-w-[400px]">
         <div className="relative overflow-hidden rounded-card bg-card shadow-card ring-1 ring-line">
-          {/* Kepala berlogo. Latarnya mengikuti varian logo: putih (tema terang) atau hijau tua (tema gelap). */}
+          {/* Latar mengikuti varian logo: putih (terang) atau hijau tua (gelap). */}
           <div className={cn("relative overflow-hidden bg-white px-6 pt-6 pb-4", logoDarkBg)}>
             <LeafCorner className="pointer-events-none absolute -top-4 -right-6 h-24 w-36" />
             <h1 className="relative mx-auto w-full max-w-[290px]">

@@ -7,8 +7,7 @@ import { daysFromToday, formatFarmDate } from "@/lib/fertilization";
 import { formatDate, formatDuration } from "@/lib/format";
 import { AI_NO_WATER_NEEDED, irrigationReasonText } from "@/lib/irrigation-reasons";
 
-/* Jadwal siram harian; jam selalu WIB. Hasil dibaca dari kode (`lastResult` + `lastReasonCode`);
- * `lastMessage` berbahasa Inggris, hanya untuk Detail sistem. */
+/* Jadwal siram harian; jam selalu WIB. Hasil dibaca dari kode; `lastMessage` (Inggris) hanya untuk Detail sistem. */
 
 /** "YYYY-MM-DD" dan "HH:mm" di WIB. */
 const wibDate = (v: string | number) => csvTime(v).slice(0, 10);
@@ -25,8 +24,7 @@ export function nextRunLabel(nextRunAt: string | null, now = Date.now()): string
 
 export type LastRunView = { tone: Tone; text: string; detail: string | null };
 
-/** Lama siram = isian jadwal, atau dihitung AI bila mode "Dihitung AI" dipilih. `lastSeconds` = detik yang benar-benar dikirim ke pompa.
- *  SKIPPED karena AI_NO_WATER_NEEDED hanya ada di data lama; tetap ditampilkan normal (bukan merah/kuning). */
+/** `lastSeconds` = detik yang dikirim ke pompa. AI_NO_WATER_NEEDED hanya ada di data lama dan ditampilkan normal. */
 export function lastRunView(result: string | null, reasonCode: string | null | undefined, lastSeconds?: number | null): LastRunView | null {
   const reason = irrigationReasonText(reasonCode);
   const detail = interlockExplanation(reasonCode);
@@ -36,7 +34,7 @@ export function lastRunView(result: string | null, reasonCode: string | null | u
     case "STARTED":
       return { tone: "ok", text: lastSeconds != null ? `Disiram ${formatDuration(lastSeconds)}` : "Disiram", detail: null };
     case "WAITING":
-      // Siram didahului pemupukan; pompa siram menyala setelah pupuk selesai diaduk.
+      // Pompa siram menyala setelah pupuk selesai diaduk.
       return { tone: "info", text: "Menunggu pemupukan selesai", detail: "Pupuk sedang dituang dan diaduk. Pompa siram menyala sendiri setelahnya." };
     case "SKIPPED":
       if (reasonCode === "FERTILIZATION_IN_PROGRESS") {
@@ -45,7 +43,7 @@ export function lastRunView(result: string | null, reasonCode: string | null | u
       if (reasonCode === AI_NO_WATER_NEEDED) {
         return { tone: "ok", text: "Dilewati: AI menilai tanah belum perlu disiram", detail: "Ini normal. Pupuk selalu ikut siram, jadi hari ini pupuk juga ditunda." };
       }
-      // Mode "Dihitung AI" yang tidak jadi jalan (AI belum diatur, tidak menjawab, data sensor belum ada): bukan aturan keselamatan.
+      // AI tidak jadi dipakai (belum diatur, tidak menjawab, data belum ada): bukan aturan keselamatan.
       if (reasonCode?.startsWith("AI_")) return { tone: "neutral", text: `Dilewati: ${reason}`, detail: null };
       return { tone: "warn", text: `Dibatalkan demi keamanan${reason ? `: ${reason}` : ""}`, detail };
     case "MISSED":
@@ -61,12 +59,12 @@ export function lastRunView(result: string | null, reasonCode: string | null | u
 
 type RunOutcome = Pick<IrrigationRun, "result" | "reasonCode" | "durationSeconds" | "commandStatus" | "commandFailureCode">;
 
-/** Baris yang masih akan diperbarui backend: menunggu pemupukan, atau perintah belum dijawab perangkat. */
+/** Baris yang masih akan diperbarui: menunggu pemupukan atau jawaban perangkat. */
 export function isIrrigationRunPending(run: { result: string | null; commandStatus?: string | null }): boolean {
   return run.result === "WAITING" || (run.result === "STARTED" && (run.commandStatus === "PENDING" || run.commandStatus === "SENT"));
 }
 
-/** Hasil terakhir satu jadwal dalam bentuk baris riwayat, supaya kartu Jam siram dan Riwayat siram memakai kalimat yang sama. */
+/** Hasil terakhir jadwal dalam bentuk baris riwayat, supaya kedua kartu memakai kalimat yang sama. */
 export function scheduleLastRun(s: IrrigationSchedule): RunOutcome | null {
   if (s.lastResult == null) return null;
   return {
@@ -78,8 +76,8 @@ export function scheduleLastRun(s: IrrigationSchedule): RunOutcome | null {
   };
 }
 
-/** Seperti `lastRunView`, ditambah jawaban perangkat: STARTED hanya berarti perintah terkirim; baru benar-benar
- *  disiram bila perangkat menjawab EXECUTED. Tanpa status perintah (data lama) dianggap disiram, sama seperti kartu Jam siram. */
+/** Seperti `lastRunView`, ditambah jawaban perangkat: STARTED = terkirim, EXECUTED = benar-benar disiram.
+ * Data lama tanpa status perintah dianggap disiram. */
 export function irrigationRunView(run: RunOutcome): LastRunView {
   const base = lastRunView(run.result, run.reasonCode, run.durationSeconds) ?? { tone: "neutral", text: run.result, detail: null };
   if (run.result !== "STARTED") return base;
@@ -92,9 +90,9 @@ export function irrigationRunView(run: RunOutcome): LastRunView {
     case "FAILED": {
       const code = run.commandFailureCode;
       const why = deviceFailureExplanation(code);
-      // Tidak ada jawaban dalam 2 menit: keadaan pompa tidak diketahui, bukan pasti gagal.
+      // Tanpa jawaban 2 menit: keadaan pompa tidak diketahui, bukan pasti gagal.
       if (code === "NO_RESPONSE") return { tone: "warn", text: "Perangkat tidak menjawab perintah siram", detail: why };
-      // Perangkat sendiri yang menolak karena aturan keselamatannya.
+      // Ditolak oleh aturan keselamatan di perangkat.
       if (code?.startsWith("INTERLOCK_")) return { tone: "warn", text: `Dibatalkan demi keamanan: ${irrigationReasonText(code)}`, detail: why };
       return { tone: "danger", text: "Gagal: perangkat tidak menjalankan perintah siram", detail: why ?? "Alasannya ada di Detail sistem." };
     }
@@ -112,7 +110,7 @@ export function runDayLabel(ymd: string, now = Date.now()): string {
   return date;
 }
 
-/** Baris berurutan dengan tanggal yang sama dijadikan satu kelompok; urutan dari backend (terbaru dulu) dipertahankan. */
+/** Kelompokkan baris berurutan dengan tanggal sama; urutan backend dipertahankan. */
 export function groupRunsByDay<T extends { runDate: string }>(runs: T[]): { date: string; runs: T[] }[] {
   const groups: { date: string; runs: T[] }[] = [];
   for (const r of runs) {
@@ -123,7 +121,7 @@ export function groupRunsByDay<T extends { runDate: string }>(runs: T[]): { date
   return groups;
 }
 
-/** 409 dari backend (dibaca dari details.reason, bukan teks Inggris) → kalimat petani. */
+/** 409 dari backend (details.reason) → kalimat petani. */
 export function irrigationErrorMessage(e: unknown): string {
   if (e instanceof ApiRequestError && e.details) {
     if (e.details.reason === "DUPLICATE_TIME") return `Jam ${String(e.details.time ?? "itu")} sudah ada di jadwal. Pilih jam lain.`;

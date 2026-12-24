@@ -30,7 +30,7 @@ export function Banner({ tone, icon, children, action }: { tone: Tone; icon: Rea
 
 const iconCls = "size-5";
 
-/** Banner dari overview: koneksi ke perangkat putus, memakai baterai, mode percobaan. Bahasa sehari-hari. */
+/** Banner dari overview: koneksi putus, memakai baterai, mode percobaan. */
 export function SystemBanners() {
   const flags = useOverview((o) => ({
     dev: o.system.mode === "DEVELOPMENT",
@@ -62,10 +62,10 @@ export function SystemBanners() {
   );
 }
 
-/** Sensor tidak mengirim data lebih dari ini = angka di layar mungkin sudah lama (bukan masalah internet HP). */
+/** Lebih lama dari ini tanpa data sensor = angka di layar mungkin sudah basi. */
 export const STALE_AFTER_MS = 10 * 60 * 1000;
 
-/** Internet HP baik tetapi greenhouse diam: angka di layar adalah data terakhir. Tidak tampil bila belum pernah ada data. */
+/** Internet baik tetapi greenhouse diam. Tidak tampil bila belum pernah ada data. */
 export function StaleDataBanner() {
   const online = useIsOnline();
   const lastReceived = useLatestReceivedAt();
@@ -79,7 +79,7 @@ export function StaleDataBanner() {
   );
 }
 
-/** Offline/server diam: angka = data terakhir di HP ini; sebutkan kapan agar tidak dikira terkini. */
+/** Offline: sebutkan waktu data terakhir agar tidak dikira terkini. */
 export function OfflineBanner() {
   const online = useIsOnline();
   const q = useOverview((o) => o.system.generatedAt);
@@ -102,7 +102,7 @@ export function OfflineBanner() {
   );
 }
 
-/** Peringatan 5 menit sebelum sesi 7 hari (refresh token) habis. */
+/** Peringatan 5 menit sebelum refresh token (7 hari) habis. */
 export function SessionExpiryBanner({ expiresAt, onRelogin }: { expiresAt: string; onRelogin: () => void }) {
   const now = useNow();
   const left = Math.round((Date.parse(expiresAt) - now) / 1000);

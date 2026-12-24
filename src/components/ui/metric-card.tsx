@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { Badge, softTone, type Tone } from "./status";
 
-/** Penilaian nilai terhadap rentang acuan, mis. { tone: "ok", label: "Sesuai target" }. */
+/** Penilaian terhadap rentang acuan, mis. { tone: "ok", label: "Sesuai target" }. */
 export type MetricStatus = { tone: Tone; label: string };
 
 type MetricCardProps = {
@@ -18,13 +18,13 @@ type MetricCardProps = {
   /** Satu baris teks bantu (mis. "diperbarui 12 dtk lalu"). */
   hint?: ReactNode;
   href?: string;
-  /** Nada kartu: warn/danger mewarnai kotak ikon saja; kartunya tetap putih seperti kartu lain. */
+  /** warn/danger hanya mewarnai kotak ikon; kartunya tetap putih. */
   tone?: "default" | "accent" | "warn" | "danger";
   badge?: ReactNode;
-  /** Badge penilaian nilai; hanya diisi bila ada rentang acuan dari backend. */
+  /** Badge penilaian; hanya diisi bila backend memberi rentang acuan. */
   status?: MetricStatus | null;
   stale?: boolean;
-  /** Sensor belum mengirim angka: `value` berisi kata (mis. "Belum terbaca"), ditulis lebih kecil berwarna peringatan. */
+  /** Sensor belum mengirim angka: `value` berisi kata, ditulis lebih kecil berwarna peringatan. */
   unread?: boolean;
   compact?: boolean;
   className?: string;
@@ -32,10 +32,9 @@ type MetricCardProps = {
 
 const iconTone: Record<NonNullable<MetricCardProps["tone"]>, Tone> = { default: "ok", accent: "ok", warn: "warn", danger: "danger" };
 
-/** Status hanya mewarnai kotak ikon & badge. Dengan `href` seluruh kartu jadi tautan (panah kecil di
- *  pojok), agar grid tak dipenuhi tombol panah terpisah. */
+/** Status hanya mewarnai kotak ikon & badge. Dengan `href` seluruh kartu jadi tautan. */
 export function MetricCard({ label, icon: Icon, value, unit, hint, href, tone = "default", badge, status, stale, unread, compact, className }: MetricCardProps) {
-  // Angka panjang (mis. EC "1.242 µS/cm") sedikit diperkecil agar tidak meluap dari kartu.
+  // Angka panjang diperkecil agar tidak meluap dari kartu.
   const long = (value?.length ?? 0) + (unit?.length ?? 0) > 8;
   const cls = cn(
     "@container relative flex min-w-0 flex-col overflow-hidden rounded-card bg-card text-ink shadow-card ring-1 ring-line",

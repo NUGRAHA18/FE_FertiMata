@@ -4,7 +4,7 @@ import { afterEach } from "vitest";
 
 afterEach(() => cleanup());
 
-// jsdom belum mengimplementasikan <dialog>.showModal()/close().
+// jsdom belum punya <dialog>.showModal()/close().
 if (typeof HTMLDialogElement !== "undefined" && !HTMLDialogElement.prototype.showModal) {
   HTMLDialogElement.prototype.showModal = function () {
     this.setAttribute("open", "");
@@ -14,7 +14,7 @@ if (typeof HTMLDialogElement !== "undefined" && !HTMLDialogElement.prototype.sho
   };
 }
 
-// jsdom belum punya matchMedia (dipakai tema "Ikuti sistem"); anggap selalu tidak cocok.
+// jsdom belum punya matchMedia (tema "Ikuti sistem"); anggap tidak cocok.
 if (typeof window !== "undefined" && !window.matchMedia) {
   window.matchMedia = (query: string) =>
     ({
@@ -29,7 +29,7 @@ if (typeof window !== "undefined" && !window.matchMedia) {
     }) as MediaQueryList;
 }
 
-// jsdom belum punya scrollIntoView (Panduan menggulir ke #anchor).
+// jsdom belum punya scrollIntoView (dipakai Panduan).
 if (typeof Element !== "undefined" && !Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = () => {};
 }

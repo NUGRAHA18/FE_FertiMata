@@ -24,11 +24,11 @@ const connectionText: Record<ConnectionState, string> = {
   disconnected: "Koneksi terputus",
 };
 
-/** Tombol bulat transparan di atas hijau tua (panduan, lonceng, kembali). */
+/** Tombol bulat transparan di atas hijau tua. */
 export const heroBtn =
   "relative grid size-10 shrink-0 place-items-center rounded-full bg-hero-chip text-hero-fg transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
-/** Ref callback stabil untuk satu slot (callback baru tiap render akan memicu set state berulang). */
+/** Ref callback stabil per slot; callback baru tiap render memicu set state berulang. */
 function useSlotRef(key: HeroSlotKey) {
   const { setHeroSlot } = useShell();
   return useCallback((el: HTMLDivElement | null) => setHeroSlot(key, el), [setHeroSlot, key]);
@@ -56,7 +56,7 @@ function Greeting() {
   );
 }
 
-/** Baris status Beranda: koneksi (bukan tombol) di kiri, peringatan (tombol) di kanan. */
+/** Baris status Beranda: koneksi di kiri, tombol peringatan di kanan. */
 function StatusRow() {
   const { alertCount, connection, openAlertDrawer } = useShell();
   const tone = connection === "connected" ? "ok" : connection === "connecting" ? "neutral" : "warn";
@@ -82,8 +82,8 @@ function StatusRow() {
   );
 }
 
-/** Kepala halaman ponsel (< 768 px). Beranda: sapaan + tanggal + status; halaman lain: logo/tombol
- * kembali, judul, dan kontrol halaman. Isi halaman menumpang di tepi bawahnya (AppShell). */
+/** Kepala halaman ponsel (< 768 px). Beranda: sapaan, tanggal, status; halaman lain: logo/tombol kembali,
+ * judul, dan kontrol. */
 export function MobileHero({ initials }: { initials: string }) {
   const { alertCount, openAlertDrawer } = useShell();
   const pathname = usePathname();
@@ -138,7 +138,7 @@ export function MobileHero({ initials }: { initials: string }) {
         <>
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center">
-              {/* Diisi tombol kembali oleh PageHeader halaman detail; kosong → logo. */}
+              {/* Diisi tombol kembali oleh PageHeader; kosong → logo. */}
               <div ref={leadRef} className="peer empty:hidden" />
               <Logo className="size-10 rounded-[12px] shadow-none ring-white/30 peer-[:not(:empty)]:hidden" />
             </div>

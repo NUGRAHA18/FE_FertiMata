@@ -31,12 +31,12 @@ function describe(f: DetectionFilter) {
 }
 
 export default function AiPage() {
-  // Filter backend eksklusif: hanya satu yang aktif (stasiun ATAU tipe).
+  // Backend hanya menerima satu filter: stasiun ATAU tipe.
   const [filter, setFilter] = useState<DetectionFilter>({ kind: "none" });
   const [page, setPage] = useState(0);
   const q = useDetections(filter, page, 12);
   const trolley = useTrolleyStation();
-  // Pemeriksaan daun dan keputusan AI hanya berguna bila layanan AI siap; bila tidak, layar fokus ke galeri foto.
+  // Bila layanan AI belum siap, halaman hanya menampilkan galeri foto.
   const ai = useAiStatus().data;
   const aiReady = !!ai?.configured && !!ai?.reachable;
   const apply = (f: DetectionFilter) => {

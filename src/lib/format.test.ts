@@ -133,7 +133,7 @@ describe("alertHeadline & alertBody", () => {
     expect(alertBody("x", { type: "IRRIGATION_AI_FALLBACK", metadata: { reasonCode: "AI_UNAVAILABLE", time: "06:00" } })).toBe(
       "Siram jam 06:00 memakai durasi cadangan karena AI tidak bisa dipakai: layanan AI tidak menjawab.",
     );
-    // Tanpa foto patroli terbaru BE tidak memanggil AI; jangan jatuh ke "layanan AI tidak menjawab".
+    // Tanpa foto patroli baru, BE tidak memanggil AI; jangan tampil sebagai "layanan AI tidak menjawab".
     expect(alertBody("x", { type: "IRRIGATION_AI_FALLBACK", metadata: { reasonCode: "AI_NO_PHOTO" } })).toMatch(/belum ada foto kamera 24 jam terakhir/);
     const fert = alertBody("x", { type: "FERTILIZATION_SKIPPED", metadata: { reasonCode: "AI_NO_PHOTO", status: "SKIPPED" } });
     expect(fert).toMatch(/belum ada foto daun dari kamera 3 hari terakhir/);
@@ -159,7 +159,7 @@ describe("peringatan jadwal siram", () => {
         metadata: { scheduleId: 1, time: "06:00", result: "SKIPPED", reasonCode: "EXCLUSIVE_OPERATION", conflictingActuatorCode: "DOSING-N" },
       }),
     ).toBe("Penyiraman jam 06:00 dibatalkan demi keamanan: DOSING-N sedang berjalan. Jadwal berikutnya tetap berjalan.");
-    // Entri overview: tanpa metadata, hanya alertType + kode (failureCode = reasonCode).
+    // Entri overview hanya punya alertType + kode, tanpa metadata.
     expect(alertBody("Irrigation scheduled at 06:00 did not start: x", { type: "IRRIGATION_SKIPPED", failureCode: "FLOAT_LOW" })).toBe(
       "Penyiraman dibatalkan demi keamanan: air drum rendah. Jadwal berikutnya tetap berjalan.",
     );

@@ -4,7 +4,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 type CardProps = ComponentProps<"section"> & {
-  /** Ponsel: tanpa kartu pembungkus — judul seksi dan isinya langsung di latar halaman. Tablet ke atas tetap kartu. */
+  /** Ponsel: tanpa kartu pembungkus, isi langsung di latar halaman. */
   mobileBare?: boolean;
 };
 
@@ -21,7 +21,7 @@ export function Card({ className, mobileBare, ...props }: CardProps) {
   );
 }
 
-/** Item di dalam kartu (baris perangkat, aktivitas, dll.) — satu tingkat lebih terang. */
+/** Item di dalam kartu, satu tingkat lebih terang. */
 export function Inset({ className, ...props }: ComponentProps<"div">) {
   return <div className={cn("rounded-inner bg-card-2 p-3.5 ring-1 ring-line", className)} {...props} />;
 }
@@ -29,11 +29,11 @@ export function Inset({ className, ...props }: ComponentProps<"div">) {
 type CardHeaderProps = {
   title: ReactNode;
   icon?: LucideIcon;
-  /** Tautan detail — dirender sebagai tombol persegi kecil ↗ di pojok kanan atas. */
+  /** Tautan detail, tombol ↗ di pojok kanan atas. */
   href?: string;
   hrefLabel?: string;
   action?: ReactNode;
-  /** Pasangan Card `mobileBare`: di ponsel tampil sebagai judul seksi + tautan teks "Lihat semua". */
+  /** Pasangan `mobileBare`: di ponsel jadi judul seksi + tautan "Lihat semua". */
   mobileSection?: boolean;
   className?: string;
 };
@@ -72,7 +72,7 @@ export function SectionLink({ href, label, text = "Lihat semua", className }: { 
   );
 }
 
-/** Judul seksi tanpa kartu (judul kiri, tautan opsional kanan), untuk grup yang tak perlu dibungkus lagi. */
+/** Judul seksi tanpa kartu, dengan tautan opsional. */
 export function SectionHeader({ id, title, href, linkLabel, className }: { id?: string; title: ReactNode; href?: string; linkLabel?: string; className?: string }) {
   return (
     <div className={cn("mb-3 flex items-center justify-between gap-3 md:mb-3.5", className)}>
@@ -91,7 +91,6 @@ export function CornerLink({ href, label, className }: { href: string; label: st
       aria-label={label}
       title={label}
       className={cn(
-        // Navigasi kecil, bukan aksi utama: transparan, ikon hijau tua, hover hijau sangat muda.
         "grid size-8 shrink-0 place-items-center rounded-[10px] text-accent-ink ring-1 ring-line transition hover:bg-accent-soft hover:ring-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         className,
       )}

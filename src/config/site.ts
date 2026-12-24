@@ -1,5 +1,4 @@
-// Kosong = origin halaman (Caddy di Jetson meneruskan /api & /ws), jadi tunnel maupun IP LAN jalan.
-// Default dev :8080 agar `npm run dev` jalan tanpa .env.local.
+// Kosong = origin halaman (Caddy meneruskan /api & /ws), jadi tunnel maupun IP LAN jalan. Bawaan dev: :8080.
 const devDefault = process.env.NODE_ENV === "production" ? "" : "http://localhost:8080";
 
 export const productName = "FertiMata";
@@ -16,7 +15,7 @@ export function apiOrigin(): string {
   return siteConfig.apiBaseUrl || window.location.origin;
 }
 
-/** URL WebSocket STOMP: `wsUrl`, atau ws(s)://<host halaman>/ws bila kosong. Hanya dipanggil di browser. */
+/** URL WebSocket STOMP; bila `wsUrl` kosong memakai host halaman. Hanya dipanggil di browser. */
 export function realtimeUrl(): string {
   if (siteConfig.wsUrl) return siteConfig.wsUrl;
   const scheme = window.location.protocol === "https:" ? "wss" : "ws";

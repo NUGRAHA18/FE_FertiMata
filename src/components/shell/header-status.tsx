@@ -34,7 +34,7 @@ export function ConnectionIndicator({ state, compact }: { state: ConnectionState
   );
 }
 
-/** Pill "N Peringatan ↗" — membuka daftar peringatan yang belum ditangani. */
+/** Pill "N Peringatan", membuka daftar yang belum ditangani. */
 export function AlertPill({ count }: { count: number }) {
   const { openAlertDrawer } = useShell();
   return (

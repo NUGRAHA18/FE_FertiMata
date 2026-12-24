@@ -9,10 +9,9 @@ import { deviceNameLabel, deviceTypeLabel, formatDuration, livenessLabel, powerS
 import { DevicePicto, pictoTile } from "@/components/icons/pictos";
 import { cn } from "@/lib/cn";
 
-/** Terhubung · Terputus · Belum pernah terhubung (tidak diketahui). */
 export const livenessTone: Record<string, Tone> = { ONLINE: "ok", OFFLINE: "danger", UNKNOWN: "neutral" };
 
-/** Chip masalah perangkat: terputus, belum pernah terhubung, memakai baterai. */
+/** Chip masalah perangkat. */
 export function DeviceIssueChips({ s }: { s: Pick<DeviceStatus, "status" | "onBackupPower" | "powerSource" | "lastSeenAt"> }) {
   return (
     <>
@@ -28,7 +27,7 @@ export function DeviceIssueChips({ s }: { s: Pick<DeviceStatus, "status" | "onBa
   );
 }
 
-/** "kabar terakhir 40 dtk lalu" (timeout dari backend hanya ditampilkan bila detail diminta). */
+/** "kabar terakhir 40 dtk lalu"; timeout hanya ditampilkan bila diminta. */
 export function LastSeen({ s, withTimeout }: { s: Pick<DeviceStatus, "lastSeenAt" | "offlineTimeoutSeconds">; withTimeout?: boolean }) {
   return (
     <span>
@@ -46,10 +45,10 @@ type DeviceRowProps = {
   className?: string;
 };
 
-/** Item perangkat: ikon tipe, nama, jenis, dan status satu baris (titik + teks + kabar terakhir). */
+/** Satu baris perangkat: ikon, nama, jenis, dan status. */
 export function DeviceRow({ status: s, name: rawName, type, href, className }: DeviceRowProps) {
   const name = deviceNameLabel(rawName) ?? s.deviceCode;
-  // Terputus atau memakai baterai: bingkai kartu sedikit kemerahan, selain itu netral.
+  // Bingkai kemerahan bila terputus atau memakai baterai.
   const problem = s.status === "OFFLINE" || s.onBackupPower;
   const body = (
     <div className="flex items-start gap-3">

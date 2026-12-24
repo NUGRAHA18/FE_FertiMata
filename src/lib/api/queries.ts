@@ -11,7 +11,7 @@ import type { Actuator, ActuatorCommand, DashboardOverview, Device, Sensor, Sens
 
 // ── Dashboard ────────────────────────────────────────────────────────────────
 
-/** Overview: satu request untuk layar pertama. Juga menyemai peta pembacaan terakhir. */
+/** Satu request untuk layar pertama; juga mengisi peta pembacaan terakhir. */
 export function useOverview<T = DashboardOverview>(select?: (o: DashboardOverview) => T) {
   const qc = useQueryClient();
   return useQuery({
@@ -19,7 +19,7 @@ export function useOverview<T = DashboardOverview>(select?: (o: DashboardOvervie
     queryFn: async ({ signal }) => {
       const o = await api.getOverview(signal);
       qc.setQueryData<ReadingMap>(qk.readings, (prev) => mergeReadings(prev, o.sensors.latestReadings));
-      // Overview baru sudah mencakup aktivitas yang tiba lewat WebSocket sebelumnya.
+      // Overview baru sudah mencakup aktivitas WebSocket sebelumnya.
       qc.setQueryData<LiveActivity[]>(qk.liveActivity, []);
       return o;
     },
@@ -30,7 +30,7 @@ export function useOverview<T = DashboardOverview>(select?: (o: DashboardOvervie
 function readingsQuery<T>(select: (m: ReadingMap) => T) {
   return {
     queryKey: qk.readings,
-    // Peta ini hanya diisi dari overview & WebSocket; tidak pernah di-fetch sendiri.
+    // Hanya diisi dari overview & WebSocket, tidak pernah di-fetch sendiri.
     queryFn: () => ({}) as ReadingMap,
     enabled: false,
     staleTime: Infinity,
@@ -38,7 +38,7 @@ function readingsQuery<T>(select: (m: ReadingMap) => T) {
   };
 }
 
-/** Pembacaan terakhir untuk satu metric key. Re-render hanya bila pembacaan itu berubah. */
+/** Pembacaan terakhir satu metric key; re-render hanya bila pembacaan itu berubah. */
 export function useReadingByMetric(metricKey: string): SensorReading | undefined {
   const select = useCallback(
     (m: ReadingMap) => {
@@ -58,7 +58,7 @@ export function useReadingBySensor(sensorId: number): SensorReading | undefined 
   return useQuery(readingsQuery(select)).data;
 }
 
-/** Waktu (ms) backend terakhir menerima pembacaan sensor apa pun; 0 bila belum ada. */
+/** Waktu (ms) backend terakhir menerima data sensor; 0 bila belum ada. */
 export function useLatestReceivedAt(): number {
   return (
     useQuery(
@@ -101,7 +101,7 @@ export function useSensors<T = Sensor[]>(select?: (s: Sensor[]) => T) {
   return useQuery({ queryKey: qk.sensors, queryFn: ({ signal }) => api.getSensors(undefined, signal), select });
 }
 
-/** Semua sensor termasuk yang dimatikan (`includeDisabled`), untuk ditinjau di Pengaturan. */
+/** Semua sensor termasuk yang dimatikan. */
 export function useAllSensors() {
   return useQuery({ queryKey: qk.sensorsAll, queryFn: ({ signal }) => api.getSensors(undefined, signal, true) });
 }
@@ -110,7 +110,7 @@ export function useSensor(id: number) {
   return useQuery({ queryKey: qk.sensor(id), queryFn: ({ signal }) => api.getSensor(id, signal), enabled: Number.isFinite(id) });
 }
 
-/** Pembacaan terakhir satu sensor: dari peta realtime bila ada, jika tidak GET /latest (404 = belum ada). */
+/** Pembacaan terakhir satu sensor: peta realtime bila ada, selain itu GET /latest (404 = belum ada). */
 export function useSensorLatest(id: number) {
   const fromMap = useReadingBySensor(id);
   const q = useQuery({
@@ -134,7 +134,7 @@ export function usePatchSensor(id: number) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (patch: api.SensorPatch) => api.patchSensor(id, patch),
-    // Event SENSOR_UPDATED menyusul untuk operator lain; di sini cache langsung diperbarui.
+    // Langsung perbarui cache; event SENSOR_UPDATED untuk operator lain menyusul.
     onSuccess: (s) => applySensor(qc, s),
   });
 }
@@ -165,7 +165,7 @@ export function useSensorCalibrations(sensorId: number) {
   return useQuery({ queryKey: qk.sensorCalibrations(sensorId), queryFn: ({ signal }) => api.getSensorCalibrations(sensorId, signal) });
 }
 
-/** Model baru berlaku untuk pembacaan berikutnya: angka terakhir & riwayat diambil ulang. */
+/** Model baru mengubah pembacaan, jadi angka terakhir & riwayat diambil ulang. */
 function useInvalidateCalibration(sensorId: number) {
   const qc = useQueryClient();
   return () => {
@@ -174,7 +174,7 @@ function useInvalidateCalibration(sensorId: number) {
   };
 }
 
-/** `save: false` hanya menghitung (pratinjau); `save: true` menyimpan sebagai kalibrasi baru. */
+/** `save: false` hanya pratinjau; `save: true` menyimpan kalibrasi baru. */
 export function useFitCalibration(sensorId: number) {
   const invalidate = useInvalidateCalibration(sensorId);
   return useMutation({
@@ -222,7 +222,7 @@ export function useActuators<T = Actuator[]>(select?: (a: Actuator[]) => T) {
   });
 }
 
-/** Semua aktuator termasuk yang dimatikan, untuk diaktifkan kembali di Pengaturan. */
+/** Semua aktuator termasuk yang dimatikan. */
 export function useAllActuators() {
   return useQuery({
     queryKey: qk.actuatorsAll,
@@ -282,7 +282,7 @@ export function useDispensed(actuatorId: number, range: string, ms: number) {
   });
 }
 
-/** Status perintah yang dilacak (diisi dari respons 202 lalu event ACTUATOR_COMMAND_UPDATED). */
+/** Status perintah yang dilacak: dari respons 202, lalu event ACTUATOR_COMMAND_UPDATED. */
 export function useTrackedCommand(uid: string | null): ActuatorCommand | undefined {
   return useQuery({
     queryKey: qk.command(uid ?? "-"),
@@ -297,7 +297,7 @@ export function useSendCommand(actuatorId: number) {
   return useMutation({
     mutationFn: (req: api.CommandRequest) => api.sendActuatorCommand(actuatorId, req),
     onSuccess: (cmd) => {
-      // Event realtime bisa tiba lebih dulu dari respons 202; jangan timpa status yang lebih maju.
+      // Event realtime bisa tiba sebelum respons 202; jangan timpa status yang lebih maju.
       qc.setQueryData<ActuatorCommand>(qk.command(cmd.commandUid), (prev) => prev ?? cmd);
     },
   });
@@ -305,8 +305,7 @@ export function useSendCommand(actuatorId: number) {
 
 // ── Jadwal siram ─────────────────────────────────────────────────────────────
 
-/** Diambil ulang tiap menit supaya "berikutnya" dan hasil terakhir ikut berubah setelah jam siram; tiap 10 detik
- *  selama hasil terakhir belum final (menunggu pemupukan / menunggu jawaban perangkat). */
+/** Diambil ulang tiap menit, atau tiap 10 detik selama hasil terakhir belum final. */
 export function useIrrigationSchedules() {
   return useQuery({
     queryKey: qk.irrigationSchedules,
@@ -325,10 +324,8 @@ export const usePatchIrrigation = () =>
   useIrrigationMutation(({ id, body }: { id: number; body: Partial<api.IrrigationInput> }) => api.patchIrrigationSchedule(id, body));
 export const useDeleteIrrigation = () => useIrrigationMutation((id: number) => api.deleteIrrigationSchedule(id));
 
-/** Riwayat siram. Baris yang belum final (menunggu pemupukan / menunggu jawaban pompa) diperbarui di tempat oleh
- *  backend, jadi diambil ulang tiap 10 detik selama ada; selain itu tiap menit. */
-/** Mode lama siram. Backend lama belum punya rute ini: galat apa pun (404 dan lainnya) berarti "tidak ada" → `data` kosong,
- *  kartu mode tidak tampil dan perilaku lama tetap berjalan. Tanpa coba ulang supaya 404 tidak menunda halaman. */
+/** Mode lama siram. Galat apa pun (mis. 404 dari backend lama) berarti fitur tidak ada: `data` kosong dan
+ * kartu tidak tampil. Tanpa coba ulang supaya 404 tidak menunda halaman. */
 export function useIrrigationMode() {
   return useQuery({
     queryKey: qk.irrigationMode,
@@ -348,11 +345,12 @@ export function useSetIrrigationMode() {
       void qc.invalidateQueries({ queryKey: qk.irrigationRunsRoot });
       void qc.invalidateQueries({ queryKey: qk.irrigationSchedules });
     },
-    // Setelah penolakan (mis. AI_NOT_READY) status kesiapan mungkin sudah berubah.
+    // Setelah ditolak (mis. AI_NOT_READY), status kesiapan mungkin sudah berubah.
     onError: () => void qc.invalidateQueries({ queryKey: qk.irrigationMode }),
   });
 }
 
+/** Riwayat siram. Baris yang belum final diperbarui backend, jadi diambil ulang tiap 10 detik; selain itu tiap menit. */
 export function useIrrigationRuns(page: number, size = 10) {
   return useQuery({
     queryKey: qk.irrigationRuns(page, size),
@@ -364,7 +362,7 @@ export function useIrrigationRuns(page: number, size = 10) {
 
 // ── Pemupukan otomatis ───────────────────────────────────────────────────────
 
-/** Belum ada event realtime untuk pemupukan: diambil ulang tiap 10 detik selama berjalan, selain itu tiap menit. */
+/** Belum ada event realtime: diambil ulang tiap 10 detik selama berjalan, selain itu tiap menit. */
 export function useFertilizationSchedule() {
   return useQuery({
     queryKey: qk.fertilizationSchedule,
@@ -410,7 +408,7 @@ export function useSetFertilizationDose() {
 
 // ── Layanan AI ───────────────────────────────────────────────────────────────
 
-/** BE menyimpan hasil cek 15 dtk; cek ulang tiap 30 dtk dan saat jendela kembali fokus. */
+/** Backend menyimpan hasil cek 15 detik; cek ulang tiap 30 detik dan saat jendela kembali fokus. */
 export function useAiStatus() {
   return useQuery({
     queryKey: qk.aiStatus,
@@ -465,7 +463,7 @@ export function useCycleToday(enabled = true) {
   return useQuery({ queryKey: qk.cycleToday, queryFn: ({ signal }) => api.getCycleToday(signal), staleTime: 60_000, enabled });
 }
 
-/** Simpan tanggal semai. Jawaban backend langsung jadi HST & fase; overview diambil ulang. */
+/** Simpan tanggal semai; HST & fase langsung dari respons, overview diambil ulang. */
 export function useSetSowingDate() {
   const qc = useQueryClient();
   return useMutation({
@@ -493,7 +491,7 @@ export function useCreatePlant() {
   });
 }
 
-/** Menghapus tanaman terakhir juga mengosongkan tanggal semai di backend → umur & overview diambil ulang. */
+/** Menghapus tanaman terakhir mengosongkan tanggal semai, jadi umur & overview diambil ulang. */
 export function useDeletePlant() {
   const qc = useQueryClient();
   return useMutation({

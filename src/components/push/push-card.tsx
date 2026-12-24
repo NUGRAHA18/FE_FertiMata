@@ -16,7 +16,7 @@ import { qk } from "@/lib/api/query-keys";
 import { severityLabel } from "@/lib/format";
 import { currentSubscription, disablePush, enablePush, pushSupport, sameServerKey, type PushSupport } from "@/lib/push";
 
-// Berlaku untuk semua peran (termasuk Pemantau). Status langganan dari browser; jumlah perangkat dari backend.
+// Untuk semua peran. Status langganan dari browser; jumlah perangkat dari backend.
 
 type State = "loading" | "on" | "off" | "blocked";
 
@@ -45,7 +45,7 @@ function pushErrorMessage(e: unknown): string {
 export function PushCard() {
   const qc = useQueryClient();
   const config = useQuery({ queryKey: qk.pushConfig, queryFn: ({ signal }) => getPushConfig(signal) });
-  // Dukungan hanya bisa dibaca di browser; saat render server = null (kerangka).
+  // Hanya bisa dibaca di browser; null saat render server.
   const support = useSyncExternalStore(noSubscribe, pushSupport, () => null);
   const [state, setState] = useState<State>("loading");
   const [endpoint, setEndpoint] = useState<string | null>(null);
@@ -54,7 +54,6 @@ export function PushCard() {
   const test = useMutation({ mutationFn: sendTestPush, onSuccess: () => void qc.invalidateQueries({ queryKey: qk.pushConfig }) });
   const publicKey = config.data?.publicKey ?? null;
 
-  // Status langganan dibaca dari browser (asinkron).
   useEffect(() => {
     let cancelled = false;
     if (support !== "ok") return;

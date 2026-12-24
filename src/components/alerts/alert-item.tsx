@@ -25,7 +25,7 @@ const severityBubble: Record<string, string> = {
 
 function RelatedLinks({ a }: { a: Alert }) {
   const links: { href: string; label: string }[] = [];
-  // Kode mesin (JETSON-01, TROLLEY-PATROL, ...) tidak ditampilkan ke petani; tautan memakai kata sehari-hari.
+  // Kode mesin tidak ditampilkan ke petani; tautan memakai kata sehari-hari.
   if (a.relatedDeviceId != null) links.push({ href: `/devices/${a.relatedDeviceId}`, label: "Buka perangkat" });
   if (a.relatedSensorId != null) links.push({ href: `/sensors/${a.relatedSensorId}`, label: "Buka sensor" });
   if (a.relatedActuatorId != null) links.push({ href: `/actuators/${a.relatedActuatorId}`, label: /^(TROLLEY|CAMERA)/.test(a.relatedActuatorCode ?? "") ? "Buka Kontrol Kamera" : "Buka Kontrol" });
@@ -41,13 +41,13 @@ function RelatedLinks({ a }: { a: Alert }) {
   );
 }
 
-/** Satu peringatan: ikon tingkat, judul, pesan, lalu satu tombol "Tandai sudah ditangani". */
+/** Satu peringatan dengan tombol "Tandai sudah ditangani". */
 export function AlertItem({ alert: a, compact }: { alert: Alert; compact?: boolean }) {
   const ack = useAcknowledgeAlert();
   const canWrite = useCanWrite();
   const tone = severityTone[a.severity] ?? "neutral";
   const Icon = severityIcon[a.severity] ?? Info;
-  // 409 = sudah ditangani (mis. oleh operator lain) — bukan kegagalan bagi pengguna.
+  // 409 = sudah ditangani operator lain, bukan kegagalan.
   const alreadyAcked = ack.error && (ack.error as { status?: number }).status === 409;
   return (
     <Inset className={cn(a.acknowledged && "opacity-75")}>

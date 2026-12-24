@@ -2,12 +2,11 @@ import { siteConfig } from "@/config/site";
 import { AI_NO_WATER_NEEDED, irrigationReasonText, isSafetyCode } from "@/lib/irrigation-reasons";
 import { fertilizationReasonText } from "@/lib/fertilization-reasons";
 
-// Formatter tampilan (waktu dalam WIB; input backend ISO-8601 UTC). Pengguna utama petani:
-// label memakai kata sehari-hari, bukan istilah teknis (liveness, interlock, broker).
+// Formatter tampilan (WIB; input ISO-8601 UTC). Label memakai kata sehari-hari untuk petani.
 
 const TZ = siteConfig.timeZone;
 
-/** Satuan dari data backend → bentuk tampilan. */
+/** Satuan backend → bentuk tampilan. */
 export function formatUnit(unit: string | null | undefined): string {
   if (!unit) return "";
   switch (unit) {
@@ -31,7 +30,7 @@ export function parseDecimal(v: string): number | undefined {
   return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : Number.NaN;
 }
 
-/** Angka berformat id-ID; jumlah desimal menyesuaikan besarnya nilai. */
+/** Angka id-ID; jumlah desimal menyesuaikan besarnya nilai. */
 export function formatNumber(value: number | null | undefined, maxFractionDigits?: number): string | null {
   if (value == null || !Number.isFinite(value)) return null;
   const abs = Math.abs(value);
@@ -134,7 +133,7 @@ export function formatTime(v: string | number | Date | null | undefined, withSec
 
 // ── Label domain ─────────────────────────────────────────────────────────────
 
-/** Label sumber listrik. Keputusan "pakai baterai" tetap memakai onBackupPower dari backend. */
+/** Label sumber listrik. Status "pakai baterai" tetap dari onBackupPower backend. */
 export function powerSourceLabel(source: string | null | undefined): string {
   if (!source) return "Tidak diketahui";
   switch (source.toUpperCase()) {
@@ -231,13 +230,13 @@ const actuatorTypeLabels: Record<string, string> = {
   STIRRER: "Pengaduk pupuk",
   SENSOR_POWER: "Daya sensor EC",
   CAMERA_PAN: "Arah kamera (timur/barat)",
-  // Tipe lama (sebelum Rev A); barisnya dinonaktifkan tapi masih muncul di riwayat.
+  // Tipe sebelum Rev A; masih muncul di riwayat.
   SAMPLING_PUMP: "Pompa pengambil sampel",
   FILL_VALVE: "Kran pengisian",
   ILLUMINATION: "Lampu kamera",
   TROLLEY_MOTOR: "Kereta kamera (jalan)",
   TROLLEY_DIRECTION: "Kereta kamera (arah)",
-  // Aktuator virtual (BE-1): urutan yang dijalankan edge agent.
+  // Aktuator virtual (BE-1), dijalankan edge agent.
   TROLLEY_PATROL: "Patroli kamera",
   TROLLEY_POSITION: "Kereta kamera (pindah stasiun)",
 };
@@ -266,7 +265,7 @@ export function roleLabel(role: string | null | undefined): string {
   return roleLabels[role] ?? role;
 }
 
-/** Kode stasiun trolley: 0 → HOME, n → ST-0n (Rev A: 1–10). */
+/** Kode stasiun trolley: 0 → HOME, n → ST-0n. */
 export function stationCode(n: number): string {
   return n <= 0 ? "HOME" : `ST-${String(n).padStart(2, "0")}`;
 }
@@ -278,7 +277,7 @@ export function panDirectionLabel(dir: string | null | undefined): string | null
   return panDirectionLabels[dir.toUpperCase()] ?? dir;
 }
 
-/** Posisi kereta kamera untuk manusia: "di posisi awal", "di stasiun 3", "belum dilaporkan". */
+/** Posisi kereta: "di posisi awal", "di stasiun 3", "belum dilaporkan". */
 export function stationLabel(n: number | null | undefined): string {
   if (n == null || !Number.isFinite(n)) return "belum dilaporkan";
   const r = Math.round(n);
@@ -292,7 +291,7 @@ function durationWords(seconds: number): string {
   return `${seconds} detik`;
 }
 
-/** Judul peringatan backend (bahasa Inggris) → bahasa sehari-hari. Dipakai bila `type` tidak tersedia. */
+/** Judul peringatan backend → bahasa sehari-hari, dipakai bila `type` tidak ada. */
 const alertTitleLabels: Record<string, string> = {
   "Device offline": "Perangkat terputus",
   "Device back online": "Perangkat terhubung kembali",
@@ -313,12 +312,12 @@ export function alertTitleLabel(title: string): string {
 
 const str = (v: unknown) => (typeof v === "string" && v ? v : null);
 
-/** `metadata.failureCode` (backend ≥ 30 Okt 2026), atau `reasonCode` — sama seperti `failureCode` aktivitas. */
+/** `metadata.failureCode` (BE ≥ 30 Okt 2026), atau `reasonCode`. */
 export function alertFailureCode(metadata: Record<string, unknown> | null | undefined): string | null {
   return str(metadata?.failureCode) ?? str(metadata?.reasonCode);
 }
 
-/** Urutan: kode di data, label tipe, terjemahan judul lama, judul mentah. Tidak menebak dari teks pesan. */
+/** Urutan: kode di data, label tipe, terjemahan judul lama, judul mentah. */
 export function alertHeadline(type: string | null, title: string, failureCode?: string | null): string {
   if (failureCode === "NO_RESPONSE") return "Perangkat tidak menjawab perintah";
   if (type === "IRRIGATION_SKIPPED" && failureCode === AI_NO_WATER_NEEDED) return "Tidak perlu siram (keputusan AI)";
@@ -336,7 +335,7 @@ type AlertBodyContext = {
 };
 
 
-/** Disusun dari kode di data bila ada (NO_RESPONSE, IRRIGATION_* + reasonCode); selain itu terjemahan pesan. */
+/** Disusun dari kode di data bila ada; selain itu terjemahan pesan. */
 export function alertBody(message: string, ctx: AlertBodyContext): string {
   if (ctx.type === "IRRIGATION_AI_FALLBACK") {
     const m = ctx.metadata ?? {};
@@ -352,7 +351,7 @@ export function alertBody(message: string, ctx: AlertBodyContext): string {
     if (code === AI_NO_WATER_NEEDED) return `Penyiraman${at} tidak dijalankan: AI menilai tanah masih cukup basah. Ini normal.`;
     if (code === "FERTILIZATION_IN_PROGRESS") return `Penyiraman${at} dilewati karena pemupukan sedang berjalan. Penyiraman sesudah pupuk tetap dijalankan.`;
     const reason = irrigationReasonText(code, str(m.conflictingActuatorCode));
-    // Tanpa metadata (entri overview) hasilnya ditebak dari kode: kode aturan keselamatan = dibatalkan.
+    // Tanpa metadata (entri overview), hasil ditebak dari kode: kode aturan keselamatan = dibatalkan.
     const failed = m.result ? m.result === "FAILED" : !!ctx.failureCode && !isSafetyCode(ctx.failureCode);
     const what = failed ? "gagal" : "dibatalkan demi keamanan";
     return `Penyiraman${at} ${what}${reason ? `: ${reason}` : ""}. Jadwal berikutnya tetap berjalan.`;
@@ -380,13 +379,13 @@ const commandWords: Record<string, string> = {
   GOTO_STATION: "memindahkan",
 };
 
-/** "KODE: teks" dari perangkat → teks saja (kodenya untuk panel teknis, bukan untuk petani). */
+/** "KODE: teks" dari perangkat → teks saja. */
 function deviceReason(raw: string): string {
   const m = /^[A-Z][A-Z0-9_]{2,63}:\s*([\s\S]+)$/.exec(raw.trim());
   return m ? m[1] : raw;
 }
 
-// Pesan backend (untuk developer) → kalimat petani beserta langkah cek; pola tak dikenal tampil apa adanya.
+// Pesan backend → kalimat petani beserta langkah cek; pola tak dikenal tampil apa adanya.
 const alertMessageRules: [RegExp, (m: RegExpExecArray) => string][] = [
   [
     /^No message received from (\S+) for more than (\d+) seconds$/,
@@ -418,7 +417,7 @@ export function alertMessageLabel(message: string): string {
   return message;
 }
 
-/** Nama perangkat bawaan backend → nama yang dikenali petani. */
+/** Nama perangkat bawaan backend → nama untuk petani. */
 const deviceNameLabels: Record<string, string> = {
   "development edge device": "Komputer Simulasi (Dev)",
   "greenhouse edge device": "Komputer Utama Greenhouse",};

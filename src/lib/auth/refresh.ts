@@ -2,10 +2,10 @@ import { apiOrigin } from "@/config/site";
 import { loginResponseSchema } from "@/lib/api/types";
 import { endSession, getSession, saveSession } from "./session";
 
-/** Perbarui bila token akses habis dalam waktu ini. */
+/** Perbarui bila sisa umur token akses kurang dari ini. */
 export const REFRESH_LEEWAY_MS = 2 * 60_000;
 
-/** Pure: apakah token akses perlu diperbarui sekarang. */
+/** Apakah token akses perlu diperbarui sekarang. */
 export function needsRefresh(expiresAt: string, now: number = Date.now(), leewayMs = REFRESH_LEEWAY_MS): boolean {
   const t = Date.parse(expiresAt);
   return Number.isNaN(t) || t - now <= leewayMs;
@@ -13,7 +13,7 @@ export function needsRefresh(expiresAt: string, now: number = Date.now(), leeway
 
 let inFlight: Promise<boolean> | null = null;
 
-/** True bila sesi diperpanjang. Refresh token ditolak (401) → sesi diakhiri dengan alasan "expired". */
+/** True bila sesi diperpanjang. Refresh token ditolak (401) → sesi diakhiri ("expired"). */
 export function refreshSession(): Promise<boolean> {
   if (inFlight) return inFlight;
   inFlight = (async () => {
@@ -45,7 +45,7 @@ export function refreshSession(): Promise<boolean> {
   return inFlight;
 }
 
-/** Dipanggil sebelum setiap request ber-token: perbarui dulu bila sudah hampir habis. */
+/** Dipanggil sebelum setiap request ber-token. */
 export async function ensureFreshToken(): Promise<void> {
   const session = getSession();
   if (!session) return;

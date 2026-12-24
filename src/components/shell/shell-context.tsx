@@ -5,7 +5,7 @@ import type { ConnectionState } from "@/lib/realtime/stomp";
 
 export type { ConnectionState };
 
-/** Tempat di kepala hijau (ponsel) yang diisi PageHeader lewat portal: kiri-atas, judul, kontrol halaman. */
+/** Tempat di kepala hijau (ponsel) yang diisi PageHeader lewat portal. */
 export type HeroSlotKey = "lead" | "title" | "actions";
 type HeroSlots = Record<HeroSlotKey, HTMLElement | null>;
 

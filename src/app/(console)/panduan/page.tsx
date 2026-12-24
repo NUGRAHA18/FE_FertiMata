@@ -13,8 +13,8 @@ import { cn } from "@/lib/cn";
 import { filterGlossary, filterSections, glossary, guideSections, type GuideSection, type GuideTerm } from "@/lib/guide-content";
 import { visualGuideFor } from "@/lib/guide-visual";
 
-/* Isi di lib/guide-content.ts. Bagian terbuka mengikuti #anchor (ikon "?" halaman lain); hanya satu
- * terbuka sekaligus, kecuali saat mencari (semua yang cocok terbuka). */
+/* Isi di lib/guide-content.ts. Bagian terbuka mengikuti #anchor, satu per satu; saat
+ * mencari, semua yang cocok terbuka. */
 
 const GLOSSARY_ID = "istilah";
 
@@ -24,7 +24,7 @@ function subscribeHash(cb: () => void) {
   return () => window.removeEventListener("hashchange", cb);
 }
 const readHash = () => decodeURIComponent(window.location.hash.slice(1));
-/** Ganti #anchor tanpa melompat ke atas; replaceState tidak memicu hashchange, jadi dikirim sendiri. */
+/** Ganti #anchor tanpa menggulir. replaceState tidak memicu hashchange, jadi dikirim sendiri. */
 function setHash(id: string | null) {
   window.history.replaceState(window.history.state, "", id ? `#${id}` : window.location.pathname + window.location.search);
   window.dispatchEvent(new HashChangeEvent("hashchange"));
@@ -90,7 +90,7 @@ function Accordion({
 
 function SectionBody({ s, canWrite }: { s: GuideSection; canWrite: boolean }) {
   const visual = visualGuideFor(s.id);
-  // Penjelasan teks lengkap. Bagian yang sudah punya panduan bergambar melipatnya supaya petani melihat gambarnya dulu.
+  // Teks lengkap; dilipat bila bagian ini punya panduan bergambar.
   const detail = (
     <>
       <div>
@@ -173,7 +173,7 @@ export default function GuidePage() {
   const isOpen = (id: string) => searching || hash === id;
   const toggle = (id: string) => setHash(hash === id ? null : id);
 
-  // Dirender setelah sesi diketahui, jadi lompatan bawaan browser ke #anchor sudah lewat; gulir sendiri.
+  // Isi baru dirender setelah sesi diketahui, jadi gulir ke #anchor harus dilakukan sendiri.
   useEffect(() => {
     const id = readHash();
     if (id) document.getElementById(id)?.scrollIntoView({ block: "start" });

@@ -16,7 +16,7 @@ type BaseProps = {
   dismissible?: boolean;
 };
 
-/** <dialog> native: showModal() memberi focus trap, Esc, dan latar inert tanpa library. */
+/** <dialog> native: showModal() sudah memberi focus trap, Esc, dan latar inert. */
 function useNativeDialog(open: boolean) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -56,8 +56,8 @@ function Shell({
       }}
       className={cn(
         "m-0 max-h-none max-w-none bg-transparent p-0 text-ink backdrop:bg-black/40 backdrop:backdrop-blur-[2px]",
-        // w-full (bukan w-screen yang ikut menghitung lebar scrollbar) dan grid-cols-1 = minmax(0, 1fr):
-        // tanpa itu lebar kolom grid mengikuti isi terlebar dan panel meluap di layar sempit.
+        // w-full karena w-screen ikut menghitung scrollbar; grid-cols-1 supaya isi lebar tidak membuat panel
+        // meluap di layar sempit.
         variant === "modal"
           ? "fixed inset-0 h-dvh w-full grid-cols-1 place-items-end open:grid sm:place-items-center"
           : "fixed inset-0 h-dvh w-full justify-end open:flex",

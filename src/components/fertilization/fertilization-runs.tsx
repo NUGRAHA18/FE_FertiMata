@@ -75,7 +75,7 @@ function RunTech({ run }: { run: FertilizationRun }) {
 function RunItem({ run }: { run: FertilizationRun }) {
   const v = runView(run);
   const dose = run.status === "DONE" || run.status === "PARTIAL" || run.status === "IN_PROGRESS" ? doseSummary(run) : null;
-  // Hanya bila pompa benar-benar jalan; SKIPPED/FAILED tidak punya "lama" yang berarti.
+  // Lama hanya bermakna bila pompa benar-benar jalan.
   const took = dose && run.startedAt && run.finishedAt ? (Date.parse(run.finishedAt) - Date.parse(run.startedAt)) / 1000 : null;
   return (
     <li className="min-w-0 rounded-inner bg-card p-3 ring-1 ring-line">

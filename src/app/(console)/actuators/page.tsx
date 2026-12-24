@@ -23,7 +23,7 @@ function groupByDevice(list: Actuator[]) {
   return [...groups.entries()];
 }
 
-/** Relay mentah kereta (R2 jalan, R3 arah): hanya untuk teknisi saat servis, tertutup secara bawaan. */
+/** Relay mentah kereta (R2 jalan, R3 arah) untuk servis teknisi; tertutup secara bawaan. */
 function TrolleyService({ list }: { list: Actuator[] }) {
   if (!list.length) return null;
   return (

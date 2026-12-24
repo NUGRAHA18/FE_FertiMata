@@ -13,7 +13,7 @@ import { useShell } from "./shell-context";
 type PageHeaderProps = {
   title: ReactNode;
   subtitle?: ReactNode;
-  /** Kontrol khusus halaman (mis. kotak cari). Ponsel: di kepala hijau; desktop: di kanan, setelah pill alert. */
+  /** Kontrol khusus halaman (mis. kotak cari). */
   actions?: ReactNode;
   /** Tampilkan tombol kembali (halaman detail). */
   backHref?: string;
@@ -39,8 +39,7 @@ function BackLink({ href, className }: { href: string; className: string }) {
   );
 }
 
-/** Ponsel: di-portal ke MobileHero (state tetap milik halaman). Tablet/desktop: judul di kiri,
- * status global dan `actions` di kanan. */
+/** Ponsel: di-portal ke MobileHero. Tablet/desktop: judul di kiri, status dan `actions` di kanan. */
 export function PageHeader({ title, subtitle, actions, backHref, className }: PageHeaderProps) {
   const { alertCount, connection, heroSlots } = useShell();
   return (
