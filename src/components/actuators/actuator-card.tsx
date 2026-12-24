@@ -44,7 +44,7 @@ export function ReportedState({
 
 const startIcons: Record<string, LucideIcon> = { ON: Power, START: Play, HOME: Home, GOTO_STATION: MapPin };
 
-/** Sisa paling lama pompa menyala (detik), dari waktu status ON dilaporkan + batas pompa; null bila tak bisa dihitung. */
+/** Sisa detik terlama pompa menyala (waktu ON dilaporkan + batas pompa); null bila tak bisa dihitung. */
 export function remainingRunSeconds(a: Pick<Actuator, "currentState" | "stateUpdatedAt" | "maxRunSeconds">, now: number): number | null {
   if (a.currentState?.toUpperCase() !== "ON" || !a.stateUpdatedAt || a.maxRunSeconds == null || now <= 0) return null;
   const since = Date.parse(a.stateUpdatedAt);
@@ -64,8 +64,7 @@ export function Countdown({ actuator: a }: { actuator: Actuator }) {
 
 export const isOnState = (a: Pick<Actuator, "currentState">) => a.currentState?.toUpperCase() === "ON";
 
-/** Aktuator dua keadaan (relay Nyalakan/Matikan, patroli Mulai/Hentikan) pakai switch; lainnya
- * (mis. pindah stasiun) tetap tombol. Null = bukan dua keadaan. */
+/** Aktuator dua keadaan (Nyalakan/Matikan, Mulai/Hentikan) memakai switch. Null = pakai tombol biasa. */
 export function switchSpecs(a: Parameters<typeof commandSpecsFor>[0]): { start: CommandSpec; stop: CommandSpec } | null {
   const specs = commandSpecsFor(a);
   const starts = specs.filter((s) => !s.stop);
@@ -73,8 +72,8 @@ export function switchSpecs(a: Parameters<typeof commandSpecsFor>[0]): { start: 
   return starts.length === 1 && stops.length === 1 && starts[0].params !== "station" ? { start: starts[0], stop: stops[0] } : null;
 }
 
-/** Switch aktuator: posisi = status yang DILAPORKAN perangkat; menekan hanya membuka konfirmasi perintah.
- * Mematikan selalu boleh, menyalakan tidak bila perangkat dinonaktifkan. Null untuk Pemantau/bukan dua keadaan. */
+/** Posisi switch = status yang DILAPORKAN perangkat; menekan hanya membuka konfirmasi. Mematikan selalu
+ * boleh, menyalakan tidak bila perangkat dinonaktifkan. Null untuk Pemantau atau bukan dua keadaan. */
 export function ActuatorSwitch({ actuator: a, name, onCommand }: { actuator: Actuator; name?: string; onCommand: (command: string) => void }) {
   const canWrite = useCanWrite();
   const sw = switchSpecs(a);
@@ -85,7 +84,7 @@ export function ActuatorSwitch({ actuator: a, name, onCommand }: { actuator: Act
   return <Switch checked={on} label={`${next.label} ${name ?? a.name}`} onChange={() => onCommand(next.command)} />;
 }
 
-/** Dialog perintah + pelacak perintah terakhir + konfirmasi "Aktifkan lagi" untuk satu aktuator. */
+/** Dialog perintah, pelacak perintah terakhir, dan konfirmasi "Aktifkan lagi". */
 function useCommandFlow(a: Actuator) {
   const [dialog, setDialog] = useState<string | null>(null);
   const [lastCommand, setLastCommand] = useState("OFF");
@@ -120,7 +119,7 @@ function useCommandFlow(a: Actuator) {
   return { open, ui, requestEnable: () => setConfirmEnable(true) };
 }
 
-/** Tombol untuk aktuator yang bukan dua keadaan (Pindah ke stasiun, Kembali ke awal, Hentikan, …). */
+/** Tombol untuk aktuator yang bukan dua keadaan. */
 function CommandButtons({ actuator: a, onCommand, onEnable }: { actuator: Actuator; onCommand: (c: string) => void; onEnable: () => void }) {
   const specs = commandSpecsFor(a);
   const starts = specs.filter((s) => !s.stop);
@@ -148,8 +147,7 @@ function CommandButtons({ actuator: a, onCommand, onEnable }: { actuator: Actuat
   );
 }
 
-/** Kendali halaman detail: switch untuk dua keadaan, tombol untuk lainnya, semua lewat konfirmasi.
- * Pemantau hanya melihat status. */
+/** Kendali halaman detail: switch atau tombol, semua lewat konfirmasi. Pemantau hanya melihat status. */
 export function ActuatorControls({ actuator: a, className }: { actuator: Actuator; className?: string }) {
   const canWrite = useCanWrite();
   const flow = useCommandFlow(a);
@@ -180,14 +178,13 @@ export function ActuatorControls({ actuator: a, className }: { actuator: Actuato
   );
 }
 
-/** Ubin aktuator halaman Kontrol (gaya kartu Kontrol perangkat di Beranda): ikon, nama, switch, status.
- * Aktuator bukan dua keadaan menampilkan tombol perintah di bawahnya. */
+/** Ubin aktuator di halaman Kontrol; yang bukan dua keadaan menampilkan tombol di bawahnya. */
 export function ActuatorCard({ actuator: a }: { actuator: Actuator }) {
   const canWrite = useCanWrite();
   const flow = useCommandFlow(a);
   const sw = switchSpecs(a);
   const on = isOnState(a);
-  // Jenis hanya ditampilkan bila menambah keterangan: "Pompa Pupuk K" + "Pompa pupuk" atau nama yang sama dua kali tidak berguna.
+  // Jenis hanya ditampilkan bila berbeda dari nama ("Pompa Pupuk K" tidak perlu "Pompa pupuk").
   const rawType = actuatorTypeLabel(a.type);
   const nm = a.name.trim().toLowerCase();
   const tl = rawType?.trim().toLowerCase() ?? "";

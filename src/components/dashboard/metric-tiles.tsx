@@ -12,7 +12,7 @@ import { phRangeText, phStatus } from "@/lib/ph-status";
 import { useConnectionState } from "@/lib/realtime/stomp";
 import { cn } from "@/lib/cn";
 
-/** Kartu angka untuk satu metric key. Tanpa data → "Belum terbaca" + apa yang perlu diperiksa (bukan error). */
+/** Kartu satu metric key. Tanpa data → "Belum terbaca" + apa yang perlu diperiksa. */
 export function ReadingMetricCard({ metricKey, label, icon, compact }: { metricKey: string; label: string; icon: Picto; compact?: boolean }) {
   const r = useReadingByMetric(metricKey);
   const stale = useConnectionState() !== "connected";
@@ -51,8 +51,8 @@ function selectSystem(o: {
   };
 }
 
-/** Jumlah perangkat terhubung + sumber listrik: hijau bila semua terhubung & PLN, kuning bila ada yang
- *  terputus, merah bila memakai baterai. */
+/** Jumlah perangkat terhubung + sumber listrik: hijau = semua terhubung & PLN, kuning = ada yang terputus,
+ * merah = memakai baterai. */
 export function SystemStatusCard({ compact, className }: { compact?: boolean; className?: string }) {
   const s = useOverview(selectSystem).data;
   const tone = !s ? "accent" : s.backup ? "danger" : s.issues > 0 ? "warn" : "accent";
@@ -73,26 +73,25 @@ export function SystemStatusCard({ compact, className }: { compact?: boolean; cl
   );
 }
 
-/** EC tangki vs target EC fase berjalan dari backend (mS/cm). Tanpa tanggal semai/target → null;
- *  frontend tidak mengarang rentang ideal. */
+/** EC tangki terhadap target fase dari backend (mS/cm). Tanpa target → null; frontend tidak mengarang rentang ideal. */
 export function ecTargetStatus(
   ec: { value: number | null; unit: string | null } | null | undefined,
   target: { min: number | null; max: number | null } | null | undefined,
 ): MetricStatus | null {
   if (ec?.value == null || target?.min == null || target.max == null) return null;
-  // EC 0 = probe belum terbaca, bukan larutan yang sangat encer: jangan beri penilaian.
+  // EC 0 = probe belum terbaca, bukan larutan encer.
   if (ec.value <= 0) return null;
   const unit = ec.unit?.toLowerCase();
   const ms = unit === "us/cm" || unit === "µs/cm" ? ec.value / 1000 : unit === "ms/cm" ? ec.value : null;
   if (ms == null) return null;
-  // Label pendek agar muat di kartu dua kolom; angka target tampil di bawah nilai EC.
+  // Label pendek agar muat di kartu dua kolom.
   if (ms < target.min) return { tone: "warn", label: "Terlalu encer" };
   if (ms > target.max) return { tone: "danger", label: "Terlalu pekat" };
   return { tone: "ok", label: "Sesuai target" };
 }
 
-/** Float LOW: 1 = air cukup; selain itu air rendah/kabel putus dan backend menolak pompa air utama,
- *  pompa pupuk & pengaduk. Tanpa pembacaan → null. */
+/** Float LOW: 1 = air cukup; selain itu air rendah atau kabel putus, dan backend menolak pompa siram, pompa
+ * pupuk & pengaduk. Tanpa pembacaan → null. */
 export function floatLowStatus(r: { value: number | null; textValue?: string | null } | null | undefined): MetricStatus | null {
   if (!r) return null;
   const raw = r.value != null ? String(r.value) : (r.textValue ?? "").trim().toUpperCase();
@@ -100,7 +99,7 @@ export function floatLowStatus(r: { value: number | null; textValue?: string | n
   return ok ? { tone: "ok", label: "Air drum cukup" } : { tone: "danger", label: "Air drum rendah" };
 }
 
-/** EC, pH & suhu larutan di drum pupuk, plus status float LOW, dalam satu kartu. */
+/** EC, pH, suhu larutan, dan status air drum pupuk. */
 export function TankCard({ compact, className }: { compact?: boolean; className?: string }) {
   const ec = useReadingByMetric(tankKeys.ec);
   const ph = useReadingByMetric(tankKeys.ph);
@@ -115,7 +114,7 @@ export function TankCard({ compact, className }: { compact?: boolean; className?
   const phState = phStatus(ph?.value, "solution");
   const latest = [ec, ph, temp].filter(Boolean).sort((a, b) => (a!.recordedAt < b!.recordedAt ? 1 : -1))[0];
   const ecUnit = formatUnit(ec?.unit);
-  // Tanpa data, EC 0 atau pH 0 ditampilkan apa adanya sebagai "Belum terbaca" (pengingat memeriksa probe), bukan angka.
+  // Tanpa data, EC 0, atau pH 0 → "Belum terbaca" sebagai pengingat memeriksa probe.
   const ecShown = describeReading(tankKeys.ec, ec);
   const ecUnread = ecShown.kind === "unread";
   const phShown = describeReading(tankKeys.ph, ph);

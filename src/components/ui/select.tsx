@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 
 type SelectProps = ComponentProps<"select"> & { label: string; hideLabel?: boolean; wrapperClassName?: string };
 
-/** Dropdown native bergaya pill (pengganti "Sector" di referensi). */
+/** Dropdown native bergaya pill. */
 export function Select({ label, hideLabel = true, className, wrapperClassName, children, id, ...props }: SelectProps) {
   return (
     <label className={cn("relative inline-flex items-center gap-2", wrapperClassName)} htmlFor={id}>

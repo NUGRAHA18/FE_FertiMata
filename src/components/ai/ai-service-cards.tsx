@@ -28,7 +28,7 @@ import {
 } from "@/lib/ai-service";
 import { formatDateTime, formatDuration, formatNumber } from "@/lib/format";
 
-/** Lencana kecil status layanan AI (kepala halaman). Teks mentah AI tidak ditampilkan di sini. */
+/** Lencana status layanan AI. Teks mentah AI tidak ditampilkan di sini. */
 export function AiStatusChip({ className }: { className?: string }) {
   const q = useAiStatus();
   const v = aiStatusView(q.data, q.isError);
@@ -39,7 +39,7 @@ export function AiStatusChip({ className }: { className?: string }) {
   );
 }
 
-/** Baris status layanan AI dengan akibatnya bagi siram & pupuk; `message`, latensi, dan waktu cek di Detail sistem. */
+/** Status layanan AI dan akibatnya bagi siram & pupuk; rincian teknis di Detail sistem. */
 export function AiServiceStatusCard({ className }: { className?: string }) {
   const q = useAiStatus();
   const v = aiStatusView(q.data, q.isError);
@@ -85,9 +85,8 @@ export function AiServiceStatusCard({ className }: { className?: string }) {
   );
 }
 
-/** Status AI di halaman Siram & pupuk. Tampil HANYA bila AI sedang dipakai menentukan lama siram ("Dihitung AI") dan
- *  bermasalah. Bila AI belum diatur / belum siap, alasannya cukup satu kali, di kartu "Lama siram"; jadwal pupuk punya
- *  keterangannya sendiri. Jadi halaman tidak mengulang "Layanan AI belum diatur" di tiga tempat. */
+/** Status AI di halaman Siram & pupuk. Hanya tampil bila lama siram "Dihitung AI" dan AI bermasalah, supaya
+ * "Layanan AI belum diatur" tidak terulang di beberapa kartu. */
 export function AiRelevantStatus({ className }: { className?: string }) {
   const mode = useIrrigationMode();
   const status = useAiStatus();
@@ -162,7 +161,7 @@ function DetectionResult({ run }: { run: AiDetectionRun }) {
 export function DetectNowCard() {
   const canWrite = useCanWrite();
   const run = useRunAiDetection();
-  // Belum diatur ≠ mati: jangan biarkan petani menekan tombol yang pasti berujung 502 "tidak menjawab".
+  // Belum diatur ≠ mati: tombolnya pasti berujung 502, jadi jangan ditawarkan.
   const notConfigured = useAiStatus().data?.configured === false;
   const input = useRef<HTMLInputElement>(null);
   const [kind, setKind] = useState<AiDetectKind>("deficiency");
@@ -278,12 +277,12 @@ function HistoryItem({ kind, row }: { kind: AiHistoryKind; row: AiHistoryRow }) 
   );
 }
 
-/** Catatan keputusan AI (lama siram, takaran pupuk) dari layanan AI sendiri — termasuk yang tidak dijalankan backend. */
+/** Riwayat keputusan dari layanan AI, termasuk yang tidak dijalankan backend. */
 export function AiHistoryCard() {
   const [kind, setKind] = useState<AiHistoryKind>("irrigation");
   const status = useAiStatus();
   const notConfigured = status.data?.configured === false;
-  // Tunggu status dulu agar AI yang belum diatur tidak sempat memicu 502.
+  // Tunggu status dulu agar AI yang belum diatur tidak memicu 502.
   const q = useAiHistory(kind, 20, !status.isPending && !notConfigured);
   return (
     <Card>

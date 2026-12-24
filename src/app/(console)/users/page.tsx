@@ -170,7 +170,7 @@ export default function UsersPage() {
   const router = useRouter();
   const q = useUsers();
   const [adding, setAdding] = useState(false);
-  // Operator = peran tertinggi, jadi hanya operator yang mengelola pengguna.
+  // Hanya operator (peran tertinggi) yang mengelola pengguna.
   const canManage = useCanWrite();
 
   useEffect(() => {

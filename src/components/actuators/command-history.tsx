@@ -14,7 +14,7 @@ import { commandStatusLabel, formatDateTime, formatDuration, sourceLabel } from 
 const statusTone: Record<string, Tone> = { EXECUTED: "ok", FAILED: "danger", SENT: "info", PENDING: "neutral", CANCELLED: "neutral" };
 const shortStatus: Record<string, string> = { ...commandStatusLabel, SENT: "Terkirim" };
 
-/** Tabel riwayat perintah berhalaman. Halaman pertama diperbarui realtime dari event. */
+/** Riwayat perintah berhalaman; halaman pertama diperbarui realtime. */
 export function CommandHistory({ actuatorId }: { actuatorId: number }) {
   const [page, setPage] = useState(0);
   const q = useActuatorCommands(actuatorId, page, 20);

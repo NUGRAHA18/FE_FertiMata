@@ -1,12 +1,12 @@
-/* Kode alasan pemupukan dari backend (`reasonCode` run, `metadata.reasonCode` FERTILIZATION_*). Sengaja tanpa
- * import agar lib/format & lib/fertilization tak saling bergantung. */
+/* Kode alasan pemupukan dari backend. Sengaja tanpa import agar lib/format &
+ * lib/fertilization tidak saling bergantung. */
 
 /** Huruf kecil, disambung setelah "Belum dipupuk: ". */
 const reasonText: Record<string, string> = {
   AI_UNAVAILABLE: "layanan AI tidak menjawab",
   AI_NOT_CONFIGURED: "AI belum diatur",
   AI_INPUTS_NOT_READY: "data sensor tanah belum ada atau sudah lama",
-  // AI butuh foto daun ≤ 72 jam; tanpa itu BE tidak memanggil AI.
+  // Tanpa foto daun ≤ 72 jam, BE tidak memanggil AI.
   AI_NO_PHOTO: "belum ada foto daun dari kamera 3 hari terakhir",
   PUMP_UNAVAILABLE: "pompa pupuk atau pengaduk tidak ditemukan atau dimatikan",
   POSTPONED_NO_WATER: "hari ini tidak disiram",

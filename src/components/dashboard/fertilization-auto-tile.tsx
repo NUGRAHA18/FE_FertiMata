@@ -16,7 +16,7 @@ import { cn } from "@/lib/cn";
 import { dueLabel, fertilizationErrorMessage, scheduleState } from "@/lib/fertilization";
 import { useNow } from "@/lib/use-now";
 
-/** Saklar "Pupuk terjadwal" di Beranda: nyala = atur jarak hari (PUT), mati = hentikan (DELETE). Sama seperti kartu di /jadwal-siram. */
+/** Saklar "Pupuk terjadwal": nyala = atur jarak hari (PUT), mati = hentikan (DELETE). */
 export function FertilizationAutoTile({ className }: { className?: string }) {
   const q = useFertilizationSchedule();
   const stop = useStopFertilization();

@@ -2,8 +2,8 @@ import { ApiRequestError, errorMessage } from "@/lib/api/client";
 import type { IrrigationRun } from "@/lib/api/types";
 import { formatDuration } from "@/lib/format";
 
-/* Mode lama siram: "Saya atur" (MANUAL) atau "Dihitung AI" (AI). Jam siram selalu dari jadwal; AI hanya menentukan LAMA.
- * Lama yang petani isi menjadi lama cadangan bila AI tidak bisa menjawab. Kode tak dikenal selalu punya teks netral. */
+/* Mode lama siram: "Saya atur" (MANUAL) atau "Dihitung AI" (AI). AI hanya menentukan LAMA; isian petani
+ * jadi cadangan bila AI tidak menjawab. */
 
 export const modeLabel = { MANUAL: "Saya atur", AI: "Dihitung AI" } as const;
 
@@ -14,19 +14,19 @@ const notReadyText: Record<string, string> = {
 };
 const NOT_READY_FALLBACK = "AI belum siap dipakai sekarang";
 
-/** Alasan "Dihitung AI" belum bisa dipilih, satu kalimat per kode; kode tak dikenal → kalimat netral. Kosong bila tak ada kode. */
+/** Alasan "Dihitung AI" belum bisa dipilih, satu kalimat per kode; kode tak dikenal → kalimat netral. */
 export function aiNotReadyReasons(codes: string[] | null | undefined): string[] {
   const out = (codes ?? []).map((c) => notReadyText[c] ?? NOT_READY_FALLBACK);
   return [...new Set(out)];
 }
 
-/** Backend menolak "Dihitung AI" karena AI belum siap. Bentuk galatnya: 409 BUSINESS_RULE_VIOLATION dengan
- *  details.reason = "AI_NOT_READY" (kode `AI_NOT_READY` langsung di `code` juga diterima). */
+/** AI belum siap: 409 BUSINESS_RULE_VIOLATION dengan details.reason = "AI_NOT_READY" (atau langsung di
+ * `code`). */
 export function isAiNotReady(e: unknown): boolean {
   return e instanceof ApiRequestError && e.status === 409 && (e.code === "AI_NOT_READY" || e.details?.reason === "AI_NOT_READY");
 }
 
-/** Pesan ramah untuk galat saat mengganti mode (409 AI_NOT_READY → bukan galat mentah). */
+/** Pesan ramah untuk galat saat mengganti mode. */
 export function modeErrorMessage(e: unknown, codes?: string[] | null): string {
   if (isAiNotReady(e)) {
     const why = aiNotReadyReasons(codes)[0];
@@ -37,7 +37,7 @@ export function modeErrorMessage(e: unknown, codes?: string[] | null): string {
 
 type SourceRun = Pick<IrrigationRun, "durationSource" | "aiDurationSeconds" | "durationSeconds">;
 
-/** Catatan asal lama siram untuk Riwayat siram; null bila tak ada yang perlu dikatakan (isian sendiri, data lama, nilai tak dikenal). */
+/** Catatan asal lama siram untuk Riwayat siram; null bila isian sendiri atau tidak dikenal. */
 export function durationSourceNote(run: SourceRun): string | null {
   switch (run.durationSource) {
     case "AI": {

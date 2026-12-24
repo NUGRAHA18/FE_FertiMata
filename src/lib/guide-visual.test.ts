@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { allVisualGuides } from "./guide-visual";
 
-// Gambar dan posisi nomor dihasilkan skrip (npm run panduan:shots); teks ada di guide-visual.ts. Tes ini menangkap
-// salah satunya ketinggalan: nomor tanpa teks, teks tanpa nomor, atau gambar belum dibuat.
+// Gambar dan posisi nomor dibuat skrip (npm run panduan:shots), teksnya di guide-visual.ts. Tes ini
+// memastikan keduanya selalu cocok.
 
 describe("panduan bergambar", () => {
   for (const guide of allVisualGuides) {

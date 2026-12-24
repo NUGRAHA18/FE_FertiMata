@@ -72,7 +72,7 @@ export const getDeviceStatus = (id: number, signal?: AbortSignal) =>
   apiRequest(`/devices/${id}/status`, { schema: deviceStatusSchema, signal });
 
 // Sensor
-/** Bawaan: hanya sensor aktif. `includeDisabled` hanya untuk layar meninjau/mengaktifkan kembali. */
+/** Bawaan: hanya sensor aktif. `includeDisabled` untuk meninjau atau mengaktifkan kembali. */
 export const getSensors = (deviceId?: number, signal?: AbortSignal, includeDisabled = false) =>
   apiRequest("/sensors", { query: { deviceId, includeDisabled: includeDisabled || undefined }, schema: z.array(sensorSchema), signal });
 export const getSensor = (id: number, signal?: AbortSignal) => apiRequest(`/sensors/${id}`, { schema: sensorSchema, signal });
@@ -91,13 +91,13 @@ export type SensorPatch = Partial<{ name: string; type: string; unit: string; de
 export const patchSensor = (id: number, patch: SensorPatch) =>
   apiRequest(`/sensors/${id}`, { method: "PATCH", body: patch, schema: sensorSchema });
 
-// Kalibrasi sensor (sampel lab berpasangan, model koreksi, cek drift)
+// Kalibrasi sensor
 export const getCalibrationSamples = (sensorId: number, signal?: AbortSignal) =>
   apiRequest(`/sensors/${sensorId}/calibration-samples`, { schema: z.array(calibrationSampleSchema), signal });
 export type CalibrationSampleInput = { sampledAt?: string; sensorValue?: number; labValue: number; labMethod?: string; sampleCode?: string; notes?: string };
 export const addCalibrationSample = (sensorId: number, body: CalibrationSampleInput) =>
   apiRequest(`/sensors/${sensorId}/calibration-samples`, { method: "POST", body, schema: calibrationSampleSchema });
-/** CSV sampel lab (BOM UTF-8, waktu WIB, kovariat jadi kolom), disusun backend. */
+/** CSV sampel lab, disusun backend. */
 export const exportCalibrationSamplesCsv = (sensorId: number, signal?: AbortSignal) =>
   fetchApiText(`/sensors/${sensorId}/calibration-samples.csv`, undefined, signal);
 export const deleteCalibrationSample = (sensorId: number, sampleId: number) =>
@@ -115,7 +115,7 @@ export const getDriftChecks = (sensorId: number, page = 0, size = 10, signal?: A
 export type DriftCheckInput = { standardName: string; referenceValue: number; measuredValue?: number; probeCleaned?: boolean; notes?: string };
 export const addDriftCheck = (sensorId: number, body: DriftCheckInput) =>
   apiRequest(`/sensors/${sensorId}/drift-checks`, { method: "POST", body, schema: driftCheckSchema });
-/** Hapus cek drift yang salah ketik (OPERATOR+; 404 bila bukan milik sensor ini). */
+/** Hapus cek drift yang salah ketik (OPERATOR). */
 export const deleteDriftCheck = (sensorId: number, checkId: number) =>
   apiRequest(`/sensors/${sensorId}/drift-checks/${checkId}`, { method: "DELETE" });
 
@@ -144,7 +144,7 @@ export const createPumpCalibration = (actuatorId: number, body: PumpCalibrationI
 export const getDispensed = (actuatorId: number, params: { from?: string; to?: string }, signal?: AbortSignal) =>
   apiRequest(`/actuators/${actuatorId}/dispensed`, { query: params, schema: dispensedVolumeSchema, signal });
 
-// Jadwal siram harian (pompa siram dinyalakan backend lewat jalur perintah biasa)
+// Jadwal siram harian
 export const getIrrigationSchedules = (signal?: AbortSignal) =>
   apiRequest("/irrigation/schedules", { schema: z.array(irrigationScheduleSchema), signal });
 export type IrrigationInput = { time: string; durationSeconds: number; enabled?: boolean; notes?: string };
@@ -153,23 +153,23 @@ export const createIrrigationSchedule = (body: IrrigationInput) =>
 export const patchIrrigationSchedule = (id: number, body: Partial<IrrigationInput>) =>
   apiRequest(`/irrigation/schedules/${id}`, { method: "PATCH", body, schema: irrigationScheduleSchema });
 export const deleteIrrigationSchedule = (id: number) => apiRequest(`/irrigation/schedules/${id}`, { method: "DELETE" });
-/** Riwayat siram terjadwal, terbaru dulu (BE ≥ 9 Nov 2026; backend lama → 404). */
 export type IrrigationModeValue = "AI" | "MANUAL";
 export const getIrrigationMode = (signal?: AbortSignal) => apiRequest("/irrigation/mode", { schema: irrigationModeSchema, signal });
 /** OPERATOR. Memilih AI saat aiReady=false → 409 AI_NOT_READY. */
 export const putIrrigationMode = (mode: IrrigationModeValue) => apiRequest("/irrigation/mode", { method: "PUT", body: { mode }, schema: irrigationModeSchema });
 
+/** Riwayat siram terjadwal, terbaru dulu (BE ≥ 9 Nov 2026; backend lama → 404). */
 export const getIrrigationRuns = (page = 0, size = 20, signal?: AbortSignal) =>
   apiRequest("/irrigation/runs", { query: { page, size }, schema: pageSchema(irrigationRunSchema), signal });
 
-// Pemupukan otomatis. Jarak hari disimpan di layanan AI (502 AI_SERVICE_ERROR bila AI tak terjangkau).
+// Pemupukan otomatis. Jarak hari disimpan di layanan AI (502 AI_SERVICE_ERROR bila tak terjangkau).
 export type FertilizationScheduleResult = z.infer<typeof fertilizationScheduleSchema>;
 export const getFertilizationSchedule = (signal?: AbortSignal) =>
   apiRequest("/fertilization/schedule", { schema: fertilizationScheduleSchema, signal });
 /** OPERATOR. 1–60 hari. */
 export const putFertilizationInterval = (intervalDays: number) =>
   apiRequest("/fertilization/schedule", { method: "PUT", body: { intervalDays }, schema: fertilizationScheduleSchema });
-/** OPERATOR. Menghentikan pemupukan otomatis (jadwal di AI dihapus). */
+/** OPERATOR. Menghentikan pemupukan otomatis. */
 export const deleteFertilizationSchedule = () =>
   apiRequest("/fertilization/schedule", { method: "DELETE", schema: fertilizationScheduleSchema });
 export type FertilizationDoseInput = { mode: "AI" | "MANUAL"; nitrogenMl?: number | null; phosphorusMl?: number | null; potassiumMl?: number | null };
@@ -193,7 +193,7 @@ export const getAlerts = (f: AlertFilters, signal?: AbortSignal) =>
   apiRequest("/alerts", { query: { page: 0, size: 20, ...f }, schema: pageSchema(alertSchema), signal });
 export const acknowledgeAlert = (id: number) => apiRequest(`/alerts/${id}/acknowledge`, { method: "PATCH", schema: alertSchema });
 
-// AI — filter eksklusif: kirim paling banyak satu dari stationCode / deviceId / detectionType.
+// AI. Kirim paling banyak satu filter: stationCode, deviceId, atau detectionType.
 export type DetectionFilter =
   | { kind: "none" }
   | { kind: "station"; stationCode: string }
@@ -217,7 +217,7 @@ export const getDetections = (f: DetectionFilter, page = 0, size = 20, signal?: 
   apiRequest("/ai/detections", { query: { ...detectionQuery(f), page, size }, schema: pageSchema(aiDetectionSchema), signal });
 export const getDetection = (id: number, signal?: AbortSignal) => apiRequest(`/ai/detections/${id}`, { schema: aiDetectionSchema, signal });
 
-// Layanan AI yang diteruskan backend.
+// Layanan AI (diteruskan backend)
 export const getAiStatus = (signal?: AbortSignal) => apiRequest("/ai/status", { schema: aiServiceStatusSchema, signal });
 export type AiHistoryKind = "irrigation" | "fertilization";
 export const getAiHistory = (kind: AiHistoryKind, limit = 30, signal?: AbortSignal) =>
@@ -233,7 +233,7 @@ export const runAiDetection = (kind: AiDetectKind, images: File[] = []) => {
   return apiRequest(`/ai/detect/${kind}`, { method: "POST", body, schema: aiDetectionRunSchema });
 };
 
-// Umur tanaman: HST & fase dihitung backend dari satu tanggal semai = hari ke-0 (404 = belum diisi).
+// Umur tanaman: HST & fase dihitung backend dari satu tanggal semai (404 = belum diisi).
 export const getCycleToday = async (signal?: AbortSignal) => {
   try {
     return await apiRequest("/cultivation/active", { schema: cycleTodaySchema, signal });
@@ -242,25 +242,25 @@ export const getCycleToday = async (signal?: AbortSignal) => {
     throw e;
   }
 };
-/** Isi atau ubah tanggal semai ("2026-09-12"); jawabannya sama dengan GET /cultivation/active. */
+/** Isi atau ubah tanggal semai ("2026-09-12"); respons sama dengan GET /cultivation/active. */
 export const putSowingDate = (sowingDate: string) =>
   apiRequest("/cultivation/sowing-date", { method: "PUT", body: { sowingDate }, schema: cycleTodaySchema });
 
-// Tanaman (semua tanaman aktif, tidak per siklus)
+// Tanaman
 export type PlantFilters = { active?: boolean };
 export const getPlants = (f: PlantFilters, signal?: AbortSignal) => apiRequest("/plants", { query: f, schema: z.array(plantSchema), signal });
-/** `code` opsional: bila kosong backend membuatnya dari `name`. Salah satu wajib diisi. */
+/** Bila `code` kosong, backend membuatnya dari `name`. */
 export type PlantInput = { name: string; code?: string; description?: string };
 export const createPlant = (body: PlantInput) => apiRequest("/plants", { method: "POST", body, schema: plantSchema });
-/** 204. Pengamatan/panen tanaman ikut terhapus; deteksi AI tetap disimpan tanpa tanaman. */
+/** Pengamatan/panen ikut terhapus; deteksi AI tetap disimpan tanpa tanaman. */
 export const deletePlant = (id: number) => apiRequest(`/plants/${id}`, { method: "DELETE" });
 
-// Notifikasi push (semua peran). Body langganan = PushSubscription.toJSON() apa adanya.
+// Notifikasi push (semua peran). Body = PushSubscription.toJSON().
 export const getPushConfig = (signal?: AbortSignal) => apiRequest("/push/config", { schema: pushConfigSchema, signal });
 export const subscribePush = (subscription: PushSubscriptionJSON) => apiRequest("/push/subscriptions", { method: "POST", body: subscription });
 export const unsubscribePush = (endpoint: string) => apiRequest("/push/subscriptions", { method: "DELETE", body: { endpoint } });
 export const sendTestPush = () => apiRequest("/push/test", { method: "POST", schema: pushTestResultSchema });
 
-// Dev-only (hanya dipakai halaman Dev Tools saat system.mode === DEVELOPMENT)
+// Khusus mode DEVELOPMENT
 export const devPost = (path: string, body: unknown) => apiRequest(`/dev${path}`, { method: "POST", body });
 export const devOutbox = () => apiRequest("/dev/outbox");

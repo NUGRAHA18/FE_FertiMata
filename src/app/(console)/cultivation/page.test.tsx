@@ -15,7 +15,7 @@ const phase = (code: string, name: string, startHst: number, endHst: number | nu
   code, name, startHst, endHst, ecTargetMin: 1.2, ecTargetMax: 2.5, ratioN: null, ratioP: null, ratioK: null, notes: null,
 });
 const cycle = {
-  // Nama lama `transplantDate` (backend sebelum 31 Okt 2026): tetap terbaca sebagai tanggal semai.
+  // `transplantDate` = nama lama (backend sebelum 31 Okt 2026), dibaca sebagai tanggal semai.
   id: 2, code: "MT-1", name: "Musim tanam", variety: null, transplantDate: "2026-09-21", expectedHarvestDate: null, endedAt: null, status: "ACTIVE",
   notes: null,
   phases: [
@@ -43,7 +43,6 @@ beforeEach(() => {
     if (init?.method === "DELETE") return Promise.resolve(new Response(null, { status: 204 }));
     if (init?.method === "PUT") {
       hasDate = true;
-      // Backend baru: hanya `sowingDate`.
       return json(200, { ...today, cycle: { ...cycle, transplantDate: undefined, sowingDate: JSON.parse(String(init.body)).sowingDate } });
     }
     if (init?.method === "POST") return json(201, { ...plant, id: 6, name: JSON.parse(String(init.body)).name });
@@ -76,11 +75,10 @@ describe("Halaman Tanaman", () => {
     await user.click(await screen.findByRole("button", { name: "Hapus tanaman Melon pojok 03" }));
     const dialog = screen.getByRole("dialog", { name: "Hapus tanaman Melon pojok 03?" });
     expect(dialog).toHaveTextContent("Tidak bisa dibatalkan.");
-    // Daftar berisi satu tanaman → peringatan bahwa tanggal semai ikut dikosongkan.
     expect(dialog).toHaveTextContent("Ini tanaman terakhir; tanggal semai juga akan dikosongkan.");
     await user.click(screen.getByRole("button", { name: "Hapus" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining("/api/plants/5"), expect.objectContaining({ method: "DELETE" })));
-    // Umur tanaman diambil ulang (bisa jadi kosong lagi setelah tanaman terakhir dihapus).
+    // Umur tanaman diambil ulang karena bisa kosong lagi.
     await waitFor(() => expect(fetchMock.mock.calls.filter(([u]) => String(u).includes("/cultivation/active")).length).toBeGreaterThan(1));
   });
 

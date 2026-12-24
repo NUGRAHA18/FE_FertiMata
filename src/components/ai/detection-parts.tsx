@@ -10,7 +10,7 @@ import { formatPercent } from "@/lib/format";
 import { stationLabel } from "@/lib/friendly";
 import { cn } from "@/lib/cn";
 
-/** URL gambar: absolut dipakai apa adanya, relatif di-resolve ke origin backend. */
+/** URL absolut dipakai apa adanya; URL relatif memakai origin backend. */
 export function resolveImageUrl(url: string | null): string | null {
   if (!url) return null;
   if (/^(https?:|data:|blob:)/i.test(url)) return url;
@@ -21,7 +21,7 @@ export function resolveImageUrl(url: string | null): string | null {
   }
 }
 
-/** Foto patroli di backend sendiri (`/captures/**`) butuh token; URL lain dimuat langsung. */
+/** Foto patroli backend (`/captures/**`) butuh token; URL lain dimuat langsung. */
 export function isProtectedCapture(url: string | null): boolean {
   if (!url) return false;
   try {
@@ -35,7 +35,7 @@ export function isProtectedCapture(url: string | null): boolean {
 const CAPTURE_KEY = "capture-file";
 const watchedCaches = new WeakSet<QueryCache>();
 
-/** Object URL foto dilepas saat entri cache-nya dibuang (gcTime), bukan saat komponen hilang. */
+/** Lepas object URL saat entri cache dibuang, bukan saat komponen hilang. */
 function revokeOnRemoval(cache: QueryCache) {
   if (watchedCaches.has(cache)) return;
   watchedCaches.add(cache);
@@ -44,8 +44,8 @@ function revokeOnRemoval(cache: QueryCache) {
   });
 }
 
-/** Foto `/captures` diambil sebagai blob bertoken → object URL, di-cache per URL (edge tak pernah
- *  menimpa berkas) agar geser foto bolak-balik tidak mengunduh ulang. */
+/** Ambil foto `/captures` sebagai blob bertoken → object URL. Di-cache per URL
+ * karena edge tidak pernah menimpa berkas. */
 function useImageSource(src: string | null): { url: string | null; loading: boolean } {
   const qc = useQueryClient();
   revokeOnRemoval(qc.getQueryCache());
@@ -62,7 +62,7 @@ function useImageSource(src: string | null): { url: string | null; loading: bool
   return { url: q.data ?? null, loading: q.isPending };
 }
 
-/** Foto patroli diambil dengan token (BE-2); gagal dimuat → placeholder ikon kamera + kode stasiun. */
+/** Foto patroli; bila gagal dimuat → ikon kamera + kode stasiun. */
 export function DetectionImage({ detection, className, children }: { detection: AiDetection | null; className?: string; children?: ReactNode }) {
   const resolved = resolveImageUrl(detection?.imageUrl ?? null);
   const { url: src, loading } = useImageSource(resolved);
@@ -93,7 +93,7 @@ const scoreLabels: Record<string, string> = {
   Leaf_K_stress: "Kurang Kalium (K)",
 };
 
-/** Nama kelas model kekurangan nutrisi → label petani; kelas lain apa adanya. */
+/** Nama kelas model → label petani; kelas lain apa adanya. */
 export function scoreLabel(key: string): string {
   return scoreLabels[key] ?? key;
 }
@@ -103,8 +103,7 @@ export function numericScores(scores: Record<string, unknown> | null): [string, 
   return Object.entries(scores).filter((e): e is [string, number] => typeof e[1] === "number" && Number.isFinite(e[1]));
 }
 
-/** Skor multi-label (sigmoid independen 0–1, tidak berjumlah 1). Sengaja tanpa ambang/kesimpulan
- *  agronomi dan berwarna netral. */
+/** Skor multi-label (0–1 per kelas, tidak berjumlah 1). Sengaja netral, tanpa ambang atau kesimpulan agronomi. */
 export function ScoreBars({ detection, className }: { detection: AiDetection; className?: string }) {
   const scores = numericScores(detection.scores);
   if (!scores.length) {

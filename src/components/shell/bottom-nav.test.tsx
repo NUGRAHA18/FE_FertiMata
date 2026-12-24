@@ -6,7 +6,7 @@ import { BottomNav } from "./bottom-nav";
 let path = "/";
 vi.mock("next/navigation", () => ({ usePathname: () => path }));
 
-/** Kapsul ikon sebuah menu: span berisi ikon di dalam tautan/tombol bernama itu. */
+/** Kapsul ikon di dalam menu bernama itu. */
 function capsule(name: RegExp) {
   return screen.getByRole(name.source === "Lainnya" ? "button" : "link", { name }).querySelector("span") as HTMLElement;
 }

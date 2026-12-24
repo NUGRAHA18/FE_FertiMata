@@ -1,6 +1,5 @@
-// Data contoh untuk tangkapan layar Panduan: semua kartu terisi, tanpa data kebun sungguhan.
-// Bentuk data mengikuti respons API asli (lihat src/lib/api/types.ts); katalog perangkat dan aktuator
-// diambil dari fixtures/catalog.json. Dipakai shots.mjs lewat page.route.
+// Data contoh untuk tangkapan layar Panduan, bukan data kebun sungguhan.
+// Bentuknya mengikuti respons API (src/lib/api/types.ts); perangkat dan aktuator dari fixtures/catalog.json.
 
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -43,7 +42,7 @@ const READINGS = {
 export function buildDemo(now = Date.now()) {
   const deviceId = Object.fromEntries(catalog.devices.map((d) => [d.deviceCode, d.id]));
   const base = catalog.sampleReading;
-  // sensorId/kode dari katalog sungguhan: halaman Sensor mencocokkan bacaan lewat sensorId.
+  // Halaman Sensor mencocokkan bacaan lewat sensorId, jadi id diambil dari katalog.
   const sensorOf = Object.fromEntries(catalog.sensors.map((x) => [x.metricKey, x]));
   const latestReadings = Object.entries(READINGS).map(([metricKey, [deviceCode, value, unit]], i) => {
     const sensor = sensorOf[metricKey];

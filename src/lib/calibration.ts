@@ -2,8 +2,8 @@ import { ApiRequestError, errorMessage } from "@/lib/api/client";
 import type { SensorCalibration } from "@/lib/api/types";
 import { formatNumber } from "@/lib/format";
 
-/* Kalibrasi sensor (Protokol-Data §7) dan pompa (§8). BUSINESS_RULE_VIOLATION diterjemahkan dari
- * `details.reason` (BE ≥ 31 Okt 2026); pesan Inggris BE lama via regex, sisanya apa adanya. */
+/* Kalibrasi sensor (Protokol-Data §7) dan pompa (§8). Pesan galat diterjemahkan dari `details.reason` (BE
+ * ≥ 31 Okt 2026); BE lama lewat regex, sisanya apa adanya. */
 
 const num = (v: unknown) => (typeof v === "number" ? v : null);
 
@@ -42,14 +42,14 @@ export function calibrationErrorMessage(e: unknown): string {
   return errorMessage(e);
 }
 
-/** Nilai `<input type="datetime-local">` (jam perangkat) → ISO UTC; kosong → undefined. */
+/** Nilai `datetime-local` (jam perangkat) → ISO UTC; kosong → undefined. */
 export function localInputToIso(v: string): string | undefined {
   if (!v) return undefined;
   const d = new Date(v);
   return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
 }
 
-/** Sekarang dalam format `datetime-local` pada jam perangkat, mis. "2026-10-29T09:30". */
+/** Sekarang dalam format `datetime-local`, mis. "2026-10-29T09:30". */
 export function nowLocalInput(now = new Date()): string {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}T${p(now.getHours())}:${p(now.getMinutes())}`;
@@ -63,7 +63,7 @@ export function formatEquation(c: Pick<SensorCalibration, "intercept" | "slope" 
   return `terkoreksi = ${terms.join(" + ").replace(/\+ -/g, "− ")}`;
 }
 
-/** Ulangan uji debit pompa: debit tiap ulangan dan debit gabungan (total volume / total waktu), mL/detik. */
+/** Debit tiap ulangan dan debit gabungan (total volume / total waktu), mL/detik. */
 export function pumpFlow(trials: { durationSeconds: number; volumeMl: number }[]) {
   const valid = trials.filter((t) => t.durationSeconds > 0 && t.volumeMl > 0);
   const seconds = valid.reduce((a, t) => a + t.durationSeconds, 0);

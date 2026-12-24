@@ -18,7 +18,7 @@ let fetchMock: ReturnType<typeof vi.fn>;
 let modeResponse: () => Promise<Response>;
 beforeEach(() => {
   localStorage.setItem("fertimata.simple-mode", "off"); // panel "Detail sistem" ikut diuji (bawaan aplikasi: mode sederhana nyala)
-  // Bawaan: backend lama tanpa rute mode (404) → perilaku lama.
+  // Bawaan: backend lama tanpa rute mode (404).
   modeResponse = () => json(404, { status: 404, error: "NOT_FOUND", message: "Endpoint not found", path: "/api/irrigation/mode" });
   fetchMock = vi.fn((url: string, init?: RequestInit) => {
     if (init?.method === "POST") {

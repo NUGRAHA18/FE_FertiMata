@@ -16,8 +16,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-/* Isi Panduan (/panduan) & petunjuk Beranda, satu sumber. Nama komponen SAMA PERSIS dengan label layar;
- * istilah teknis hanya di "Istilah". Jangan janjikan fitur yang tidak ada di backend (jadwal milik tim AI). */
+/* Isi Panduan (/panduan) & petunjuk Beranda. Nama komponen harus SAMA PERSIS dengan label layar; istilah
+ * teknis hanya di "Istilah". Jangan janjikan fitur yang tidak ada di backend. */
 
 export type GuideTerm = { term: string; meaning: string };
 export type GuideTrouble = { sign: string; action: string };
@@ -27,17 +27,17 @@ export type GuideSection = {
   id: string;
   title: string;
   icon: LucideIcon;
-  /** Halaman yang dijelaskan (untuk tombol "Buka halaman"). */
+  /** Halaman yang dijelaskan. */
   href?: string;
-  /** Halaman ini untuk apa (1–2 kalimat). */
+  /** Kegunaan halaman (1–2 kalimat). */
   purpose: string;
-  /** Yang tampil di layar: label persis seperti di aplikasi, lalu artinya. */
+  /** Label persis seperti di aplikasi, lalu artinya. */
   onScreen: GuideTerm[];
-  /** Yang perlu dilakukan, berurutan. */
+  /** Langkah berurutan. */
   steps: string[];
-  /** Kalau ada masalah: tandanya, lalu tindakannya. */
+  /** Tanda masalah, lalu tindakannya. */
   troubles: GuideTrouble[];
-  /** Catatan untuk Pemantau (akun yang hanya bisa melihat). */
+  /** Catatan untuk Pemantau. */
   viewerNote?: string;
 };
 
@@ -333,7 +333,7 @@ export const guideSections: GuideSection[] = [
   },
 ];
 
-/** Istilah teknis yang muncul di layar, dijelaskan sekali di sini. */
+/** Istilah teknis yang muncul di layar. */
 export const glossary: GuideTerm[] = [
   { term: "EC", meaning: "Kepekatan pupuk dalam air atau tanah. Makin tinggi, makin banyak pupuk yang larut." },
   { term: "pH", meaning: "Keasaman. Di bawah 7 asam, di atas 7 basa." },
@@ -419,7 +419,7 @@ export const quickTour: TourStep[] = [
 
 /* ── Pencarian & tautan kontekstual ────────────────────────────────────────── */
 
-/** Halaman yang sedang dibuka → anchor bagian Panduan yang menjelaskannya. */
+/** Halaman yang sedang dibuka → anchor bagian Panduan. */
 const routeSections: [prefix: string, id: string][] = [
   ["/sensors", "sensor"],
   ["/jadwal-siram", "jadwal-siram"],
@@ -439,13 +439,13 @@ export function sectionForPath(pathname: string): string | null {
   return hit ? hit[1] : null;
 }
 
-/** Tautan ikon bantuan dari halaman yang sedang dibuka. */
+/** Tautan bantuan untuk halaman yang sedang dibuka. */
 export function guideHref(pathname: string): string {
   const id = sectionForPath(pathname);
   return id ? `/panduan#${id}` : "/panduan";
 }
 
-/** Huruf kecil tanpa tanda baca/aksen, supaya "Ph" cocok dengan "pH" dan "N−" dengan "n-". */
+/** Huruf kecil tanpa tanda baca/aksen, supaya "Ph" cocok dengan "pH". */
 export function normalize(s: string): string {
   return s
     .toLowerCase()
@@ -462,7 +462,7 @@ function sectionText(s: GuideSection): string {
   );
 }
 
-/** Bagian yang memuat SEMUA kata yang dicari (di judul atau isi). Kosong → semua bagian. */
+/** Bagian yang memuat SEMUA kata yang dicari. Kosong → semua bagian. */
 export function filterSections(sections: GuideSection[], query: string): GuideSection[] {
   const words = normalize(query).split(" ").filter(Boolean);
   if (!words.length) return sections;

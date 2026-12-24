@@ -4,30 +4,28 @@ import { trolleyLayout } from "@/config/dashboard-layout";
 import { cn } from "@/lib/cn";
 import { RAIL_LENGTH_M, stationX } from "./trolley-model";
 
-/* Rel dan kereta kamera dalam gambar 2.5D (isometrik) berupa SVG: ringan di ponsel (tanpa WebGL, tanpa pustaka 3D)
- * dan tetap terbaca di tema terang maupun gelap karena warnanya dari token tema. Skema, bukan model tepat:
- * rel 6 m di atas dua bedeng (barat dan timur), stasiun bernomor di atas rel, kereta bergeser sepanjang rel.
+/* Rel dan kereta kamera sebagai SVG 2.5D: ringan di ponsel dan mengikuti token tema. Skema, bukan model tepat.
  * Satuan meter; x = selatan (HOME) → utara (END), y = atas, z = timur (menghadap penonton).
- * Ukuran huruf dan nomor sengaja besar: gambar ini diperkecil ±0,5× di ponsel. Nomor stasiun selang-seling
- * (atas/bawah) supaya area ketuk tiap nomor tidak berhimpitan dengan tetangganya. */
+ * Huruf sengaja besar karena gambar diperkecil ±0,5× di ponsel; nomor stasiun selang-seling atas/bawah
+ * supaya area ketuknya tidak berhimpitan. */
 
 export type TrolleySceneProps = {
-  /** Posisi kereta yang digambar (m sepanjang rel); null = belum diketahui (kereta tidak digambar). */
+  /** Posisi kereta (m sepanjang rel); null = belum diketahui, kereta tidak digambar. */
   x: number | null;
-  /** Kamera menghadap barat; null = belum dilaporkan (digambar ke timur, posisi aman). */
+  /** Kamera menghadap barat; null = belum dilaporkan, digambar ke timur. */
   panWest: boolean | null;
   moving: boolean;
-  /** Patroli berjalan: lampu REC di kotak kamera menyala. */
+  /** Patroli berjalan: lampu REC menyala. */
   patrol: boolean;
   fault: boolean;
   selected: number | null;
-  /** Tanpa ini stasiun hanya gambar (Pemantau tidak boleh memindahkan kereta). */
+  /** Tanpa ini stasiun tidak bisa dipilih (Pemantau). */
   onSelect?: (station: number) => void;
   reduceMotion: boolean;
   className?: string;
 };
 
-// Proyeksi: satuan gambar per meter. Sumbu x naik ke kanan, z turun ke kanan (menghadap penonton), y naik.
+// Proyeksi, satuan gambar per meter: x naik ke kanan, z turun ke kanan, y naik.
 const S = 100;
 const AX = [0.9, -0.4] as const;
 const AZ = [0.5, 0.42] as const;
@@ -45,7 +43,7 @@ const P = (x: number, y: number, z: number): Pt => [S * (x * AX[0] + z * AZ[0]),
 const pts = (list: Pt[]) => list.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(" ");
 const chipOffset = (n: number) => (n % 2 === 1 ? CHIP_LOW : CHIP_HIGH);
 
-// Kotak pandang dari titik-titik yang benar-benar digambar (+ ruang tepi).
+// Kotak pandang dari titik-titik yang digambar + ruang tepi.
 const extent: Pt[] = [
   P(-0.3, 0, FLOOR_Z),
   P(-0.3, 0, -FLOOR_Z),
@@ -131,7 +129,7 @@ function Station({ n, selected, onSelect }: { n: number; selected: boolean; onSe
 
 function Trolley({ x, west, patrol, fault, moving, reduceMotion }: { x: number; west: boolean; patrol: boolean; fault: boolean; moving: boolean; reduceMotion: boolean }) {
   const [tx, ty] = P(x, RAIL_Y, 0);
-  // Arah kamera: timur = menghadap penonton (turun ke kanan), barat = menjauh (naik ke kiri).
+  // Timur = menghadap penonton (turun ke kanan), barat = menjauh (naik ke kiri).
   const sign = west ? -1 : 1;
   const len = Math.hypot(AZ[0], AZ[1]);
   const dx = (AZ[0] / len) * sign;
@@ -145,7 +143,7 @@ function Trolley({ x, west, patrol, fault, moving, reduceMotion }: { x: number; 
       style={{ transform: `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px)`, transition: reduceMotion ? "none" : "transform 1s linear" }}
     >
       <polygon points={cone} className="fill-info/25" />
-      {/* Roda di rel, badan kereta, lalu kotak kamera menggantung di bawahnya. */}
+      {/* Roda, badan kereta, lalu kotak kamera di bawahnya. */}
       <circle cx={-24} cy={-3} r={7} className="fill-ink-2" />
       <circle cx={24} cy={-3} r={7} className="fill-ink-2" />
       <rect x={-36} y={-26} width={72} height={26} rx={8} className={cn("fill-card stroke-ink-2", fault && "stroke-danger")} strokeWidth={fault ? 5 : 3} />
@@ -157,7 +155,7 @@ function Trolley({ x, west, patrol, fault, moving, reduceMotion }: { x: number; 
   );
 }
 
-/** Gambar rel + kereta kamera 2.5D; ketuk nomor stasiun untuk memilihnya (bila `onSelect` ada). */
+/** Rel + kereta kamera 2.5D; nomor stasiun bisa diketuk bila `onSelect` ada. */
 export function TrolleyScene25d({ x, panWest, moving, patrol, fault, selected, onSelect, reduceMotion, className }: TrolleySceneProps) {
   const [ax, ay] = P(-0.3, 0, 0);
   const stations = Array.from({ length: trolleyLayout.stationCount }, (_, i) => i + 1);
@@ -167,7 +165,7 @@ export function TrolleyScene25d({ x, panWest, moving, patrol, fault, selected, o
     <svg viewBox={VIEW} role="group" aria-label="Gambar rel kereta kamera dilihat dari atas-samping" className={cn("block h-auto w-full", className)}>
       <polygon points={pts([P(-0.3, 0, -FLOOR_Z), P(RAIL_LENGTH_M + 0.3, 0, -FLOOR_Z), P(RAIL_LENGTH_M + 0.3, 0, FLOOR_Z), P(-0.3, 0, FLOOR_Z)])} className="fill-card stroke-line" strokeWidth={2} />
       <Bed z={-BED_Z} label="Barat" />
-      {/* Tiang penyangga dan rel (V-slot) di atas, di tengah antara dua bedeng. */}
+      {/* Tiang penyangga dan rel, di tengah antara dua bedeng. */}
       {[0, RAIL_LENGTH_M / 2, RAIL_LENGTH_M].map((px) => {
         const [bx0, by0] = P(px, 0, 0);
         const [tx, ty] = P(px, RAIL_Y, 0);

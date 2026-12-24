@@ -1,10 +1,9 @@
-// Membuat tangkapan layar Panduan bergambar (tampilan HP) dari aplikasi yang sedang berjalan, dengan data
-// contoh (demo-data.mjs) menggantikan API dan WebSocket. Hasil: public/panduan/<slug>-<n>.jpg dan
-// src/lib/guide-visual/<slug>.generated.json (posisi nomor, dalam persen).
+// Membuat tangkapan layar Panduan (tampilan HP) dari aplikasi yang berjalan dengan data contoh.
+// Hasil: public/panduan/<slug>-<n>.jpg dan src/lib/guide-visual/<slug>.generated.json (posisi nomor, persen).
 //
-// Pakai build produksi supaya tidak ada tombol dev Next di gambar:
-//   npm run build && npm start            (terminal 1)
-//   npm run panduan:shots                  (terminal 2; --base http://localhost:3000 bawaan)
+// Pakai build produksi supaya tombol dev Next tidak ikut terfoto:
+//   npm run build && npm start     (terminal 1)
+//   npm run panduan:shots          (terminal 2; bawaan --base http://localhost:3000)
 // Pertama kali: npx playwright install chromium
 
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -24,7 +23,7 @@ const only = arg("--only", null);
 const WIDTH = 390;
 const SCALE = 2;
 
-/** Dijalankan di browser: kotak (px halaman) dari satu aturan pencarian, atau null bila tidak ketemu. */
+/** Dijalankan di browser: kotak bagian (px halaman), atau null bila tidak ketemu. */
 function locate(spec) {
   const visible = (el) => {
     const r = el.getBoundingClientRect();
@@ -43,7 +42,7 @@ function locate(spec) {
     const y2 = Math.max(...b.map((v) => v.y + v.h));
     return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
   };
-  // Elemen yang teksnya cocok: teks langsung elemen itu (tanpa anak), atau seluruh teks bila ia daun.
+  // Cocokkan teks langsung elemen (tanpa anak), atau seluruh teks bila elemen tidak punya anak.
   const leafMatching = (test) => {
     const own = (el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" ").trim().replace(/\s+/g, " ");
     const all = [...document.querySelectorAll("body *")].filter(visible);
@@ -93,7 +92,7 @@ function locate(spec) {
 
 async function main() {
   const demo = buildDemo();
-  // sowingDate/hst mengikuti tanggal pembuatan supaya "Hari sejak semai" cocok dengan tanggal di layar.
+  // Dihitung dari hari ini supaya umur tanaman cocok dengan tanggal di layar.
   const sow = new Date(Date.now() - 23 * 86_400_000).toISOString().slice(0, 10);
   Object.assign(demo.overview.cultivation, { sowingDate: sow, transplantDate: sow, hst: 23 });
 
@@ -113,7 +112,7 @@ async function main() {
     [JSON.stringify({ token: "demo", expiresAt: far, refreshToken: "demo", refreshExpiresAt: far, user: demo.me })],
   );
 
-  // Rute GET → data contoh (nilai boleh fungsi dari parameter kueri). Yang tidak terdaftar dijawab 404.
+  // Rute GET → data contoh atau fungsi dari kueri. Rute lain dijawab 404.
   const routes = {
     "/auth/me": demo.me,
     "/push/config": demo.push,
@@ -157,7 +156,7 @@ async function main() {
     await page.goto(base + spec.path, { waitUntil: "networkidle" });
     await page.waitForTimeout(2500);
     await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important} section[aria-label="Simpan aplikasi"]{display:none!important}' });
-    // Viewport setinggi halaman: menu bawah (fixed) jatuh di akhir halaman, bukan menimpa tengah gambar.
+    // Viewport setinggi halaman supaya menu bawah (fixed) tidak menimpa tengah gambar.
     const h0 = await page.evaluate(() => document.documentElement.scrollHeight);
     await page.setViewportSize({ width: WIDTH, height: h0 });
     await page.waitForTimeout(800);
@@ -181,7 +180,7 @@ async function main() {
         .map((s, n) => ({ id: s.id, n: n + 1, b: boxes[s.id] }))
         .filter(({ b }) => b.y + b.h / 2 >= top && b.y + b.h / 2 <= bottom)
         .map(({ id, n, b }) => {
-          // Kotak yang menjorok ke luar potongan (mis. kartu panjang yang terpotong) dijepit ke tepi gambar.
+          // Jepit kotak yang keluar dari potongan ke tepi gambar.
           const y = Math.max(0, (b.y - top) / height) * 100;
           const h = Math.min(((b.y - top + b.h) / height) * 100, 100) - y;
           return { id, n, x: +((b.x / WIDTH) * 100).toFixed(2), y: +y.toFixed(2), w: +((b.w / WIDTH) * 100).toFixed(2), h: +h.toFixed(2) };

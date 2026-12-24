@@ -20,7 +20,7 @@ import type { Actuator } from "@/lib/api/types";
 import { useCanWrite } from "@/lib/auth/use-session";
 import { cn } from "@/lib/cn";
 
-/* Ubin: ikon, nama, status, switch. Kartu sempit (dua kolom di HP): ikon + switch di atas, nama & status di bawah. */
+/* Kartu sempit: ikon + switch di atas, nama & status di bawah. */
 const tileCls = "@container flex min-h-[76px] w-full min-w-0 rounded-[16px] bg-card p-3 ring-1 ring-line";
 
 function TileBody({ icon, name, title, state, tone, right }: { icon: ReactNode; name: string; title?: string; state: string; tone: "ok" | "neutral"; right: ReactNode }) {
@@ -45,7 +45,7 @@ function TileBody({ icon, name, title, state, tone, right }: { icon: ReactNode; 
   );
 }
 
-/** Satu aktuator dengan switch (dialog konfirmasi dibuka kartu induk). Pemantau hanya melihat status. */
+/** Satu aktuator dengan switch; dialog konfirmasi dibuka kartu induk. */
 function SwitchTile({ actuator: a, label, onCommand }: { actuator: Actuator; label?: string; onCommand: (a: Actuator, command: string) => void }) {
   const name = label ?? a.name;
   return (
@@ -62,7 +62,7 @@ function SwitchTile({ actuator: a, label, onCommand }: { actuator: Actuator; lab
   );
 }
 
-/** Beberapa aktuator sejenis dalam satu ubin ringkasan → halaman Kontrol. */
+/** Beberapa aktuator sejenis dalam satu ubin, menaut ke halaman Kontrol. */
 function GroupTile({ list, label }: { list: Actuator[]; label: string }) {
   const onCount = list.filter(isOnState).length;
   return (
@@ -91,7 +91,7 @@ function SectionLabel({ title, hint }: { title: string; hint: string }) {
   );
 }
 
-/** Kartu "Kontrol perangkat" Beranda: perangkat terpenting (dashboardActuators) + tautan ke semua perangkat. */
+/** Kartu "Kontrol perangkat" Beranda, berisi dashboardActuators. */
 export function ControlCard({ className }: { className?: string }) {
   const q = useActuators();
   const canWrite = useCanWrite();

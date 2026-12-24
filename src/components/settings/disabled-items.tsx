@@ -12,8 +12,8 @@ import { actuatorTypeLabel } from "@/lib/format";
 import { ActuatorPicto, pictoTile, SensorPicto } from "@/components/icons/pictos";
 import { cn } from "@/lib/cn";
 
-// Item nonaktif disaring backend di layar lain; hanya di sini diambil dengan `includeDisabled`
-// agar sensor baru terdeteksi bisa ditinjau. Pengaktifan dilakukan di halaman detail.
+// Item nonaktif hanya diambil di sini (`includeDisabled`) agar sensor baru bisa
+// ditinjau. Pengaktifan di halaman detail.
 
 type Item = { key: string; href: string; name: string; kind: string; isNew: boolean; icon: ReactNode };
 
@@ -29,7 +29,7 @@ function Row({ item }: { item: Item }) {
           <span className="block truncate text-sm font-semibold text-ink">{item.name}</span>
           <span className="block truncate text-xs text-muted">{item.kind}</span>
         </span>
-        {/* "Dimatikan" sudah tersirat dari judul kartu; di ponsel ruangnya dipakai untuk nama. */}
+        {/* Sudah tersirat dari judul kartu; di ponsel ruangnya dipakai untuk nama. */}
         <Badge tone={item.isNew ? "info" : "neutral"} dot className={cn("shrink-0", !item.isNew && "max-sm:hidden")}>
           {item.isNew ? "Baru terdeteksi" : "Dimatikan"}
         </Badge>

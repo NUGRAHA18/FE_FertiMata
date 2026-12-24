@@ -60,7 +60,7 @@ function RunItem({ run }: { run: IrrigationRun }) {
   );
 }
 
-/** Riwayat siram terjadwal per hari, terbaru di atas, termasuk yang dibatalkan, gagal, dan terlewat. */
+/** Riwayat siram per hari, terbaru di atas, termasuk yang dibatalkan, gagal, dan terlewat. */
 export function IrrigationRunsCard() {
   const [page, setPage] = useState(0);
   const q = useIrrigationRuns(page);

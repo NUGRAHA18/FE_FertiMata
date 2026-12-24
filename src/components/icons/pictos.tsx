@@ -1,8 +1,8 @@
 import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-/* Piktogram benda yang diukur: datar, 2–3 warna, tanpa garis tepi/gradien agar jelas di 20–32 px.
- * Warna = token --pic-* (per tema), bukan status (status lewat badge/teks). Ikon UI tetap lucide. */
+/* Piktogram benda yang diukur: datar, 2–3 warna, jelas di 20–32 px. Warna dari token --pic-*, bukan
+ * status. Ikon UI tetap lucide. */
 
 export type Picto = ComponentType<{ className?: string }>;
 
@@ -95,7 +95,7 @@ export function PicEc({ className }: { className?: string }) {
   );
 }
 
-/** Daun + lencana huruf hara (N/P/K). Huruf membuat ketiganya mudah dibedakan tanpa bergantung warna. */
+/** Daun + huruf hara (N/P/K) agar mudah dibedakan tanpa bergantung warna. */
 function Nutrient({ letter, color, className }: { letter: string; color: string; className?: string }) {
   return (
     <Svg className={className}>
@@ -150,7 +150,7 @@ export function PicTank({ className }: { className?: string }) {
   );
 }
 
-/** Perangkat terhubung: kotak perangkat dengan lampu + gelombang sinyal. */
+/** Perangkat terhubung: kotak dengan lampu dan gelombang sinyal. */
 export function PicDevices({ className }: { className?: string }) {
   return (
     <Svg className={className}>
@@ -282,7 +282,7 @@ export function PicDosing({ className }: { className?: string }) {
   );
 }
 
-/** Jadwal siram terjadwal: kalender dengan tetes air. */
+/** Jadwal siram: kalender dengan tetes air. */
 export function PicSchedule({ className }: { className?: string }) {
   return (
     <Svg className={className}>
@@ -312,7 +312,7 @@ const devicePictos: Record<string, Picto> = {
   MODBUS_SENSOR_GROUP: PicGauge,
 };
 
-/** Piktogram per tipe perangkat dari katalog backend; tipe yang belum dikenal → papan pengendali. */
+/** Piktogram per tipe perangkat; tipe tak dikenal → papan pengendali. */
 export function DevicePicto({ kind, className }: { kind: string | null | undefined; className?: string }) {
   const P = devicePictos[kind ?? ""] ?? PicChip;
   return <P className={className} />;
@@ -342,7 +342,7 @@ const sensorPictos: Record<string, Picto> = {
   POSITION: PicCamera,
 };
 
-/** Piktogram per tipe sensor dari katalog backend; tipe yang belum dikenal → jarum ukur. */
+/** Piktogram per tipe sensor; tipe tak dikenal → jarum ukur. */
 export function SensorPicto({ kind, className }: { kind: string | null | undefined; className?: string }) {
   const P = sensorPictos[kind ?? ""] ?? PicGauge;
   return <P className={className} />;
@@ -363,11 +363,11 @@ const actuatorPictos: Record<string, Picto> = {
   TROLLEY_POSITION: PicCamera,
 };
 
-/** Piktogram per tipe aktuator dari katalog backend; tipe yang belum dikenal → panel saklar. */
+/** Piktogram per tipe aktuator; tipe tak dikenal → panel saklar. */
 export function ActuatorPicto({ kind, className }: { kind: string | null | undefined; className?: string }) {
   const P = actuatorPictos[kind ?? ""] ?? PicSwitchBoard;
   return <P className={className} />;
 }
 
-/** Kotak latar netral untuk piktogram (warnanya sudah dari gambar, jadi latarnya tidak ikut berwarna). */
+/** Kotak latar netral untuk piktogram. */
 export const pictoTile = "grid shrink-0 place-items-center rounded-[12px] bg-card-2 ring-1 ring-line";

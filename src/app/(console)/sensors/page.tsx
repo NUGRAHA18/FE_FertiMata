@@ -22,15 +22,15 @@ import { pictoTile, SensorPicto } from "@/components/icons/pictos";
 import { useConnectionState } from "@/lib/realtime/stomp";
 import { cn } from "@/lib/cn";
 
-/** Kartu sensor: ikon jenis, nama, angka besar, kapan diperbarui. Kode teknis ada di halaman detail. */
+/** Kartu sensor. Kode teknis ada di halaman detail. */
 function SensorTile({ sensor: s }: { sensor: Sensor }) {
   const r = useReadingBySensor(s.id);
   const stale = useConnectionState() !== "connected";
-  // Pelampung → "Air cukup"; tanpa data, EC 0 atau pH 0 → "Belum terbaca". Angka lain tampil biasa.
+  // Pelampung → "Air cukup"; tanpa data, EC 0, atau pH 0 → "Belum terbaca".
   const shown = describeReading(s.metricKey, r);
   const value = shown.text;
   const unit = shown.kind === "value" ? formatUnit(r?.unit ?? s.unit) : null;
-  // Penilaian hanya untuk EC drum, dibanding target fase dari backend; tanpa target tidak ada label.
+  // Hanya EC drum yang dinilai, terhadap target fase dari backend; tanpa target tidak ada label.
   const ecTarget = useOverview((o) => {
     const p = o.cultivation?.currentPhase;
     return p ? { min: p.ecTargetMin, max: p.ecTargetMax } : null;
@@ -48,7 +48,7 @@ function SensorTile({ sensor: s }: { sensor: Sensor }) {
       href={`/sensors/${s.id}`}
       className={cn("flex min-w-0 flex-col rounded-inner bg-card-2 p-4 transition hover:ring-1 hover:ring-line", !s.enabled && "opacity-70")}
     >
-      {/* Ikon di atas, nama selebar kartu: di ponsel dua kolom, nama di samping ikon terpotong. */}
+      {/* Ikon di atas supaya nama tidak terpotong pada dua kolom ponsel. */}
       <span className={cn(pictoTile, "size-11 bg-card")}>
         <SensorPicto kind={s.type} className="size-7" />
       </span>

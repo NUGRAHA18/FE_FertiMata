@@ -59,7 +59,7 @@ describe("fakta yang tidak boleh salah", () => {
   it("pupuk terjadwal: takaran dari AI atau isian petani, dituang sebelum jam siram (BE ≥ 4 Nov 2026)", () => {
     expect(all).toMatch(/ai menghitung takaran n, p, dan k/);
     expect(all).toMatch(/saya atur: anda mengisi mililiter/);
-    // Lama siram: Saya atur (isian jadwal) atau Dihitung AI; isian menjadi lama cadangan. Jam siram selalu dari jadwal.
+    // Isian petani menjadi lama cadangan bila mode "Dihitung AI".
     expect(all).toMatch(/dihitung ai: ai menentukan lamanya/);
     expect(all).toMatch(/lama cadangan/);
     expect(all).toMatch(/sebelum jam siram pertama/);

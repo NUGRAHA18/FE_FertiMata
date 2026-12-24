@@ -20,8 +20,8 @@ export function isOnState(state: string | null | undefined) {
 
 type FeedItem = { key: string; kind: "ALERT" | "COMMAND"; at: string; title: string; detail: string; icon: "EXECUTED" | "PENDING" | "FAILED" | "CANCELLED" | "WARNING" | "CRITICAL" | "INFO" };
 
-/* Warna dari status perintah / tingkat peringatan di data (bukan ditebak dari judul); bentuk ikon
- * berbeda per jenis agar tidak hanya mengandalkan warna. */
+/* Warna dari status/tingkat di data, bukan ditebak dari judul. Bentuk ikon berbeda per jenis agar tidak
+ * hanya mengandalkan warna. */
 const feedIcon: Record<FeedItem["icon"], { icon: LucideIcon; tone: Tone; spin?: boolean }> = {
   EXECUTED: { icon: CheckCircle2, tone: "ok" },
   PENDING: { icon: Loader2, tone: "neutral", spin: true },
@@ -32,10 +32,10 @@ const feedIcon: Record<FeedItem["icon"], { icon: LucideIcon; tone: Tone; spin?: 
   INFO: { icon: Info, tone: "info" },
 };
 
-/** Beranda hanya menampilkan 3 kejadian terbaru; riwayat lengkap ada di halaman Kontrol dan Peringatan. */
+/** Beranda hanya menampilkan 3 kejadian terbaru. */
 const FEED_PREVIEW = 3;
 
-/** Judul berupa kode mentah (mis. SMOKE_WARN_1793032988) — belum ada terjemahannya, tampil apa adanya. */
+/** Judul berupa kode mentah (mis. SMOKE_WARN_1793032988) tampil apa adanya. */
 const isCode = (t: string) => /^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$/.test(t.trim());
 
 const iconText: Record<FeedItem["icon"], string> = {
@@ -66,7 +66,7 @@ function commandVerb(commandType: string) {
   return commandVerbs[commandType.toUpperCase()] ?? commandType;
 }
 
-/** " · alasan" untuk perintah gagal (BE-7), kosong selain itu. */
+/** " · alasan" untuk perintah gagal (BE-7); selain itu kosong. */
 function failureSuffix(c: { status: string; failureCode?: string | null; errorMessage: string | null }): string {
   const f = c.status === "FAILED" ? describeCommandFailure(c) : null;
   return f ? ` · ${f.message}` : "";
@@ -76,8 +76,7 @@ function severityIcon(sev: string | null | undefined): FeedItem["icon"] {
   return sev === "CRITICAL" ? "CRITICAL" : sev === "INFO" ? "INFO" : "WARNING";
 }
 
-/** Field terstruktur (status, commandType, actuatorCode, actor) diutamakan; `summary`/`detail` hanya
- *  cadangan untuk backend lama. */
+/** Utamakan field terstruktur; `summary`/`detail` hanya cadangan untuk backend lama. */
 export function fromOverviewEntry(e: ActivityEntry, i: number): FeedItem {
   const f = rawFromOverviewEntry(e, i);
   return { ...f, title: friendlyText(f.title), detail: friendlyText(f.detail) };
@@ -204,7 +203,7 @@ export function ActivityCard({ className }: { className?: string }) {
           {feed.length === 0 ? (
             <EmptyState className="mt-3" title="Belum ada kejadian" hint="Perintah ke perangkat dan peringatan akan muncul di sini." />
           ) : (
-            // Sengaja tanpa area gulir di kartu (hindari scrollbar ganda); sisanya lewat tombol.
+            // Sengaja tanpa area gulir di kartu agar scrollbar tidak ganda.
             <ol className="mt-3 flex flex-col gap-2 md:mt-4">
               {feed.map((f) => {
                 const { icon: Icon, tone, spin } = feedIcon[f.icon];
