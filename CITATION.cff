@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "FertiMata Frontend"
+abstract: "Progressive web app for monitoring and controlling a melon greenhouse: sensors, pumps, camera, irrigation schedules, and alerts."
+version: "1.0.0"
+license: MIT
+repository-code: "https://github.com/NUGRAHA18/FE_FertiMata"
+# TODO: ganti dengan nama lengkap penulis (urut sesuai paper), afiliasi, ORCID, dan DOI.
+authors:
+  - name: "Tim FertiMata"
+keywords:
+  - smart agriculture
+  - greenhouse
+  - progressive web app
+  - melon
