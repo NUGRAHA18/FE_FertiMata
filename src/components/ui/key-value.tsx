@@ -8,7 +8,7 @@ function display(v: unknown): string {
   return JSON.stringify(v);
 }
 
-/** Tabel key-value sederhana (detail entitas, metadata). */
+/** Tabel key-value sederhana. */
 export function KeyValue({ rows, className }: { rows: [ReactNode, ReactNode][]; className?: string }) {
   return (
     <dl className={cn("divide-y divide-line rounded-inner bg-card-2 text-sm ring-1 ring-line", className)}>
@@ -22,7 +22,7 @@ export function KeyValue({ rows, className }: { rows: [ReactNode, ReactNode][]; 
   );
 }
 
-/** Metadata informatif dari backend (alamat Modbus, kanal, model) — tidak dipakai untuk keputusan. */
+/** Metadata informatif dari backend; tidak dipakai untuk keputusan. */
 export function MetadataTable({ metadata }: { metadata: Record<string, unknown> | null }) {
   const entries = Object.entries(metadata ?? {});
   if (!entries.length) return <p className="rounded-inner bg-card-2 px-3.5 py-3 text-sm text-muted ring-1 ring-line">Tidak ada detail tambahan.</p>;

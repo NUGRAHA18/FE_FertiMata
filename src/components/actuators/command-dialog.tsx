@@ -25,15 +25,15 @@ type CommandDialogProps = {
   onSent?: (t: TrackedCommand) => void;
 };
 
-/** Mulai melacak perintah yang baru diterima backend (waktu lokal untuk peringatan "belum menjawab"). */
+/** Mulai melacak perintah; memakai waktu lokal untuk peringatan "belum menjawab". */
 function trackCommand(uid: string): TrackedCommand {
   return { uid, sentAtLocal: Date.now() };
 }
 
 type FieldErrors = Partial<Record<"duration" | "station", string>>;
 
-/** Konfirmasi perintah. Nyalakan selalu minta durasi (wajib bila ada maxRunSeconds); pindah kereta
- * minta nomor stasiun; berhenti cukup konfirmasi ringan. */
+/** Konfirmasi perintah. Nyalakan meminta durasi (wajib bila ada maxRunSeconds), pindah kereta meminta nomor
+ * stasiun, berhenti cukup konfirmasi. */
 export function CommandDialog({ actuator, command, open, onClose, onSent }: CommandDialogProps) {
   const send = useSendCommand(actuator.id);
   const spec = commandSpec(actuator, command);
@@ -56,7 +56,7 @@ export function CommandDialog({ actuator, command, open, onClose, onSent }: Comm
     onClose();
   }
 
-  /** Isian → body request, atau pesan per isian yang salah. */
+  /** Isian → body request, atau pesan kesalahan per isian. */
   function buildRequest(): { req: CommandRequest } | { errors: FieldErrors } {
     switch (spec.params) {
       case "duration": {
@@ -156,7 +156,7 @@ export function CommandDialog({ actuator, command, open, onClose, onSent }: Comm
   );
 }
 
-/** Tombol besar 1…N (lebih mudah ditekan di ponsel daripada dropdown). */
+/** Tombol besar 1…N, lebih mudah ditekan di ponsel daripada dropdown. */
 function StationPicker({ value, onChange, error }: { value: string; onChange: (v: string) => void; error?: string }) {
   return (
     <fieldset className="flex flex-col gap-1.5">

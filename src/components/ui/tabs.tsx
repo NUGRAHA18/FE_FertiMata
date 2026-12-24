@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 
 type TabsProps<T extends string> = { value: T; onChange: (v: T) => void; tabs: { value: T; label: string }[]; label: string; className?: string };
 
-/** Tab bergaris bawah (gaya layar Analytic referensi); navigasi panah kiri/kanan. */
+/** Tab bergaris bawah; navigasi dengan panah kiri/kanan. */
 export function Tabs<T extends string>({ value, onChange, tabs, label, className }: TabsProps<T>) {
   const base = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);

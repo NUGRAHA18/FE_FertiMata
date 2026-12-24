@@ -6,13 +6,14 @@ import { useLocalChoice } from "@/lib/local-state";
 
 const SIMPLE_MODE_KEY = "fertimata.simple-mode";
 
-/** Mode sederhana: panel "Detail sistem" (kode, metric key, Modbus) disembunyikan sepenuhnya. Bawaan NYALA (untuk petani); teknisi mematikannya di Pengaturan. */
+/** Mode sederhana menyembunyikan panel "Detail sistem". Bawaan NYALA (untuk petani);
+ * teknisi mematikannya di Pengaturan. */
 export function useSimpleMode(): [boolean, (on: boolean) => void] {
   const [v, set] = useLocalChoice(SIMPLE_MODE_KEY, ["on", "off"] as const, "on");
   return [v === "on", (on) => set(on ? "on" : "off")];
 }
 
-/** Panel lipat "Detail sistem". Tidak dirender sama sekali saat mode sederhana aktif. */
+/** Panel lipat "Detail sistem"; tidak dirender saat mode sederhana aktif. */
 export function TechInfo({ className, children }: { className?: string; children: ReactNode }) {
   const [simple] = useSimpleMode();
   if (simple) return null;

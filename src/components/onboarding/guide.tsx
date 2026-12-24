@@ -12,10 +12,10 @@ import { useLocalChoice } from "@/lib/local-state";
 
 const GUIDE_KEY = "fertimata.guide";
 
-/** Isi petunjuk ada di lib/guide-content.ts (satu sumber dengan halaman Panduan). */
+/** Satu sumber dengan halaman Panduan (lib/guide-content.ts). */
 export const guideSteps = quickTour;
 
-/** Dialog petunjuk bertahap. Ditutup lewat tombol mana pun → dianggap sudah dibaca. */
+/** Dialog petunjuk bertahap. Ditutup dengan cara apa pun → dianggap sudah dibaca. */
 export function GuideDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const canWrite = useCanWrite();
   const steps = guideSteps.filter((s) => canWrite || !s.writeOnly);
@@ -76,7 +76,7 @@ export function GuideDialog({ open, onClose }: { open: boolean; onClose: () => v
   );
 }
 
-/** Petunjuk yang terbuka sendiri sekali di Beranda untuk pengguna baru di perangkat ini. */
+/** Petunjuk yang terbuka sekali di Beranda untuk pengguna baru. */
 export function FirstVisitGuide() {
   const [seen, setSeen] = useLocalChoice(GUIDE_KEY, ["seen", "new"] as const, "new");
   return <GuideDialog open={seen === "new"} onClose={() => setSeen("seen")} />;

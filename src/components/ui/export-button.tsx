@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
 
 type Status = { tone: "ok" | "warn" | "danger"; text: string } | null;
 
-/** Tombol "Unduh CSV": mengambil data mentah saat ditekan, lalu menyimpan berkas di perangkat. */
+/** Tombol "Unduh CSV": data diambil saat ditekan. */
 export function ExportButton({
   run,
   filename,

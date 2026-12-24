@@ -17,7 +17,7 @@ import { cn } from "@/lib/cn";
 
 const timesOf = (list: IrrigationSchedule[]) => list.map((s) => s.time).join(", ");
 
-/** Jadwal aktif yang paling dekat berjalan berikutnya (nextRunAt dari backend). */
+/** Waktu jalan terdekat dari jadwal yang aktif. */
 function nextRun(list: IrrigationSchedule[]): string | null {
   const next = list
     .map((s) => s.nextRunAt)
@@ -26,8 +26,7 @@ function nextRun(list: IrrigationSchedule[]): string | null {
   return next ? formatTime(next) : null;
 }
 
-/** Saklar "Siram terjadwal" = semua jadwal siram backend (IRRIGATION_SCHEDULE_ENABLED hanya variabel server, tak ada
- *  saklar global). Pupuk terjadwal punya ubin sendiri (FertilizationAutoTile). */
+/** Saklar "Siram terjadwal" mengubah semua jadwal sekaligus karena backend tidak punya saklar global. */
 export function AutoModeTile({ className }: { className?: string }) {
   const q = useIrrigationSchedules();
   const patch = usePatchIrrigation();

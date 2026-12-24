@@ -14,7 +14,7 @@ import { ThemeSwitcher } from "./theme-toggle";
 const slotCls =
   "group relative flex h-[60px] w-full flex-col items-center justify-center gap-1 rounded-[14px] transition focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent";
 
-/** Ikon dalam "kapsul": hanya menu yang sedang dibuka yang hijau solid. Siram (aksi utama) saat tidak aktif tampil seperti menu lain, dengan cincin tipis aksen agar tetap menonjol. */
+/** Kapsul ikon: hijau solid hanya untuk menu yang aktif. Siram (aksi utama) diberi cincin tipis agar tetap menonjol. */
 function SlotIcon({ icon: Icon, active, primary }: { icon: NavItem["icon"]; active: boolean; primary?: boolean }) {
   return (
     <span
@@ -45,7 +45,7 @@ function Slot({ item, active }: { item: NavItem; active: boolean }) {
   );
 }
 
-/** Bottom nav (< 768 px): dua menu, "Siram" di tengah, satu menu, lalu "Lainnya" berisi menu sisanya. */
+/** Bottom nav (< 768 px): dua menu, "Siram" di tengah, satu menu, lalu "Lainnya". */
 export function BottomNav({ alertBadge }: { alertBadge?: boolean }) {
   const pathname = usePathname();
   const canWrite = useCanWrite();
@@ -89,7 +89,7 @@ export function BottomNav({ alertBadge }: { alertBadge?: boolean }) {
       </nav>
 
       <Dialog open={moreOpen} onClose={() => setMoreOpen(false)} title="Menu lainnya">
-        {/* p-0.5: garis tepi (ring) baris pertama tidak terpotong oleh area gulir. */}
+        {/* p-0.5: garis tepi baris pertama tidak terpotong area gulir. */}
         <ul className="grid grid-cols-2 gap-2 p-0.5">
           {more.map((item) => {
             const Icon = item.icon;
@@ -102,7 +102,7 @@ export function BottomNav({ alertBadge }: { alertBadge?: boolean }) {
                   onClick={() => setMoreOpen(false)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    // HP sempit: ikon di atas label supaya kata panjang ("Pengaturan") tidak terpotong.
+                    // HP sempit: ikon di atas label supaya kata panjang tidak terpotong.
                     "flex min-h-14 min-w-0 flex-col items-start gap-2 rounded-inner p-3 ring-1 ring-line transition min-[400px]:flex-row min-[400px]:items-center min-[400px]:gap-2.5",
                     active ? "bg-accent-soft text-accent-ink" : "bg-card-2 text-ink hover:bg-sunken",
                   )}

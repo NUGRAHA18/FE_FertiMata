@@ -42,14 +42,14 @@ function AuthedConsole({ session, children }: { session: Session; children: Reac
   const router = useRouter();
   const pathname = usePathname();
   const connection = useConnectionState();
-  // Sebelum hook lain memakai overview: muat angka terakhir yang tersimpan untuk mode offline.
+  // Muat angka tersimpan sebelum hook lain memakai overview (mode offline).
   useOfflineSnapshot(session.user.username, connection);
   useRealtime(session.token);
-  // Kunci VAPID server diganti? Perbarui langganan push HP ini (hanya bila sudah berlangganan).
+  // Perbarui langganan push bila kunci VAPID server berganti.
   useEffect(() => void syncPushKey().catch(() => undefined), []);
   const alertCount = useOverview((o) => o.alerts.critical + o.alerts.warning).data ?? 0;
 
-  // Perpanjang token akses diam-diam sebelum habis; sesi berakhir hanya saat refresh token habis.
+  // Perpanjang token diam-diam; sesi berakhir hanya saat refresh token habis.
   useEffect(() => {
     if (!session.refreshToken) {
       const ms = Date.parse(session.expiresAt) - Date.now();
@@ -107,7 +107,7 @@ function AuthedConsole({ session, children }: { session: Session; children: Reac
   );
 }
 
-/** Gerbang auth: tanpa sesi → /login?next=<path>; sesi berakhir → cache dibersihkan. */
+/** Gerbang auth: tanpa sesi → /login?next=<path>; saat sesi berakhir cache dibersihkan. */
 export function ConsoleFrame({ children }: { children: ReactNode }) {
   const session = useSession();
   const router = useRouter();

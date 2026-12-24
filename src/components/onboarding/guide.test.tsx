@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { renderWithProviders, signIn } from "@/test/utils";
 import { FirstVisitGuide, guideSteps } from "./guide";
 
-// local-state juga punya cadangan di memori; set eksplisit supaya tiap test mulai sebagai pengguna baru.
+// Set eksplisit supaya tiap test mulai sebagai pengguna baru: local-state juga punya cadangan di memori.
 beforeEach(() => {
   localStorage.clear();
   localStorage.setItem("fertimata.guide", "new");

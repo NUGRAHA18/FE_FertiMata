@@ -1,14 +1,13 @@
-/* Penilaian pH untuk petani. Rentang diambil dari penyuluhan pertanian, BUKAN dari backend; ganti di sini bila tim AI/agronom
- * memberi angka lain.
+/* Penilaian pH untuk petani. Rentangnya dari penyuluhan pertanian, BUKAN dari backend; ganti di sini bila
+ * tim AI/agronom memberi angka lain.
  *
- * pH TANAH melon: ideal 6,0–6,8 (Oklahoma State Univ. Extension, "Melon Production" HLA-6237; UMass Extension "Melons growing tips"
- * menyebut 6,2–6,8; Manitoba Agriculture 6,0–6,8). Di bawah 5,8 tanah perlu dikapur (OSU). Batas atas toleransi 7,0 mengikuti
- * kisaran umum tanaman labu-labuan (6,0–7,0).
+ * pH TANAH melon: ideal 6,0–6,8 (Oklahoma State Univ. HLA-6237; UMass Extension 6,2–6,8; Manitoba
+ * Agriculture 6,0–6,8). Di bawah 5,8 perlu dikapur (OSU). Toleransi atas 7,0 = kisaran umum tanaman labu-labuan.
  *
- * pH LARUTAN nutrisi: 5,5–6,5 untuk sebagian besar tanaman hidroponik (Univ. of Missouri Extension G6984; OSU Extension
- * "Electrical Conductivity and pH Guide for Hydroponics"). Ini rentang umum hidroponik, belum khusus melon.
+ * pH LARUTAN: 5,5–6,5, rentang umum hidroponik, belum khusus melon (Univ. of Missouri G6984; OSU Extension
+ * "Electrical Conductivity and pH Guide for Hydroponics").
  *
- * EC TANAH sengaja TIDAK dinilai: sumber yang ditemukan tidak sepakat soal ambangnya (nilai laporan beda jenis ukur, ECe vs EC curah). */
+ * EC TANAH sengaja TIDAK dinilai: sumber tidak sepakat soal ambangnya (ECe vs EC curah). */
 
 export type PhKind = "soil" | "solution";
 export type PhStatus = { tone: "ok" | "warn" | "danger"; label: string };
@@ -24,7 +23,7 @@ export function phRangeText(kind: PhKind): string {
   return `ideal ${min.toFixed(1).replace(".", ",")}–${max.toFixed(1).replace(".", ",")}`;
 }
 
-/** Null bila belum ada angka yang masuk akal (pH 0 = probe belum terbaca/belum dikalibrasi, bukan larutan sangat asam). */
+/** Null bila belum ada angka yang masuk akal (pH 0 = probe belum terbaca, bukan sangat asam). */
 export function phStatus(value: number | null | undefined, kind: PhKind): PhStatus | null {
   if (value == null || !Number.isFinite(value) || value <= 0 || value > 14) return null;
   const r = ranges[kind];

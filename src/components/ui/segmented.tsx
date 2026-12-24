@@ -14,7 +14,7 @@ type SegmentedProps<T extends string> = {
   className?: string;
 };
 
-/** Segmented control: opsi terpilih berlatar "active" (hitam / hijau tua pada mode Hijau). */
+/** Segmented control; opsi terpilih berlatar "active". */
 export function Segmented<T extends string>({ value, onChange, options, label, size = "md", className }: SegmentedProps<T>) {
   return (
     <div role="radiogroup" aria-label={label} className={cn("inline-flex max-w-full gap-1 overflow-x-auto rounded-control bg-card-2 p-1 ring-1 ring-line", className)}>

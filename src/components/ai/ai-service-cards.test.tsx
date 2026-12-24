@@ -26,7 +26,7 @@ describe("status layanan AI", () => {
     expect(screen.getByText("Takaran pupuk dihitung AI (kecuali Anda atur sendiri).")).toBeInTheDocument();
     const tech = screen.getByText("Running Melon AI System API");
     expect(tech.closest("details")).not.toBeNull();
-    // Selalu lewat backend, tidak pernah ke port AI langsung.
+    // Selalu lewat backend, tidak pernah ke AI langsung.
     expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/api\/ai\/status$/);
   });
 

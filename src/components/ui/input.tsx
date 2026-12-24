@@ -7,7 +7,7 @@ export const inputClass =
 
 type FieldProps = ComponentProps<"input"> & { label: ReactNode; hint?: ReactNode; error?: string | null; suffix?: ReactNode };
 
-/** Input berlabel dengan pesan error per field (dipetakan dari VALIDATION_ERROR backend). */
+/** Input berlabel dengan pesan error per field. */
 export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ label, hint, error, suffix, className, id, ...props }, ref) {
   const autoId = useId();
   const inputId = id ?? autoId;
@@ -37,7 +37,7 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ l
   );
 });
 
-/** Input kata sandi dengan tombol mata untuk menampilkan/menyembunyikan isinya. */
+/** Input kata sandi dengan tombol tampilkan/sembunyikan. */
 export const PasswordField = forwardRef<HTMLInputElement, Omit<FieldProps, "type" | "suffix">>(function PasswordField(
   { label, hint, error, className, id, ...props },
   ref,

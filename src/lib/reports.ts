@@ -3,8 +3,7 @@ import type { SensorReading } from "@/lib/api/types";
 import { csvTime, toCsv, type CsvColumn } from "@/lib/csv";
 import { pool, RANGES, type RangeKey } from "@/lib/history";
 
-/* Ekspor CSV mentah (tanpa rata-rata, satu baris per pembacaan). Melebihi batas → hanya yang terbaru,
- * `truncated` = true. Pengamatan, panen, dan sampel lab disusun backend (`serverCsv`). */
+/* Ekspor CSV mentah, satu baris per pembacaan. Melebihi batas → hanya yang terbaru dan `truncated` = true. */
 
 const HISTORY_PAGE = 1000; // batas backend
 export const HISTORY_EXPORT_LIMIT = 25_000; // 7 hari × interval 30 s ≈ 20.160 baris
@@ -31,12 +30,12 @@ export async function exportSensorHistory(sensorId: number, range: RangeKey, sig
     Array.from({ length: Math.max(0, pages - 1) }, (_, i) => () => getSensorHistory(sensorId, { ...query, page: i + 1 }, signal)),
     CONCURRENCY,
   );
-  // Backend: terbaru dulu. Laporan lebih enak dibaca urut waktu naik.
+  // Backend mengirim terbaru dulu; laporan diurutkan waktu naik.
   const rows = [first, ...rest].flatMap((p) => p.content).sort((a, b) => Date.parse(a.recordedAt) - Date.parse(b.recordedAt));
   return { csv: toCsv(rows, readingColumns), rows: rows.length, truncated: first.totalElements > rows.length };
 }
 
-/** Jumlah baris data CSV (tanpa header); baris baru di dalam sel berkutip tidak dihitung. */
+/** Jumlah baris data CSV tanpa header; baris baru di dalam kutip tidak dihitung. */
 export function countCsvRows(text: string): number {
   let rows = 0;
   let quoted = false;
@@ -52,7 +51,7 @@ export function countCsvRows(text: string): number {
   return Math.max(0, rows - 1);
 }
 
-/** CSV yang sudah disusun backend (mis. sampel lab kalibrasi): diunduh apa adanya, BOM dijamin ada untuk Excel. */
+/** CSV dari backend, diunduh apa adanya; BOM dijamin ada untuk Excel. */
 export async function serverCsv(text: Promise<string>): Promise<ExportResult> {
   const csv = await text;
   return { csv: csv.startsWith("﻿") ? csv : `﻿${csv}`, rows: countCsvRows(csv), truncated: false };

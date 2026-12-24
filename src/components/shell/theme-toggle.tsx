@@ -8,7 +8,7 @@ import { themeLabels, useTheme, type ThemePreference } from "@/lib/theme";
 const icons = { light: Sun, dark: Moon, system: Monitor };
 const next = { light: "dark", dark: "light" } as const;
 
-/** Tombol cepat: Terang ↔ Gelap. Ikon menunjukkan tema yang sedang aktif. */
+/** Tombol cepat Terang ↔ Gelap; ikon = tema aktif. */
 export function ThemeToggle({ className }: { className?: string }) {
   const { resolved, cycle } = useTheme();
   const Icon = icons[resolved];
@@ -32,7 +32,7 @@ export function ThemeToggle({ className }: { className?: string }) {
 
 const options: ThemePreference[] = ["light", "dark", "system"];
 
-/** Pemilih tema lengkap (Pengaturan & menu Lainnya). Ponsel: tiga kolom selebar layar. */
+/** Pemilih tema lengkap (Pengaturan & menu Lainnya). */
 export function ThemeSwitcher() {
   const { preference, setPreference } = useTheme();
   return (

@@ -16,8 +16,8 @@ import { useCanWrite } from "@/lib/auth/use-session";
 import { csvTime } from "@/lib/csv";
 import { formatDate } from "@/lib/format";
 
-/* Halaman Tanaman: umur (hari ke-N), fase, tambah/hapus tanaman. SATU tanggal semai (= hari ke-0) untuk seluruh
- * greenhouse, diminta saat tanaman pertama (PUT /cultivation/sowing-date); target EC per fase disimpan backend. */
+/* Halaman Tanaman: umur, fase, tambah/hapus tanaman. Satu tanggal semai (hari
+ * ke-0) berlaku untuk seluruh greenhouse. */
 
 const DATE_HINT = "Hari ke-0 = hari benih disemai. Hari ke-berapa dan fasenya dihitung dari tanggal ini.";
 
@@ -26,7 +26,7 @@ const todayLocal = () => csvTime(Date.now()).slice(0, 10);
 
 /* ── Umur & fase ───────────────────────────────────────────────────────────── */
 
-/** Koreksi tanggal semai yang salah isi (operator). */
+/** Koreksi tanggal semai (operator). */
 function EditDateForm({ current, onDone }: { current: string; onDone: () => void }) {
   const save = useSetSowingDate();
   const [date, setDate] = useState(current);
@@ -57,7 +57,7 @@ function EditDateForm({ current, onDone }: { current: string; onDone: () => void
   );
 }
 
-/** "Hari ke-47 · Pembuahan" dalam huruf besar, lalu fase berikutnya bila ada. Nama fase dari backend. */
+/** "Hari ke-47 · Pembuahan", lalu fase berikutnya bila ada. Nama fase dari backend. */
 function AgeCard({ today }: { today: CycleToday }) {
   const canWrite = useCanWrite();
   const [editing, setEditing] = useState(false);
@@ -65,7 +65,7 @@ function AgeCard({ today }: { today: CycleToday }) {
     <Card>
       <CardHeader title="Umur tanaman" icon={CalendarDays} />
       <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-ink">
-        {/* tabular-nums hanya pada angka: pada tanda "-" ia membuat jarak yang janggal ("ke - 38"). */}
+        {/* tabular-nums hanya pada angka; pada tanda "-" jaraknya jadi janggal. */}
         <span className="text-[clamp(2.5rem,12vw,3.5rem)] leading-none font-semibold tracking-tight">
           Hari ke-<span className="tabular">{today.hst}</span>
         </span>
@@ -89,7 +89,7 @@ function AgeCard({ today }: { today: CycleToday }) {
   );
 }
 
-/** Tanggal semai belum ada: umur & fase belum bisa dihitung. Operator diarahkan ke Tambah tanaman. */
+/** Tanggal semai belum ada, jadi umur dan fase belum bisa dihitung. */
 function NoDateCard({ onAdd }: { onAdd: () => void }) {
   const canWrite = useCanWrite();
   return (
@@ -110,7 +110,7 @@ function NoDateCard({ onAdd }: { onAdd: () => void }) {
 
 /* ── Tanaman ───────────────────────────────────────────────────────────────── */
 
-/** Tambah tanaman; bila tanggal semai belum ada, isiannya ikut diminta (wajib) dan disimpan dulu. */
+/** Tambah tanaman; tanggal semai ikut diminta bila belum ada, dan disimpan lebih dulu. */
 function NewPlantForm({ today, onDone }: { today: CycleToday | null; onDone: () => void }) {
   const create = useCreatePlant();
   const setDate = useSetSowingDate();
@@ -121,7 +121,7 @@ function NewPlantForm({ today, onDone }: { today: CycleToday | null; onDone: () 
   const pending = create.isPending || setDate.isPending;
   const error = setDate.error ?? create.error;
 
-  // Nama bebas (boleh spasi); backend membuat kode unik dari nama ("Melon 06" → "Melon-06").
+  // Nama bebas; backend membuat kode unik darinya ("Melon 06" → "Melon-06").
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!name.trim() || (needDate && !date)) return;
@@ -130,7 +130,7 @@ function NewPlantForm({ today, onDone }: { today: CycleToday | null; onDone: () 
       await create.mutateAsync({ name: name.trim(), description: notes.trim() || undefined });
       onDone();
     } catch {
-      // Pesan ditampilkan dari error mutasi. Bila tanggal sudah tersimpan, form beralih ke mode keterangan.
+      // Pesan diambil dari error mutasi. Bila tanggal sudah tersimpan, form hanya menampilkan keterangannya.
     }
   }
 
@@ -185,7 +185,7 @@ function PlantsSection({ today, ready, adding, setAdding }: { today: CycleToday 
           )
         }
       />
-      {/* Form baru muncul setelah status tanggal semai diketahui, supaya isian tanggal tidak berkedip. */}
+      {/* Tunggu status tanggal semai supaya isian tanggal tidak berkedip. */}
       {canWrite && adding && (ready ? <NewPlantForm today={today} onDone={() => setAdding(false)} /> : <Skeleton className="mb-4 h-48 w-full rounded-inner" />)}
       {q.isPending ? (
         <Skeleton className="h-32 w-full rounded-inner" />
@@ -225,7 +225,7 @@ function PlantsSection({ today, ready, adding, setAdding }: { today: CycleToday 
         confirmLabel="Hapus"
       >
         Tidak bisa dibatalkan. Foto dari kamera tetap tersimpan.
-        {/* Backend mengosongkan tanggal semai saat tanaman terakhir dihapus (musim berikutnya mulai lagi). */}
+        {/* Menghapus tanaman terakhir mengosongkan tanggal semai di backend. */}
         {q.data?.length === 1 && <strong className="mt-2 block font-semibold text-ink">Ini tanaman terakhir; tanggal semai juga akan dikosongkan.</strong>}
       </ConfirmDialog>
     </Card>

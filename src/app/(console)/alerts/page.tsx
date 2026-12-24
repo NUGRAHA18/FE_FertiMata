@@ -14,7 +14,7 @@ import { useAlerts, useOverview } from "@/lib/api/queries";
 import type { AlertSeverity } from "@/lib/api/types";
 
 type AckFilter = "open" | "acked" | "all";
-/** ATTENTION = darurat + perlu perhatian (bawaan). Info rutin (mis. patroli selesai) dipisah supaya tidak menumpuk. */
+/** ATTENTION (bawaan) = darurat + perlu perhatian. Info rutin dipisah supaya tidak menumpuk. */
 type SevFilter = AlertSeverity | "ALL" | "ATTENTION";
 
 export default function AlertsPage() {
@@ -23,7 +23,7 @@ export default function AlertsPage() {
   const [page, setPage] = useState(0);
   const base = { acknowledged: ack === "all" ? undefined : ack === "acked", page, size: 20 };
   const single: AlertSeverity | undefined = sev === "ALL" || sev === "ATTENTION" ? undefined : sev;
-  // Backend hanya menyaring satu tingkat: "Penting" = dua permintaan (darurat + perlu perhatian) yang digabung.
+  // Backend hanya menyaring satu tingkat, jadi "Penting" menggabungkan dua permintaan.
   const filtersA: AlertFilters = { ...base, severity: sev === "ATTENTION" ? "CRITICAL" : single };
   const filtersB: AlertFilters = { ...base, severity: sev === "ATTENTION" ? "WARNING" : single };
   const qa = useAlerts(filtersA);

@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Dijalankan di Jetson Orin Nano bersama backend & PostgreSQL: bundle mandiri yang ramping.
+  // Bundle mandiri yang ramping untuk Jetson.
   output: "standalone",
   poweredByHeader: false,
   images: { unoptimized: true },

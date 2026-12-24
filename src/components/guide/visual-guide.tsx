@@ -6,14 +6,12 @@ import { useState } from "react";
 import { cn } from "@/lib/cn";
 import type { VisualGuide, VisualPart } from "@/lib/guide-visual";
 
-/* Panduan bergambar: tangkapan layar HP dengan bagian-bagian bernomor. Ketuk nomor di gambar → penjelasan
- * di bawahnya menyala; ketuk penjelasan → bagian di gambar menyala. Penjelasan diletakkan tepat di bawah
- * gambar potongannya supaya tidak perlu menggulir jauh. */
+/* Panduan bergambar: ketuk nomor di gambar untuk menyorot penjelasannya, dan sebaliknya. */
 
 function Screen({ guide, part, index, active, onPick }: { guide: VisualGuide; part: VisualPart; index: number; active: string | null; onPick: (id: string) => void }) {
   const pick = (id: string) => {
     onPick(id);
-    // Penjelasan biasanya di bawah layar HP: bawa ke pandangan hanya bila belum terlihat.
+    // Gulir ke penjelasan hanya bila belum terlihat.
     document.getElementById(`gv-${guide.slug}-${id}`)?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
   };
   return (

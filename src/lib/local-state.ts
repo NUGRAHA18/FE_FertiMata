@@ -2,7 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 
-// Preferensi per-perangkat di localStorage. Tanpa storage: pakai nilai bawaan, perubahan hanya di memori.
+// Preferensi per perangkat di localStorage; tanpa storage, perubahan hanya di memori.
 
 const memory = new Map<string, string>();
 const EVENT = "fertimata:local-state";

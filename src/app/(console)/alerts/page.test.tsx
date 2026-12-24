@@ -7,7 +7,7 @@ import AlertsPage from "./page";
 vi.mock("next/link", () => ({ default: ({ href, ...p }: ComponentProps<"a"> & { href: string }) => <a href={href} {...p} /> }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ back: vi.fn(), push: vi.fn(), replace: vi.fn() }), usePathname: () => "/alerts" }));
 
-/** Backend tiruan: /alerts menghormati filter acknowledged & severity; PATCH acknowledge. */
+/** Backend tiruan yang menghormati filter acknowledged dan severity. */
 function backend() {
   const all = [alert(1, "CRITICAL"), alert(2, "WARNING"), alert(3, "INFO", true)];
   const calls: string[] = [];
@@ -87,7 +87,7 @@ describe("Halaman Peringatan", () => {
     signIn();
     const { user } = renderWithProviders(<AlertsPage />);
     await screen.findByText("Peringatan 2");
-    // Urutan tampil = urutan dari backend: tombol kedua milik peringatan 2.
+    // Urutan mengikuti backend: tombol kedua milik peringatan 2.
     await user.click(screen.getAllByRole("button", { name: /tandai sudah ditangani/i })[1]);
     await waitFor(() => expect(calls).toContain("PATCH /api/alerts/2/acknowledge"));
   });

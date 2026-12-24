@@ -2,15 +2,13 @@ import Link from "next/link";
 import { productName } from "@/config/site";
 import { cn } from "@/lib/cn";
 
-/* Logo FERTIMATA punya dua varian: terang (latar putih) dan gelap (latar hijau tua #2B5749). Keduanya
- * dipasang berdampingan dan dipilih lewat varian `dark:` (atribut data-theme), jadi tidak ada kedipan
- * saat tema dimuat. <img> biasa karena berkas sudah diperkecil (logo-mark*.webp kecil, logo-full*.webp
- * untuk login). Aset sumber: documentations/Assets. */
+/* Varian terang dan gelap dipasang bersamaan lalu dipilih lewat `dark:`, supaya tidak berkedip saat tema
+ * dimuat. <img> biasa karena berkas sudah kecil. Sumber: documentations/Assets. */
 
-/** Latar varian gelap; harus sama dengan warna latar berkas *-dark agar tepinya menyatu. */
+/** Harus sama dengan warna latar berkas *-dark agar tepinya menyatu. */
 export const logoDarkBg = "dark:bg-[#2B5749]";
 
-/** Ubin logo kecil (mata-daun-tetes) yang menautkan ke Beranda. */
+/** Ubin logo kecil yang menaut ke Beranda. */
 export function Logo({ className }: { className?: string }) {
   return (
     <Link

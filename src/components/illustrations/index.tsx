@@ -1,7 +1,7 @@
 import { cn } from "@/lib/cn";
 
-/* Ilustrasi dekoratif (docs/referensi-ui*.png): selalu aria-hidden dan tidak menangkap klik.
- * Warna dari token --leaf-* di globals.css, diredupkan di tema gelap lewat --deco-opacity. */
+/* Ilustrasi dekoratif: selalu aria-hidden dan tidak menangkap klik. Warna dari token --leaf-*, diredupkan
+ * di tema gelap lewat --deco-opacity. */
 
 const LEAF = "M0 0 C 0.22 -0.34 0.68 -0.4 1 0 C 0.68 0.4 0.22 0.34 0 0 Z";
 
@@ -59,7 +59,7 @@ function Melon({ x, y, r }: { x: number; y: number; r: number }) {
 const decoCls = "pointer-events-none select-none";
 const decoStyle = { opacity: "var(--deco-opacity)" } as const;
 
-/** Rumpun daun untuk pojok kanan atas (header halaman, banner). */
+/** Rumpun daun untuk pojok kanan atas. */
 export function LeafCorner({ className }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 200 140" className={cn(decoCls, className)} style={decoStyle}>
@@ -73,7 +73,7 @@ export function LeafCorner({ className }: { className?: string }) {
   );
 }
 
-/** Pemandangan kebun (bukit, daun, bunga, melon), diletakkan absolut di dasar kartu di bawah konten. */
+/** Pemandangan kebun di dasar kartu, di bawah konten. */
 export function GardenStrip({ className }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 400 90" preserveAspectRatio="xMaxYMax meet" className={cn(decoCls, className)} style={decoStyle}>
@@ -91,7 +91,7 @@ export function GardenStrip({ className }: { className?: string }) {
   );
 }
 
-/** Greenhouse kubah kecil berisi bibit — untuk sapaan beranda dan keadaan kosong kamera. */
+/** Greenhouse kecil untuk sapaan beranda dan keadaan kosong kamera. */
 export function GreenhouseScene({ className }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 220 130" preserveAspectRatio="xMaxYMax meet" className={cn(decoCls, className)} style={decoStyle}>
@@ -118,7 +118,7 @@ export function GreenhouseScene({ className }: { className?: string }) {
   );
 }
 
-/** Tunas kecil dengan daun — aksen di banner atau keadaan kosong. */
+/** Tunas kecil untuk banner atau keadaan kosong. */
 export function SproutArt({ className }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="-30 -30 60 34" className={cn(decoCls, className)} style={decoStyle}>

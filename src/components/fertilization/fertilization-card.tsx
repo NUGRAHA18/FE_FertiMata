@@ -75,7 +75,7 @@ function ActiveRun({ run }: { run: FertilizationRun }) {
   );
 }
 
-/** Form "pupuk setiap N hari". Disimpan di layanan AI, jadi bisa gagal 502 bila AI tak menjawab. */
+/** Form "pupuk setiap N hari". Disimpan di layanan AI, jadi 502 bila AI tak menjawab. */
 export function IntervalForm({ initial, onDone }: { initial: number | null; onDone: () => void }) {
   const set = useSetFertilizationInterval();
   const [text, setText] = useState(initial != null ? String(initial) : "7");
@@ -239,7 +239,7 @@ function ScheduleBody({ s, lastRun }: { s: FertilizationSchedule; lastRun: Ferti
   );
 }
 
-/** Kartu pupuk terjadwal: jadwal (setiap N hari), kapan berikutnya, hasil terakhir, dan langkah saat berjalan. */
+/** Kartu pupuk terjadwal: jadwal, waktu berikutnya, hasil terakhir, dan langkah saat berjalan. */
 export function FertilizationCard() {
   const q = useFertilizationSchedule();
   const runs = useFertilizationRuns(0);

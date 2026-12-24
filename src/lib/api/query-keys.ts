@@ -1,23 +1,23 @@
 import type { AlertFilters, DetectionFilter } from "./endpoints";
 import type { ActuatorCommand, Alert } from "./types";
 
-/* Kunci cache TanStack Query. lib/realtime/apply.ts menulis langsung ke sini, jadi bentuknya kontrak internal. */
+/* Kunci cache TanStack Query. lib/realtime/apply.ts menulis langsung ke sini, jadi jaga bentuknya. */
 export const qk = {
   me: ["me"] as const,
   users: ["users"] as const,
   overview: ["overview"] as const,
-  /** Record<sensorId, SensorReading> — pembacaan terakhir, dinormalisasi per sensor. */
+  /** Record<sensorId, SensorReading>: pembacaan terakhir per sensor. */
   readings: ["readings"] as const,
-  /** Aktivitas yang tiba lewat WebSocket sejak overview terakhir diambil. */
+  /** Aktivitas WebSocket sejak overview terakhir diambil. */
   liveActivity: ["live-activity"] as const,
 
   devices: ["devices"] as const,
   device: (id: number) => ["devices", id] as const,
   deviceStatus: (id: number) => ["devices", id, "status"] as const,
 
-  /** Daftar bawaan backend: hanya sensor aktif. */
+  /** Hanya sensor aktif. */
   sensors: ["sensors"] as const,
-  /** `?includeDisabled=true` — hanya untuk meninjau/mengaktifkan kembali (Pengaturan). */
+  /** Termasuk yang dimatikan (`?includeDisabled=true`). */
   sensorsAll: ["sensors-all"] as const,
   sensor: (id: number) => ["sensors", id] as const,
   sensorLatest: (id: number) => ["sensors", id, "latest"] as const,
@@ -34,7 +34,7 @@ export const qk = {
   actuatorCommands: (id: number, page: number, size: number) => ["actuators", id, "commands", { page, size }] as const,
   pumpCalibrations: (id: number) => ["actuators", id, "calibrations"] as const,
   dispensed: (id: number, range: string) => ["actuators", id, "dispensed", range] as const,
-  /** Perintah yang sedang dilacak berdasarkan commandUid. */
+  /** Perintah yang sedang dilacak. */
   command: (uid: string) => ["command", uid] as const,
 
   alertsRoot: ["alerts"] as const,

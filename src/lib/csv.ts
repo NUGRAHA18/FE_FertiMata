@@ -1,12 +1,12 @@
 import { siteConfig } from "@/config/site";
 
-/* CSV RFC 4180 (Fase 3.7): koma, titik desimal, CRLF, BOM UTF-8 untuk Excel. Waktu
- * "YYYY-MM-DD HH:mm:ss" WIB agar dikenali sebagai tanggal oleh Excel/Sheets/pandas. */
+/* CSV RFC 4180: koma, titik desimal, CRLF, BOM UTF-8 untuk Excel. Waktu "YYYY-MM-DD HH:mm:ss" WIB agar
+ * dikenali sebagai tanggal. */
 
 export type CsvValue = string | number | boolean | null | undefined;
 export type CsvColumn<T> = { header: string; value: (row: T) => CsvValue };
 
-// Teks bebas dari pengguna (catatan pengamatan) yang diawali = + - @ bisa dieksekusi sebagai rumus.
+// Teks bebas berawalan = + - @ bisa dieksekusi sebagai rumus di spreadsheet.
 const FORMULA_START = /^[=+\-@\t\r]/;
 
 export function csvCell(v: CsvValue): string {

@@ -8,7 +8,7 @@ function makeQueryClient() {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        // Data hidup datang lewat WebSocket, jadi tidak perlu refetch agresif.
+        // Data terbaru datang lewat WebSocket, jadi tidak perlu sering refetch.
         staleTime: 30_000,
         refetchOnWindowFocus: false,
         retry: (count, error) => {

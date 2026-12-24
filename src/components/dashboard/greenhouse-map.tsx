@@ -14,7 +14,7 @@ type GreenhouseMapProps = {
   className?: string;
 };
 
-// Geometri denah (unit viewBox). Utara di atas; rel kamera di lorong tengah, HOME di ujung selatan.
+// Geometri denah (unit viewBox). Utara di atas, HOME di ujung selatan.
 const W = 340;
 const H = 250;
 const RAIL_X = 170;
@@ -35,8 +35,7 @@ function stationY(n: number) {
   return FIRST_Y - (Math.min(n, trolleyLayout.stationCount) - 1) * step;
 }
 
-/** Rel kamera selatan→utara, 10 stasiun berjarak 60 cm; di tiap stasiun kamera memotret ke timur
- *  dan barat. */
+/** Rel kamera selatan→utara, 10 stasiun berjarak 60 cm; kamera memotret ke timur dan barat. */
 export function GreenhouseMap({ trolleyStation, selectedStation, onStationSelect, className }: GreenhouseMapProps) {
   const stations = Array.from({ length: trolleyLayout.stationCount }, (_, i) => i + 1);
   const trolleyKnown = trolleyStation != null && Number.isFinite(trolleyStation);
@@ -49,7 +48,7 @@ export function GreenhouseMap({ trolleyStation, selectedStation, onStationSelect
       aria-label={`Denah greenhouse. Kereta kamera: ${trolleyLabel ?? "posisi belum dilaporkan"}.`}
       className={cn("h-auto w-full select-none", className)}
     >
-      {/* Bangunan & jalur samar seperti peta referensi */}
+      {/* Bangunan & jalur */}
       <rect x={6} y={6} width={W - 12} height={H - 12} rx={20} className="fill-card-2" />
       <g className="stroke-line" strokeWidth={6} strokeLinecap="round" fill="none">
         <path d={`M 20 ${H / 2} H ${W - 20}`} />

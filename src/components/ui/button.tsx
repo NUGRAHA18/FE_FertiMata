@@ -6,7 +6,6 @@ type Variant = "primary" | "dark" | "soft" | "ghost" | "danger" | "accent";
 type Size = "sm" | "md" | "lg";
 
 // Hijau solid hanya untuk aksi utama (primary/dark/accent sama; nama lama dipertahankan). Aksi kedua: soft.
-// Navigasi kecil: IconButton/CornerLink. Disabled: pudar, kursor dilarang, tanpa hover.
 const solid = "bg-accent text-accent-fg hover:bg-accent-hover disabled:bg-accent/55 disabled:hover:bg-accent/55";
 const variants: Record<Variant, string> = {
   primary: solid,

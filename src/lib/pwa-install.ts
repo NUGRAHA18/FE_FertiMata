@@ -1,10 +1,8 @@
 import { isIos } from "@/lib/push";
 
-/* Pasang aplikasi (PWA) ke layar utama.
- * Chrome/Edge/Android mengirim `beforeinstallprompt` SEKALI dan menunggu dipakai; kalau tidak ditangkap sejak
- * halaman dibuka, tombol pasang tidak bisa dibuat lagi (yang muncul hanya bar bawaan browser, mis. sesaat
- * setelah masuk). Karena itu peristiwanya ditangkap di sini (dipanggil RegisterServiceWorker di layout) dan
- * kartu di Beranda hanya membaca hasilnya. iOS tidak punya peristiwa ini: pengguna dipandu manual. */
+/* Pasang aplikasi (PWA) ke layar utama. Browser mengirim `beforeinstallprompt` hanya SEKALI, jadi
+ * ditangkap sejak halaman dibuka dan kartu di Beranda membaca hasilnya. iOS tidak punya peristiwa ini:
+ * pengguna dipandu manual. */
 
 type InstallChoice = { outcome: "accepted" | "dismissed"; platform?: string };
 
@@ -13,8 +11,8 @@ type BeforeInstallPromptEvent = Event & {
   userChoice: Promise<InstallChoice>;
 };
 
-/** installed: sudah berjalan sebagai aplikasi · prompt: tombol langsung memasang · ios/manual: perlu petunjuk ·
- *  insecure: http://IP tidak bisa dipasang. */
+/** installed: sudah dipasang · prompt: tombol langsung memasang · ios/manual: perlu petunjuk · insecure:
+ * http://IP tidak bisa dipasang. */
 export type InstallState = "installed" | "prompt" | "ios" | "manual" | "insecure";
 
 export type InstallEnv = {
@@ -32,7 +30,7 @@ export type InstallEnv = {
 export function installState(env: InstallEnv): InstallState {
   if (env.standalone || env.justInstalled) return "installed";
   if (env.hasPrompt) return "prompt";
-  // http://IP (Jetson tanpa domain) bukan konteks aman; http://localhost tetap aman.
+  // http://IP bukan konteks aman; http://localhost aman.
   if (!env.isSecureContext) return "insecure";
   if (isIos(env)) return "ios";
   return "manual";
@@ -63,7 +61,7 @@ function readEnv(): InstallEnv {
   };
 }
 
-/** Mulai menangkap peristiwa pasang. Aman dipanggil berulang (mis. StrictMode); mengembalikan pembersih. */
+/** Mulai menangkap peristiwa pasang; aman dipanggil berulang. Mengembalikan pembersih. */
 export function startInstallCapture(): () => void {
   const onPrompt = (e: Event) => {
     // Tahan bar bawaan browser; tombol di Beranda yang memicunya.
@@ -91,16 +89,16 @@ export function subscribeInstall(cb: () => void): () => void {
   };
 }
 
-/** Snapshot primitif (string) supaya useSyncExternalStore stabil. */
+/** Berupa string supaya useSyncExternalStore stabil. */
 export function getInstallSnapshot(): InstallState {
   return installState(readEnv());
 }
 
-/** Tampilkan dialog pasang bawaan browser. `unavailable` bila peristiwanya tidak (lagi) ada. */
+/** Tampilkan dialog pasang browser; `unavailable` bila peristiwanya tidak ada. */
 export async function promptInstall(): Promise<"accepted" | "dismissed" | "unavailable"> {
   const event = deferred;
   if (!event) return "unavailable";
-  // Peristiwa ini hanya boleh dipakai sekali.
+  // Hanya boleh dipakai sekali.
   deferred = null;
   notify();
   try {
@@ -112,7 +110,7 @@ export async function promptInstall(): Promise<"accepted" | "dismissed" | "unava
   }
 }
 
-/** Hanya untuk test: kembalikan keadaan modul. */
+/** Khusus test: kembalikan keadaan modul. */
 export function resetInstallStateForTests() {
   deferred = null;
   justInstalled = false;

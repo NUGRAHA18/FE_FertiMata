@@ -4,7 +4,7 @@ import { ensureFreshToken, refreshSession } from "@/lib/auth/refresh";
 import { endSession, getSession, getToken } from "@/lib/auth/session";
 import { apiErrorSchema } from "./types";
 
-/** Satu-satunya jenis error dari klien HTTP. `code` = field `error` backend (mis. SAFETY_INTERLOCK). */
+/** Satu-satunya jenis error klien HTTP. `code` = field `error` backend (mis. SAFETY_INTERLOCK). */
 export class ApiRequestError extends Error {
   readonly status: number;
   readonly code: string;
@@ -20,7 +20,7 @@ export class ApiRequestError extends Error {
     this.path = opts.path;
   }
 
-  /** Pesan per field untuk VALIDATION_ERROR (details: { field: pesan }). */
+  /** Pesan per field untuk VALIDATION_ERROR. */
   fieldErrors(): Record<string, string> {
     if (this.code !== "VALIDATION_ERROR" || !this.details) return {};
     const out: Record<string, string> = {};
@@ -40,7 +40,7 @@ type RequestOptions<S extends z.ZodType | undefined> = {
   query?: Query;
   schema?: S;
   signal?: AbortSignal;
-  /** false untuk login (tidak mengirim token, 401 tidak mengakhiri sesi). */
+  /** false untuk login: tanpa token, dan 401 tidak mengakhiri sesi. */
   auth?: boolean;
 };
 
@@ -54,8 +54,7 @@ export function buildUrl(path: string, query?: Query): string {
   return url.toString();
 }
 
-// 502 juga bisa datang dari proxy saat backend mati, jadi teks umumnya tidak menyebut AI;
-// galat AI dikenali dari kode AI_SERVICE_ERROR.
+// 502 juga bisa dari proxy saat backend mati; galat AI dikenali dari kode AI_SERVICE_ERROR.
 const AI_SERVICE_MESSAGE = "Layanan AI tidak menjawab. Coba lagi beberapa saat lagi.";
 
 const fallbackMessages: Record<number, string> = {
@@ -76,12 +75,12 @@ export async function apiRequest<S extends z.ZodType | undefined = undefined>(
 ): Promise<S extends z.ZodType ? z.infer<S> : unknown> {
   const { method = "GET", body, query, schema, signal, auth = true } = opts;
 
-  // Token akses hampir habis? Perbarui dulu, supaya request ini tidak gagal 401.
+  // Perbarui token yang hampir habis supaya request ini tidak gagal 401.
   if (auth) await ensureFreshToken();
 
   const send = async () => {
     const headers: Record<string, string> = { Accept: "application/json" };
-    // FormData (unggah foto): browser yang mengisi Content-Type multipart beserta boundary-nya.
+    // FormData: browser mengisi Content-Type beserta boundary-nya.
     const isForm = typeof FormData !== "undefined" && body instanceof FormData;
     if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
     if (auth) {
@@ -108,7 +107,7 @@ export async function apiRequest<S extends z.ZodType | undefined = undefined>(
   };
 
   let res = await send();
-  // 401: perpanjang sesi sekali lalu ulangi; bila gagal, refreshSession sudah mengakhiri sesi.
+  // 401: perpanjang sesi lalu ulangi sekali; bila gagal, refreshSession sudah mengakhiri sesi.
   if (res.status === 401 && auth && getSession()?.refreshToken && (await refreshSession())) {
     res = await send();
   }
@@ -150,8 +149,8 @@ export async function apiRequest<S extends z.ZodType | undefined = undefined>(
   return result.data as never;
 }
 
-/** `/captures/**` (BE-2) butuh token, padahal `<img src>` tak bisa kirim header → ambil sebagai blob.
- *  401 dicoba sekali setelah refresh; gagal tidak mengakhiri sesi (cukup placeholder). */
+/** `/captures/**` (BE-2) butuh token yang tidak bisa dikirim `<img src>`, jadi diambil sebagai blob. 401
+ * dicoba sekali setelah refresh; gagal tidak mengakhiri sesi. */
 export async function fetchProtectedBlob(url: string, signal?: AbortSignal): Promise<Blob> {
   await ensureFreshToken();
   const send = () => {
@@ -166,7 +165,7 @@ export async function fetchProtectedBlob(url: string, signal?: AbortSignal): Pro
   return res.blob();
 }
 
-/** Berkas teks dari `/api` (ekspor CSV backend). Butuh Bearer token, jadi tidak bisa lewat `<a href>`. */
+/** Berkas teks dari `/api` (ekspor CSV); butuh token, jadi tidak bisa lewat `<a href>`. */
 export async function fetchApiText(path: string, query?: Query, signal?: AbortSignal): Promise<string> {
   return (await fetchProtectedBlob(buildUrl(path, query), signal)).text();
 }
@@ -174,9 +173,9 @@ export async function fetchApiText(path: string, query?: Query, signal?: AbortSi
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiRequestError) {
     if (error.code === "MESSAGING_ERROR") return "Koneksi ke perangkat terputus; perintah dicatat sebagai gagal.";
-    // Pesan backend untuk 502 AI berbahasa Inggris (detail teknis) → kalimat tetap.
+    // Pesan 502 AI dari backend bersifat teknis → pakai kalimat tetap.
     if (error.code === "AI_SERVICE_ERROR") return AI_SERVICE_MESSAGE;
-    // Backend lama belum punya rute ini (bukan "data tidak ada").
+    // Rute belum ada di backend lama, bukan "data tidak ada".
     if (error.status === 404 && /^endpoint not found$/i.test(error.message)) return "Fitur ini belum tersedia di sistem. Hubungi pengelola sistem untuk memperbarui sistem.";
     return error.message;
   }

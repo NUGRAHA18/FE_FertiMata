@@ -1,9 +1,8 @@
 import { getPushConfig, subscribePush, unsubscribePush } from "@/lib/api/endpoints";
 
-/* Web Push (VAPID) untuk peringatan darurat; backend menyimpan endpoint langganan per akun.
- * Izin notifikasi HANYA diminta dari klik pengguna. */
+/* Web Push (VAPID) untuk peringatan darurat. Izin notifikasi HANYA diminta dari klik pengguna. */
 
-/** Kenapa push tidak bisa dipakai di perangkat ini, atau "ok". Urutan pemeriksaan = urutan saran ke pengguna. */
+/** Kenapa push tidak bisa dipakai, atau "ok". Urutan pemeriksaan = urutan saran ke pengguna. */
 export type PushSupport = "insecure" | "ios-install" | "unsupported" | "ok";
 
 type Env = {
@@ -31,15 +30,15 @@ function readEnv(): Env {
   };
 }
 
-/** iPhone/iPad (iPadOS melapor sebagai Mac dengan layar sentuh). */
+/** iPadOS melapor sebagai Mac dengan layar sentuh. */
 export function isIos(env: Pick<Env, "userAgent" | "platform" | "maxTouchPoints">): boolean {
   return /iPad|iPhone|iPod/.test(env.userAgent) || (env.platform === "MacIntel" && (env.maxTouchPoints ?? 0) > 1);
 }
 
 export function pushSupport(env: Env = readEnv()): PushSupport {
-  // http://IP (Jetson tanpa domain) bukan konteks aman; http://localhost tetap aman.
+  // http://IP bukan konteks aman; http://localhost aman.
   if (!env.isSecureContext) return "insecure";
-  // Di iOS 16.4+ push hanya ada untuk PWA yang dipasang ke Layar Utama.
+  // iOS 16.4+: push hanya untuk PWA yang dipasang ke Layar Utama.
   if (isIos(env) && !env.standalone) return "ios-install";
   if (!env.hasServiceWorker || !env.hasPushManager || !env.hasNotification) return "unsupported";
   return "ok";
@@ -54,7 +53,7 @@ export function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 
-/** Langganan dibuat dengan kunci server ini? (false bila kunci tidak diketahui → anggap beda). */
+/** Apakah langganan dibuat dengan kunci server ini; false bila tidak diketahui. */
 export function sameServerKey(subscriptionKey: ArrayBuffer | null | undefined, publicKey: string): boolean {
   if (!subscriptionKey) return false;
   const a = new Uint8Array(subscriptionKey);
@@ -73,19 +72,19 @@ export async function currentSubscription(): Promise<PushSubscription | null> {
   return reg ? reg.pushManager.getSubscription() : null;
 }
 
-/** Hapus langganan di server (bila masih ada sesi) lalu di browser. Kesalahan server tidak menghentikan. */
+/** Hapus langganan di server lalu di browser. Galat server tidak menghentikan. */
 async function drop(sub: PushSubscription) {
   try {
     await unsubscribePush(sub.endpoint);
   } catch {
-    // Server mungkin tidak terjangkau; langganan di browser tetap dicabut.
+    // Server tidak terjangkau; langganan di browser tetap dicabut.
   }
   await sub.unsubscribe().catch(() => false);
 }
 
 export type EnableResult = "on" | "blocked" | "dismissed";
 
-/** Dipanggil dari klik pengguna: minta izin, berlangganan dengan kunci server, lalu daftarkan ke backend. */
+/** Dipanggil dari klik pengguna: minta izin, berlangganan, lalu daftarkan ke backend. */
 export async function enablePush(publicKey: string): Promise<EnableResult> {
   const permission = await Notification.requestPermission();
   if (permission === "denied") return "blocked";
@@ -106,14 +105,13 @@ export async function disablePush(): Promise<void> {
   if (sub) await drop(sub);
 }
 
-/** Saat keluar: cabut langganan di server SEBELUM token dibuang, lalu di browser, agar HP bergantian tidak
- * menerima peringatan akun lama. Dibatasi 3 detik agar tombol Keluar tidak macet. */
+/** Saat keluar: cabut langganan SEBELUM token dibuang, agar HP bergantian tidak menerima peringatan akun
+ * lama. Dibatasi 3 detik agar tombol Keluar tidak macet. */
 export async function disablePushOnLogout(): Promise<void> {
   await Promise.race([disablePush().catch(() => undefined), new Promise((r) => setTimeout(r, 3000))]);
 }
 
-/** Kunci VAPID server berganti: bila izin sudah ada, perbarui langganan diam-diam (tanpa dialog izin).
- * Tidak melakukan apa pun bila belum berlangganan. */
+/** Kunci VAPID server berganti: perbarui langganan diam-diam bila izin sudah ada dan sudah berlangganan. */
 export async function syncPushKey(): Promise<void> {
   if (pushSupport() !== "ok" || Notification.permission !== "granted") return;
   const sub = await currentSubscription();

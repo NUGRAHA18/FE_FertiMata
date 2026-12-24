@@ -59,12 +59,12 @@ function subscribe(onChange: () => void) {
   };
 }
 
-/** Menyelaraskan meta theme-color dengan tema yang dipasang skrip awal. Dipanggil sekali di Providers. */
+/** Samakan meta theme-color dengan tema dari skrip awal. Dipanggil sekali di Providers. */
 export function syncThemeColor() {
   apply(readPreference());
 }
 
-/** Preferensi tema. Atribut data-theme awal dipasang skrip inline di layout.tsx. */
+/** Preferensi tema. data-theme awal dipasang skrip inline di layout.tsx. */
 export function useTheme() {
   const preference = useSyncExternalStore(subscribe, readPreference, () => "system" as const);
   const resolved = useSyncExternalStore(subscribe, readResolved, () => "light" as const);
@@ -74,13 +74,13 @@ export function useTheme() {
       if (p === "system") localStorage.removeItem(THEME_STORAGE_KEY);
       else localStorage.setItem(THEME_STORAGE_KEY, p);
     } catch {
-      // Penyimpanan tidak tersedia: tema tetap berlaku untuk sesi ini.
+      // Penyimpanan tidak tersedia: tema hanya berlaku untuk sesi ini.
     }
     apply(p);
     window.dispatchEvent(new Event(CHANGE_EVENT));
   }, []);
 
-  /** Terang ↔ Gelap (untuk tombol cepat). */
+  /** Terang ↔ Gelap. */
   const cycle = useCallback(() => {
     const i = THEMES.indexOf(readResolved());
     setPreference(THEMES[(i + 1) % THEMES.length]);

@@ -10,8 +10,7 @@ import { loadSnapshot, saveSnapshot } from "./snapshot";
 
 const LIVE_SAVE_INTERVAL_MS = 60_000;
 
-/** `updatedAt` = waktu snapshot disimpan, jadi data langsung basi dan overview diambil ulang begitu
- *  ada jaringan. */
+/** `updatedAt` = waktu snapshot disimpan, supaya overview diambil ulang begitu ada jaringan. */
 export function hydrateFromSnapshot(qc: QueryClient, username: string): boolean {
   if (qc.getQueryData(qk.overview)) return false;
   const s = loadSnapshot(username);
@@ -21,7 +20,7 @@ export function hydrateFromSnapshot(qc: QueryClient, username: string): boolean 
   return true;
 }
 
-/** Overview + pembacaan terbaru (termasuk yang tiba lewat WebSocket) sebagai satu snapshot. */
+/** Overview + pembacaan terbaru sebagai satu snapshot. */
 function snapshotOf(qc: QueryClient): DashboardOverview | undefined {
   const o = qc.getQueryData<DashboardOverview>(qk.overview);
   if (!o) return undefined;
@@ -29,8 +28,8 @@ function snapshotOf(qc: QueryClient): DashboardOverview | undefined {
   return readings.length ? { ...o, sensors: { ...o.sensors, latestReadings: readings } } : o;
 }
 
-/** Simpan snapshot tiap overview baru, lalu tiap menit & saat ditutup selama WebSocket tersambung.
- *  Dimuat sebelum anak dirender agar Beranda langsung berisi angka meski offline. */
+/** Simpan snapshot tiap overview baru, lalu tiap menit & saat ditutup selama WebSocket tersambung. Dimuat
+ * sebelum anak dirender agar Beranda langsung berisi angka. */
 export function useOfflineSnapshot(username: string, connection: ConnectionState) {
   const qc = useQueryClient();
   useState(() => hydrateFromSnapshot(qc, username));
@@ -45,7 +44,7 @@ export function useOfflineSnapshot(username: string, connection: ConnectionState
       if (o) saveSnapshot(username, o, savedAt);
     };
     const unsubscribe = qc.getQueryCache().subscribe((e) => {
-      // Hanya hasil fetch sungguhan (bukan setQueryData dari event atau dari snapshot itu sendiri).
+      // Hanya hasil fetch sungguhan, bukan setQueryData.
       if (e.type === "updated" && e.action.type === "success" && !e.action.manual && e.query.queryKey[0] === qk.overview[0]) {
         save(e.query.state.dataUpdatedAt);
       }
@@ -68,7 +67,7 @@ export function useOfflineSnapshot(username: string, connection: ConnectionState
   }, [qc, username]);
 }
 
-/** Status jaringan versi TanStack Query (query ditunda, bukan gagal, saat offline). */
+/** Status jaringan versi TanStack Query (saat offline query ditunda, bukan gagal). */
 export function useIsOnline(): boolean {
   return useSyncExternalStore(
     (cb) => onlineManager.subscribe(cb),
