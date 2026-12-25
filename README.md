@@ -20,7 +20,7 @@ Login backend profil `dev`: `operator` / `dev-operator-password`.
 | Skrip | Fungsi |
 |---|---|
 | `npm run build` / `npm start` | build produksi (`standalone`, untuk Jetson) |
-| `npm test` · `npm run typecheck` · `npm run lint` | test & pemeriksaan statis |
+| `npm test` · `npm run typecheck` · `npm run lint` | test & pemeriksaan statis (di salinan baru, jalankan `npx next typegen` sebelum `typecheck`) |
 
 ## Struktur
 
@@ -43,7 +43,7 @@ src/config/          pemetaan metric key   src/app/globals.css  token tema teran
 | Frontend (PWA) | [FE_FertiMata](https://github.com/NUGRAHA18/FE_FertiMata) |
 | Backend, pemilik kontrak MQTT | [BE_FertiMata](https://github.com/NUGRAHA18/BE_FertiMata) |
 | Edge agent (Jetson) | [EDGE_FertiMata](https://github.com/NUGRAHA18/EDGE_FertiMata) |
-| Layanan AI (tim AI) | [Fertigation_Service](https://github.com/Smart-Irrigation-Melon/Fertigation_Service) |
+| Layanan AI (tim AI) | Fertigation_Service (belum publik) |
 
 Pakai versi yang sama (tag `v1.0.0`) untuk FE, BE, dan EDGE. Layanan AI dikelola terpisah oleh tim AI dan tidak termasuk lisensi repo ini.
 
